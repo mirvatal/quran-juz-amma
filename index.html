@@ -214,6 +214,18 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}body.nonav{padding-
 .ml.mbsm{justify-content:center;font-size:.92em}
 .mband{padding-top:14px}
 .rem label{display:grid;gap:4px;max-width:220px;margin:8px 0}
+.pvbar{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:var(--shadow);font-size:14px;max-width:620px;margin:auto}
+.pvbar .pvb{display:flex;gap:10px;align-items:center}.pvbar .btn{padding:8px 18px}
+body:has(.lsn) .pvbar,body:has(.onb) .pvbar{display:none}
+.onb{max-width:560px;text-align:center}.onb h2{margin:6px 0 10px}.onb h3{margin:22px 0 12px}.onb p{line-height:1.9}
+.onbopts{display:grid;gap:12px}.onbopts .btn{justify-content:center;width:100%}
+.onbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0 90px}
+.onbs{font:inherit;font-weight:700;padding:11px 6px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.onbs.on{background:var(--mint);border-color:var(--mint);color:#fff}
+.onbfoot{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;gap:10px;padding:10px 14px;max-width:560px;margin:auto;background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.hero{background:var(--card);border:2px solid color-mix(in srgb,var(--mint) 45%,transparent);border-radius:20px;padding:20px;text-align:center;display:grid;gap:6px;justify-items:center;margin-bottom:14px;box-shadow:var(--shadow)}
+.hero b{font-size:21px;color:var(--ink)}.hero .btn{min-width:240px;justify-content:center}.hero .score{font-size:40px}.hero.ok{border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
+.rdet{margin:14px 0}.rdet>summary{cursor:pointer;font-weight:700;padding:12px 4px;color:var(--mint)}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -289,7 +301,8 @@ const mastered=()=>V.filter(v=>S.m[key(v)]===1).length;
 const full=n=>{const s=sst(n);return s.rep&&s.game>=70&&s.test};
 const stars=n=>{const s=sst(n);return [s.rep,s.game>=70?1:0,s.test].map(x=>x?'★':'<span class=off>★</span>').join('')};
 async function copyText(t,btn){try{await navigator.clipboard.writeText(t);toast('تم النسخ ✓ — الصقه في الواتساب')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'تم النسخ ✓':'انسخ النص يدوياً من المربع')}}
-function bar(){const tp=Math.min(GOAL,(S.days&&S.days[today()])||0);$('#bar').innerHTML=`<button class="chip back" id="backBtn" data-act="back" hidden aria-label="رجوع إلى الشاشة السابقة">→ رجوع</button><span class="brand">حفظ جزء عمّ</span><span class="sp"></span><button class="chip" data-go="me" aria-label="أيام متتالية">🔥 ${ar(S.str?S.str.cur:0)}</button><button class="chip" data-go="me" aria-label="أيام السماح">❄️ ${ar(S.str?S.str.fz:0)}</button><button class="chip" data-go="me" aria-label="هدف اليوم">🎯 ${ar(tp)}/${ar(GOAL)}</button>`;navPaint()}
+const isNew=()=>!S.pts&&!(S.str&&S.str.cur);
+function bar(){const tp=Math.min(GOAL,(S.days&&S.days[today()])||0);$('#bar').innerHTML=`<button class="chip back" id="backBtn" data-act="back" hidden aria-label="رجوع إلى الشاشة السابقة">→ رجوع</button><span class="brand">حفظ جزء عمّ</span><span class="sp"></span>${isNew()?'':`<button class="chip" data-go="me" aria-label="أيام متتالية">🔥 ${ar(S.str?S.str.cur:0)}</button><button class="chip" data-go="me" aria-label="أيام السماح">❄️ ${ar(S.str?S.str.fz:0)}</button><button class="chip" data-go="me" aria-label="هدف اليوم">🎯 ${ar(tp)}/${ar(GOAL)}</button>`}`;navPaint()}
 
 /* ---------- HOME ---------- */
 function home(){learnPage();return;
@@ -520,15 +533,20 @@ function todayPage(){view='today';clearTimeout(qTimer);R=null;stopA();
   const t=today(),wd=S.wd&&S.wd.day===t?S.wd:{},rc=recentL().length,fr=farL().length,mk=Object.keys(S.mist),nw=Object.values(S.r).filter(c=>c.born===t).length,nx=nextNew();
   const sec=(ic,title,sub,count,btn,done,extra='')=>`<div class="wcard ${done?'done':''}"><div class="wh"><span class="wi">${ic}</span><div><h3>${title}${done?' ✓':''}</h3><p class="small">${sub}</p></div><span class="wc">${count}</span></div>${extra}${btn}</div>`;
   app.innerHTML=`<section class="band"><div class="wrap"><div class="shead"><span class="t">🔁 المراجعة</span><span class="small">راجع ما حفظته قبل أن يتفلّت</span></div>
-   <div class="card">${streakCard(true)}<p class="small" style="display:none">كل يوم تجمع فيه ${ar(GOAL)} نقطة يُحسب يوم مداومة. وكل يومي مداومة تكسب يوم سماح ❄️ يُدّخر بلا حدّ، ويحمي سلسلتك تلقائياً إن فاتك يوم. ولا تُحذف نقاطك أبداً.</p></div>
+   ${(()=>{const due=dueList().length,enrolled=Object.keys(S.r).length,mins=Math.max(1,Math.round(due*.35));
+     if(!enrolled)return `<div class="hero"><div class="score">🌱</div><b>لا شيء للمراجعة بعد</b><p class="small">بعد أول درس ستظهر هنا آياتك، ونذكّرك بكل آية قبل أن تُنسى.</p><button class="btn big hot" data-go="learn">ابدأ أول درس</button></div>`;
+     if(!due)return `<div class="hero ok"><div class="score">✓</div><b>${wd.day?'أنهيت مراجعة اليوم':'لا مراجعة مستحقّة اليوم'}</b><p class="small">كل آياتك في موعدها. ما شاء الله! ${nx?'تابع الحفظ الجديد إن شئت.':''}</p>${nx?'<button class="btn big hot" data-go="learn">🗺️ تابع طريق الحفظ</button>':''}</div>`;
+     return `<div class="hero"><b>مراجعة اليوم</b><p class="small">${ar(due)} ${due===1?'آية':due===2?'آيتان':due<=10?'آيات':'آية'}، ${mins===1?'قرابة دقيقة':mins===2?'قرابة دقيقتين':'قرابة '+ar(mins)+' '+(mins<=10?'دقائق':'دقيقة')}</p><button class="btn big hot" data-go="rev:due">🔁 ابدأ المراجعة</button></div>`})()}
+   ${isNew()?'':`<div class="card">${streakCard(true)}</div>`}
+   ${Object.keys(S.r).length?`<details class="rdet"><summary>تفاصيل المراجعة: الحفظ الجديد، والقريب، والبعيد، ودفتر الأخطاء</summary>`:'<div hidden>'}
    <div class="wgrid">
    ${sec('🌱','الحفظ الجديد (السبق)',nx?`التالي: سورة ${esc(sOf(nx.s).name)}، الآية ${ar(nx.a)}`:'أتممت جزء عمّ كاملاً! ما شاء الله',`${ar(nw)}/${ar(S.newN)}`,
       nx?`<button class="btn hot" data-go="learn">🗺️ تابع طريق الحفظ</button>`:'',nw>=S.newN,`<label class="small" style="display:block;margin:0 0 10px">هدفي اليومي <select class="sel" id="newN">${[3,5,7,10,15].map(k=>`<option value="${k}" ${k===S.newN?'selected':''}>${ar(k)} آيات</option>`).join('')}</select></label>`)}
-   ${sec('🔁','المراجعة القريبة (السبقي)','ما حفظته في الأيام الأخيرة',ar(rc),rc?`<button class="btn" data-go="rev:recent">راجع الآن</button>`:'<p class="small">لا شيء مستحقّ الآن</p>',wd.recent||!rc)}
-   ${sec('🏛️','المراجعة البعيدة (المنزل)','محفوظك القديم قبل أن يتفلّت',ar(fr),fr?`<button class="btn" data-go="rev:far">راجع الآن</button>`:'<p class="small">لا شيء مستحقّ الآن</p>',wd.far||!fr)}
-   ${sec('📕','دفتر الأخطاء','الآيات التي أخطأت فيها في الألعاب والتسميع والمراجعة',ar(mk.length),mk.length?`<button class="btn alt" data-go="rev:mist">راجع أخطائي</button>`:'<p class="small">لا أخطاء مسجّلة</p>',false,
+   ${!rc?'':sec('🔁','المراجعة القريبة (السبقي)','ما حفظته في الأيام الأخيرة',ar(rc),rc?`<button class="btn" data-go="rev:recent">راجع الآن</button>`:'<p class="small">لا شيء مستحقّ الآن</p>',wd.recent||!rc)}
+   ${!fr?'':sec('🏛️','المراجعة البعيدة (المنزل)','محفوظك القديم قبل أن يتفلّت',ar(fr),fr?`<button class="btn" data-go="rev:far">راجع الآن</button>`:'<p class="small">لا شيء مستحقّ الآن</p>',wd.far||!fr)}
+   ${!mk.length?'':sec('📕','دفتر الأخطاء','الآيات التي أخطأت فيها في الألعاب والتسميع والمراجعة',ar(mk.length),mk.length?`<button class="btn alt" data-go="rev:mist">راجع أخطائي</button>`:'<p class="small">لا أخطاء مسجّلة</p>',false,
       mk.length?`<ul class="mlist">${mk.sort((a,b)=>gOf(a)-gOf(b)).slice(0,8).map(k=>{const [s,a]=k.split(':').map(Number);return `<li>${esc(sOf(s).name)} ${ar(a)} <span class="small">${'●'.repeat(S.mist[k].c)}</span></li>`}).join('')}${mk.length>8?`<li class="small">و${ar(mk.length-8)} أخرى</li>`:''}</ul>`:'')}
-   </div>
+   </div>${Object.keys(S.r).length?'</details>':'</div>'}
    <p class="small">النظام يحدّد موعد مراجعة كل آية: الآية السهلة تبتعد مواعيدها (بعد يوم، ثم ٣ أيام، ثم أسبوع، ثم أكثر)، والتي تنساها تعود غداً. هكذا تراجع ما يوشك أن يتفلّت فقط، في دقائق قليلة كل يوم.</p>
   </div></section>`}
 
@@ -676,7 +694,7 @@ function honorPage(){view='honor';clearTimeout(qTimer);R=null;stopA();HON.list=n
    <div class="card" id="honList">${honorTable()}</div></div></section>`;honorLoad()}
 
 /* ---------- GUIDE ---------- */
-function guideHTML(){return `<details class="guide" id="guide" ${S.guideSeen?'':'open'}><summary>❓ ما الفرق بين التحدّي والمسابقة؟ وكيف أشارك؟</summary>
+function guideHTML(){return `<details class="guide" id="guide"><summary>❓ ما الفرق بين التحدّي والمسابقة؟ وكيف أشارك؟</summary>
  <div class="gcols">
   <div class="gc"><h4>⚔️ تحدّي الحفظ</h4><p class="gl">سباق طويل: <b>من يحفظ السور أولاً؟</b></p>
    <ul><li>يستمر أياماً أو أسابيع حتى يُتمّ أحدكم الهدف.</li><li>يُحسب من الآيات التي تحفظها فعلاً وتسمّعها غيباً.</li><li>الترتيب <b>يتحدّث تلقائياً</b> أمام الجميع.</li></ul></div>
@@ -731,17 +749,17 @@ const LSZ=6;
 function chunks(n){const vs=vsOf(n),c=vs.length,k=Math.max(1,Math.ceil(c/LSZ)),out=[];let i=0;for(let j=0;j<k;j++){const sz=Math.floor(c/k)+(j<c%k?1:0);out.push(vs.slice(i,i+sz));i+=sz}return out}
 const lkey=(n,i)=>n+':'+i;
 function lessonDone(n,i){if(S.L[lkey(n,i)])return true;const ch=chunks(n)[i];return ch.every(v=>S.m[key(v)]===1)||!!sst(n).rep}
-const testDone=n=>!!sst(n).test;
+const testDone=n=>!!sst(n).test||!!sst(n).known;
 function pathOrder(){return S.ord==='up'?SU.slice().reverse():SU.slice()}
 function pathNodes(){const out=[];for(const s of pathOrder()){const ch=chunks(s.n);ch.forEach((c,i)=>out.push({t:'L',n:s.n,i,done:lessonDone(s.n,i),c}));out.push({t:'T',n:s.n,done:testDone(s.n)})}
   let prevDone=true;for(const x of out){x.open=x.done||prevDone;prevDone=x.done}return out}
 function curNode(nodes){return nodes.find(x=>!x.done&&x.open)}
-function learnPage(){view='learn';clearTimeout(qTimer);R=null;stopA();
+function learnPage(){view='learn';clearTimeout(qTimer);R=null;stopA();if(!S.onb){if(isNew()&&!Object.keys(S.L||{}).length&&!Object.keys(S.r||{}).length){onbPage();return}S.onb=1;save()}
   const nodes=pathNodes(),cur=curNode(nodes),X=[0,-55,-85,-55,0,55,85,55];let html='',k=0,lastN=null,unit=0;
   for(const x of nodes){if(x.n!==lastN){lastN=x.n;unit++;k=0;const s=sOf(x.n),done=testDone(x.n),started=nodes.some(y=>y.n===x.n&&y.done),locked=!nodes.some(y=>y.n===x.n&&y.open);
       html+=`<div class="unit ${done?'udone':''} ${locked?'ulock':''}" id="u${x.n}"><div><span class="small">الوحدة ${ar(unit)}، ${ar(s.c)} آيات</span><b class="un">سورة ${esc(s.name)}</b></div>
-        <div class="ua">${done?`<button class="ubtn" data-act="cert" data-n="${x.n}">🎓 الشهادة</button>`:''}<button class="ubtn" data-go="su:${x.n}:listen" aria-label="تصفّح السورة">📖</button></div>
-        ${locked&&!started?`<button class="lnk jump" data-go="su:${x.n}:test">تحفظها مسبقاً؟ سمّعها لتتخطّاها</button>`:''}</div>`}
+        <div class="ua">${sst(x.n).test?`<button class="ubtn" data-act="cert" data-n="${x.n}">🎓 الشهادة</button>`:''}<button class="ubtn" data-go="su:${x.n}:listen" aria-label="تصفّح السورة">📖</button></div>
+        ${locked&&!started?`<button class="lnk jump" data-go="su:${x.n}:test">تحفظها مسبقاً؟ سمّعها لتتخطّاها</button>`:''}${sst(x.n).known&&!sst(x.n).test?`<button class="lnk jump" data-go="su:${x.n}:test">تحفظها ✓ سمّعها لتحصل على شهادتها</button>`:''}</div>`}
     const isCur=cur===x,cls=x.done?'done':isCur?'cur':x.open?'open':'lock',dx=X[k%X.length];k++;
     const icon=x.t==='T'?'🎤':x.done?'✓':isCur?'▶':x.open?'▶':'🔒';
     const label=x.t==='T'?'تسميع السورة':'الآيات '+ar(x.c[0].a)+'–'+ar(x.c[x.c.length-1].a);
@@ -820,7 +838,7 @@ function nodeTap(t,n,i){const nodes=pathNodes(),x=nodes.find(y=>y.t===t&&y.n===n
 function toMap(){NAV.length=1;NAV[0]='learn';try{history.replaceState(null,'','#learn')}catch(e){}show('learn')}
 /* ---------- ME ---------- */
 function mePage(){view='me';clearTimeout(qTimer);R=null;stopA();
-  const done=SU.filter(s=>testDone(s.n)),all=done.length===SU.length;
+  const done=SU.filter(s=>sst(s.n).test),all=done.length===SU.length;
   app.innerHTML=`<section class="band"><div class="wrap" style="max-width:760px"><div class="shead"><span class="t">👤 حسابي</span><span class="small">المستوى: ${lvl()}</span></div>
    <div class="card">${streakCard(false)}${calendar()}<p class="small">كل يوم تجمع فيه ${ar(GOAL)} نقطة يُحسب يوم مداومة. وكل يومي مداومة تكسب يوم سماح ❄️ يُدّخر بلا حدّ، ويحمي سلسلتك تلقائياً إن فاتك يوم. ولا تُحذف نقاطك أبداً.</p></div>
    <div class="card"><h3>📊 إنجازك</h3><div class="stats2"><div><b>${ar(mastered())}</b><span>آية من ٥٦٤</span></div><div><b>${ar(done.length)}</b><span>سورة من ٣٧</span></div><div><b>★ ${ar(S.pts)}</b><span>نقطة</span></div></div><div class="meter" style="margin-top:10px"><i style="width:${mastered()/564*100}%"></i></div></div>
@@ -841,25 +859,15 @@ function mePage(){view='me';clearTimeout(qTimer);R=null;stopA();
 /* ---------- BOTTOM NAV ---------- */
 const TABS=[['learn','🗺️','التعلّم'],['today','🔁','المراجعة'],['contest:race','⚔️','التحديات'],['me','👤','حسابي']];
 function tabOf(v){return v==='learn'||v==='su'||v==='home'||v==='mushaf'?'learn':v==='today'||v==='rev'||v==='mut'?'today':v==='contest'||v==='honor'?'contest:race':v==='me'||v==='privacy'?'me':''}
-function navPaint(){const nb=$('#bnav');if(!nb)return;const hide=view==='lesson';nb.hidden=hide;document.body.classList.toggle('nonav',hide);const cur=tabOf(view);
+function navPaint(){const pb=document.getElementById('privOv');if(pb)pb.style.display=['learn','today','contest','me','honor'].includes(view)&&!document.querySelector('.onb')?'':'none';const nb=$('#bnav');if(!nb)return;const hide=view==='lesson';nb.hidden=hide;document.body.classList.toggle('nonav',hide);const cur=tabOf(view);
   nb.innerHTML=TABS.map(t=>`<button class="${t[0]===cur?'on':''}" data-tab="${t[0]}" aria-label="${t[2]}"><i>${t[1]}</i><span>${t[2]}</span></button>`).join('');
   const b=$('#backBtn');if(b)b.hidden=NAV.length<2||['learn','today','contest','me'].includes(view)&&!(view==='contest'&&CT.tab!=='race')}
 new MutationObserver(()=>navPaint()).observe(app,{childList:true});
 
 /* ---------- FIRST-RUN PRIVACY NOTICE ---------- */
-function privWelcome(){if(S.privAck||document.getElementById('privOv'))return;const ov=document.createElement('div');ov.className='ovl';ov.id='privOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','privT');
-  ov.innerHTML=`<div class="modal pv"><h3 id="privT" style="font-size:22px">🌿 أهلاً بك في تطبيق حفظ جزء عمّ</h3>
-   <p style="margin:0">قبل أن تبدأ، هذا باختصار ما يحدث لبياناتك:</p>
-   <ul>
-    <li>🆓 <b>مجاني وبلا إعلانات.</b> لا حسابات، ولا بريد إلكتروني، ولا رقم هاتف.</li>
-    <li>📱 <b>تقدّمك في الحفظ يُحفظ على هاتفك فقط.</b></li>
-    <li>🎙️ <b>تسجيلات صوتك لا تغادر هاتفك أبداً،</b> والميكروفون لا يعمل إلا حين تضغط زر التسجيل بنفسك.</li>
-    <li>📊 <b>عدّاد زيارات يومي</b> يضيف «١» فقط، بلا أي معلومات عنك.</li>
-    <li>⚔️ <b>التحدّيات ولوحة الشرف اختيارية.</b> إن شاركت فيها يظهر اسمك المستعار وأرقام تقدّمك فقط، فاستعمل اسماً مستعاراً لا اسمك الكامل.</li>
-    <li>🗑️ <b>تستطيع حذف بياناتك في أي وقت</b> من «حسابي ← الخصوصية وبياناتك».</li>
-   </ul>
-   <div class="row"><button class="btn big hot" data-act="privOk" style="flex:1">فهمت، لنبدأ ✓</button><button class="btn alt" data-act="privMore">اقرأ التفاصيل</button></div></div>`;
-  document.body.appendChild(ov);setTimeout(()=>{const b=ov.querySelector('[data-act=privOk]');if(b)b.focus()},50)}
+function privWelcome(){if(S.privAck||document.getElementById('privOv'))return;const ov=document.createElement('div');ov.className='pvbar';ov.id='privOv';ov.setAttribute('role','region');ov.setAttribute('aria-label','الخصوصية');
+  ov.innerHTML=`<span>🌿 <b>مجاني، بلا حسابات ولا إعلانات.</b> تقدّمك يبقى على هاتفك.</span><span class="pvb"><button class="btn" data-act="privOk">حسناً</button><button class="lnk" data-act="privMore">التفاصيل</button></span>`;
+  document.body.appendChild(ov)}
 function privAccept(){S.privAck=1;save();const o=document.getElementById('privOv');if(o)o.remove();sendHit()}
 
 /* ---------- MUSHAF PAGE VIEW ---------- */
@@ -943,6 +951,25 @@ function bkIn(){const inp=$('#bkFile');if(!inp)return;inp.value='';inp.onchange=
 function bkUndo(){let p=null;try{p=localStorage.getItem('amma-hifz-prev')}catch(e){}if(!p)return;if(!confirm('الرجوع إلى التقدّم الذي كان قبل آخر استعادة؟'))return;
   localStorage.setItem(KEY,p);localStorage.removeItem('amma-hifz-prev');location.hash='#me';location.reload()}
 
+/* ---------- ONBOARDING ---------- */
+let OB={step:0,sel:new Set()};
+function onbPage(){view='learn';const order=S.ord==='up'?SU.slice().reverse():SU;
+  if(OB.step===0){app.innerHTML=`<section class="band"><div class="wrap onb"><div class="score">🌿</div><h2>أهلاً بك! لنحفظ جزء عمّ معاً</h2>
+    <p>دروس قصيرة من ٥ أو ٦ آيات، تسمعها بصوت الشيخ سعد الغامدي، ثم تثبّتها بألعاب سهلة، ونذكّرك بمراجعتها قبل أن تُنسى.</p>
+    <h3>ماذا تحفظ من جزء عمّ الآن؟</h3>
+    <div class="onbopts"><button class="btn big hot" data-act="onb" data-v="none">🌱 لا شيء تقريباً، أبدأ من الأول</button>
+    <button class="btn big alt" data-act="onb" data-v="some">📖 أحفظ بعض السور</button>
+    <button class="btn big alt" data-act="onb" data-v="all">🏛️ أحفظ الجزء كله وأريد تثبيته</button></div></div></section>`;return}
+  app.innerHTML=`<section class="band"><div class="wrap onb"><h2>اختر السور التي تحفظها</h2><p class="small">ستدخل في مراجعتك المتباعدة مباشرة، ويبدأ طريقك من أول سورة لم تخترها. ويمكنك تسميع أي سورة لاحقاً لتحصل على شهادتها.</p>
+    <div class="row" style="justify-content:flex-start;margin-bottom:8px"><button class="lnk" data-act="onbq" data-v="short">قصار السور (الضحى إلى الناس)</button><button class="lnk" data-act="onbq" data-v="clear">مسح الاختيار</button></div>
+    <div class="onbgrid">${order.map(s=>`<button class="onbs ${OB.sel.has(s.n)?'on':''}" data-act="onbs" data-n="${s.n}" aria-pressed="${OB.sel.has(s.n)}">${esc(s.name)}</button>`).join('')}</div>
+    <div class="onbfoot"><button class="btn big hot" data-act="onbdone" style="flex:1">${OB.sel.size?`تمّ، اخترت ${ar(OB.sel.size)} ${OB.sel.size===1?'سورة':OB.sel.size===2?'سورتين':OB.sel.size<=10?'سور':'سورة'}`:'تمّ'}</button><button class="btn alt" data-act="onbback">رجوع</button></div></div></section>`}
+function onbFinish(){const t=today();let idx=0;
+  for(const n of OB.sel){const st=sst(n);st.known=1;st.rep=1;chunks(n).forEach((_,i)=>S.L[lkey(n,i)]=1);
+    vsOf(n).forEach(v=>{const k=key(v);if(!S.r[k]){S.r[k]={i:3,e:2.4,due:t+1+(idx%6),n:0,born:t-30};idx++}})}
+  S.onb=1;save();OB={step:0,sel:new Set()};bar();learnPage();
+  if(idx)setTimeout(()=>toast('أُضيفت سورك المحفوظة إلى المراجعة'),300)}
+
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
   view='mut';clearTimeout(qTimer);R=null;stopA();
@@ -980,8 +1007,8 @@ function contest(tab){
     <textarea class="inp" id="paste" placeholder="الصق رسائل النتائج هنا">${esc(CT.paste)}</textarea><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn hot" data-act="rank">رتّب النتائج</button><button class="btn alt" data-act="clearPaste">مسح</button></div></div><div id="lbOut"></div>`;
   if(CT.tab==='race')body=raceBody();
   if(CT.tab==='practice')body=`<div class="card"><h3>تدرّب وحدك</h3><form class="form" id="pracF"><div class="two"><label>من سورة<select class="sel" id="pa">${opt(CT.pa||105)}</select></label><label>إلى سورة<select class="sel" id="pb2">${opt(CT.pb||114)}</select></label></div><button class="btn big" type="submit">ابدأ ١٠ أسئلة</button></form></div>`;
-  app.innerHTML=`<section class="band"><div class="wrap"><div class="shead"><span class="t">التحدّيات والمسابقات</span><span class="small">احفظ مع أصدقائك وعائلتك وحلقتك</span></div>${guideHTML()}
-   <div class="tabs">${T.map(t=>`<button class="tab ${t[0]===CT.tab?'on':''}" data-ct="${t[0]}">${t[1]}</button>`).join('')}</div><div id="pane">${body}</div></div></section>`;
+  app.innerHTML=`<section class="band"><div class="wrap"><div class="shead"><span class="t">التحدّيات والمسابقات</span><span class="small">احفظ مع أصدقائك وعائلتك وحلقتك</span></div>
+   <div class="tabs">${T.map(t=>`<button class="tab ${t[0]===CT.tab?'on':''}" data-ct="${t[0]}">${t[1]}</button>`).join('')}</div><div id="pane">${body}</div>${guideHTML()}</div></section>`;
   if(CT.tab==='board'&&CT.paste)rank();
   if(CT.tab==='race')liveStart();
 }
@@ -1138,6 +1165,11 @@ document.addEventListener('click',e=>{
   if(act==='theme'){const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;S.theme=d;save();bar();const b=$('#backBtn');if(b)b.hidden=NAV.length<2;drawWaves()}
   if(act==='rvshow'){RV.show=true;drawRV();const [s1,a1]=RV.list[RV.i].split(':').map(Number);playQ([[s1,a1]])}
   if(act==='rvfl'){RV.fl=!RV.fl;drawRV()}
+  if(act==='onb'){const v=a.dataset.v;if(v==='none'){S.onb=1;save();learnPage()}else{OB.step=1;if(v==='all')SU.forEach(x=>OB.sel.add(x.n));onbPage();window.scrollTo({top:0})}}
+  if(act==='onbs'){const n=+a.dataset.n;OB.sel.has(n)?OB.sel.delete(n):OB.sel.add(n);onbPage()}
+  if(act==='onbq'){if(a.dataset.v==='clear')OB.sel.clear();else SU.filter(x=>x.n>=93).forEach(x=>OB.sel.add(x.n));onbPage()}
+  if(act==='onbback'){OB.step=0;onbPage()}
+  if(act==='onbdone')onbFinish();
   if(act==='remics')remIcs();
   if(act==='bkout')bkOut();
   if(act==='bkin')bkIn();
@@ -1147,7 +1179,7 @@ document.addEventListener('click',e=>{
   if(act==='mmode'){S.mmode=a.dataset.m;save();mushafPage(MS.p)}
   if(act==='mplay'){const vs=V.filter(v=>MPG[v.g][0]===MS.p);playQ(vs.flatMap(v=>v.a===1?[[v.s,0],[v.s,1]]:[[v.s,v.a]]))}
   if(act==='privOk'){privAccept();if(view==='privacy')privacyPage()}
-  if(act==='privMore'){const o=document.getElementById('privOv');if(o)o.remove();go('privacy')}
+  if(act==='privMore'){go('privacy')}
   if(act==='node')nodeTap(a.dataset.t,+a.dataset.n,a.dataset.i===''?null:+a.dataset.i);
   if(act==='lnext')lnext(a);
   if(act==='lplay'){playQ(LS.c.map(v=>[v.s,v.a]))}
