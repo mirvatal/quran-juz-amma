@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حفظ جزء عمّ</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3f6e6a">
+<meta name="theme-color" content="#5B3FD6">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -257,6 +257,41 @@ body:has(.lsn) .pvbar,body:has(.onb) .pvbar{display:none}
 @media(prefers-reduced-motion:reduce){.fx,.plus{display:none}}
 @media(max-width:700px){.hgrid{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:1fr}}
 @media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}table.lb{font-size:14px}}
+
+/* ===== THEME B (vivid) ===== */
+:root{--bg:light-dark(#F7F4FF,#151129);--ink:light-dark(#231B4D,#F1EEFF);--mute:light-dark(#6B6491,#B9B3D9);
+--ind:light-dark(#5B3FD6,#2A2060);--ind2:light-dark(#EEE9FF,#2B2450);--mint:#0FB5A8;--mint2:light-dark(#DDF6F3,#123B3A);
+--coral:#FF7A59;--gold:#FFC23D;--line:light-dark(#E2DCF7,#3E3570);--card:light-dark(#FFFFFF,#1F1940);--ok:#1FAE7A;--bad:#F2545B;
+--shadow:0 1px 2px rgba(60,40,140,.06),0 10px 28px rgba(91,63,214,.10)}
+body::before{opacity:1;background:radial-gradient(50vmax 40vmax at 95% 0%,color-mix(in srgb,#7C5CF0 16%,transparent),transparent 65%),radial-gradient(45vmax 40vmax at 0% 100%,color-mix(in srgb,#0FB5A8 14%,transparent),transparent 65%),radial-gradient(35vmax 30vmax at 100% 85%,color-mix(in srgb,#FF7A59 10%,transparent),transparent 65%),radial-gradient(circle at 1px 1px,color-mix(in srgb,#5B3FD6 16%,transparent) 1.2px,transparent 1.8px) 0 0/22px 22px}
+.btn{box-shadow:0 4px 0 rgba(20,10,60,.22);transition:transform .08s,box-shadow .08s,filter .2s}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(20,10,60,.22)}
+.btn.alt{box-shadow:0 4px 0 var(--line)}.btn.alt:active{box-shadow:0 1px 0 var(--line)}
+.tab.on{background:var(--ind);color:#fff}
+.card{border-radius:22px}
+.unit{background:var(--uc,var(--ind));box-shadow:0 5px 0 color-mix(in srgb,var(--uc,var(--ind)) 68%,#000)}
+.unit.udone{background:var(--uc,var(--mint))}.unit.udone .un::after{content:" ✓"}
+.unit.ulock{background:color-mix(in srgb,var(--uc,var(--ind)) 42%,#9C96BC)}
+.node.done{background:var(--uc,var(--mint));box-shadow:0 6px 0 color-mix(in srgb,var(--uc,var(--mint)) 62%,#000)}
+.node.cur{background:var(--uc,var(--coral));box-shadow:0 6px 0 color-mix(in srgb,var(--uc,var(--coral)) 62%,#000),0 0 0 9px color-mix(in srgb,var(--uc,var(--coral)) 22%,transparent)}
+.node.open{color:var(--uc,var(--mint));border-color:var(--uc,var(--mint))}
+.node.tnode.done{background:#FFC23D;color:#7A5200;box-shadow:0 6px 0 #D49A12}
+.bubrow{display:flex;align-items:flex-end;gap:4px;justify-content:center;margin-bottom:6px}
+.bub{border-color:var(--uc,var(--coral));display:grid;gap:0;text-align:start;white-space:normal;max-width:210px;border-radius:16px 16px 16px 4px}.bub b{font-size:13px}.bub span{font-weight:500;font-size:12px;color:var(--mute)}
+.masc{flex:none;overflow:visible}.masc.wave{transform-origin:30px 2px;animation:swing 2.4s ease-in-out infinite}.masc.happy{animation:hop 1.4s ease-in-out infinite}.masc .glow{animation:glow 2s ease-in-out infinite;transform-origin:30px 35px}
+@keyframes swing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes glow{0%,100%{opacity:.18;transform:scale(.92)}50%{opacity:.4;transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.masc,.masc .glow{animation:none!important}}
+.garden{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow);display:grid;gap:4px;margin-bottom:4px}
+.garden b{font-size:15px}.trees{font-size:18px;line-height:1.5;letter-spacing:1px;word-break:break-all}.trees i{font-style:normal;color:var(--line);font-size:18px}
+.lend .score{line-height:1}
+.fmsg.frow{display:flex;gap:10px;align-items:center}
+.opt.ok{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.who.on,.famrow.on{border-color:var(--ind);outline-color:var(--ind)}
+/* ===== THEME C (kids) ===== */
+.kid{color-scheme:light;--bg:#FFF8E7;--ink:#24305E;--mute:#5E6B8F;--ind:#2B9BE0;--ind2:#E6F4FF;--mint:#36B37E;--mint2:#E3F7EC;--coral:#FF6FA5;--gold:#FFD23F;--line:#CFE6F7;--card:#FFFFFF}
+.kid body::before{background:radial-gradient(circle at 88% 70px,#FFE27A 0 34px,transparent 36px),radial-gradient(60px 22px at 22% 70px,#fff 60%,transparent 62%),radial-gradient(40px 18px at 32% 62px,#fff 60%,transparent 62%),linear-gradient(#BFE6FF 0,#DFF3FF 220px,#FFF8E7 420px)}
+.kid body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:120px;z-index:-1;pointer-events:none;background:radial-gradient(14px 14px at 12% 40%,#FF6FA5 40%,transparent 45%),radial-gradient(12px 12px at 46% 30%,#FFD23F 40%,transparent 45%),radial-gradient(14px 14px at 80% 45%,#FF6FA5 40%,transparent 45%),radial-gradient(120% 90px at 30% 100%,#9BE0A5 70%,transparent 71%),radial-gradient(120% 110px at 85% 100%,#7BD389 70%,transparent 71%)}
+.kid .node.cur{background:#FFD23F;color:#7A5200;box-shadow:0 6px 0 #D9A800,0 0 0 10px #FFD23F44}
+.kid .unit .un::before{content:"🌸 "}
 </style>
 </head>
 <body>
@@ -321,7 +356,7 @@ const pb=v=>`<button class="pb" data-pl="${key(v)}" aria-label="استمع">🔊
 const reps=(v,k)=>Array.from({length:k},()=>[v.s,v.a]);
 
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),400)},2200)}
-function confetti(){for(let i=0;i<14;i++){const s=document.createElement('span');s.className='fx';s.textContent=pick(['✦','✧','★','❀']);s.style.color=pick(['#a7c4bc','#cfa75a','#8fb3c9']);s.style.left=Math.random()*100+'vw';s.style.top='0';s.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2400)}}
+function confetti(){for(let i=0;i<14;i++){const s=document.createElement('span');s.className='fx';s.textContent=pick(['🌸','🌼','✨','🏮','🌙','⭐','🌷']);s.style.left=Math.random()*100+'vw';s.style.top='0';s.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2400)}}
 function addPts(p,el){S.pts+=p;trackDay(p);save();bar();liveSoon();if(el&&el.getBoundingClientRect){const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='plus';s.textContent='+'+ar(p);s.style.left=(r.left+r.width/2)+'px';s.style.top=r.top+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
 const mastered=()=>V.filter(v=>S.m[key(v)]===1).length;
 const full=n=>{const s=sst(n);return s.rep&&s.game>=70&&s.test};
@@ -457,7 +492,7 @@ function drawQ(){
   if(G.ctx.timed){const sec=q.k==='ord'?45:30;$('#tb').animate([{width:'100%'},{width:'0%'}],{duration:sec*1000,fill:'forwards'});qTimer=setTimeout(()=>{if(!G.answered)answer(false,null,true)},sec*1000)}
 }
 function answer(ok,el,timeout){
-  if(G.answered)return;G.answered=true;clearTimeout(qTimer);const q=G.qs[G.i];
+  if(G.answered)return;G.answered=true;clearTimeout(qTimer);const q=G.qs[G.i];buzz(ok);
   if(ok){G.right++;G.combo++;if(!G.ctx.contest)addPts(10+Math.min(G.combo-1,5)*2,el)}else{G.combo=0;if(q.v&&!G.ctx.contest)mistake(key(q.v),'game')}
   if(q.k==='mc')document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(i===q.ans)b.classList.add('ok');else if(b===el)b.classList.add('no')});
   else document.querySelectorAll('.tile').forEach(b=>b.disabled=true);
@@ -560,7 +595,7 @@ function todayPage(){view='today';clearTimeout(qTimer);R=null;stopA();
   const sec=(ic,title,sub,count,btn,done,extra='')=>`<div class="wcard ${done?'done':''}"><div class="wh"><span class="wi">${ic}</span><div><h3>${title}${done?' ✓':''}</h3><p class="small">${sub}</p></div><span class="wc">${count}</span></div>${extra}${btn}</div>`;
   app.innerHTML=`<section class="band"><div class="wrap"><div class="shead"><span class="t">🔁 المراجعة</span><span class="small">راجع ما حفظته قبل أن يتفلّت</span></div>
    ${(()=>{const due=dueList().length,enrolled=Object.keys(S.r).length,mins=Math.max(1,Math.round(due*.35));
-     if(!enrolled)return `<div class="hero"><div class="score">🌱</div><b>لا شيء للمراجعة بعد</b><p class="small">بعد أول درس ستظهر هنا آياتك، ونذكّرك بكل آية قبل أن تُنسى.</p><button class="btn big hot" data-go="learn">ابدأ أول درس</button></div>`;
+     if(!enrolled)return `<div class="hero"><div class="score">${mascot(80,'wave')}</div><b>لا شيء للمراجعة بعد</b><p class="small">بعد أول درس ستظهر هنا آياتك، ونذكّرك بكل آية قبل أن تُنسى.</p><button class="btn big hot" data-go="learn">ابدأ أول درس</button></div>`;
      if(!due)return `<div class="hero ok"><div class="score">✓</div><b>${wd.day?'أنهيت مراجعة اليوم':'لا مراجعة مستحقّة اليوم'}</b><p class="small">كل آياتك في موعدها. ما شاء الله! ${nx?'تابع الحفظ الجديد إن شئت.':''}</p>${nx?'<button class="btn big hot" data-go="learn">🗺️ تابع طريق الحفظ</button>':''}</div>`;
      return `<div class="hero"><b>مراجعة اليوم</b><p class="small">${ar(due)} ${due===1?'آية':due===2?'آيتان':due<=10?'آيات':'آية'}، ${mins===1?'قرابة دقيقة':mins===2?'قرابة دقيقتين':'قرابة '+ar(mins)+' '+(mins<=10?'دقائق':'دقيقة')}</p><button class="btn big hot" data-go="rev:due">🔁 ابدأ المراجعة</button></div>`})()}
    ${miniCard()}${renewCard()}${letBox()}
@@ -783,19 +818,20 @@ function pathNodes(){const out=[];for(const s of pathOrder()){const ch=chunks(s.
 function curNode(nodes){return nodes.find(x=>!x.done&&x.open)}
 function learnPage(){view='learn';clearTimeout(qTimer);R=null;stopA();if(!S.onb){if(isNew()&&!Object.keys(S.L||{}).length&&!Object.keys(S.r||{}).length){onbPage();return}S.onb=1;save()}
   const nodes=pathNodes(),cur=curNode(nodes),X=[0,-55,-85,-55,0,55,85,55];let html='',k=0,lastN=null,unit=0;
-  for(const x of nodes){if(x.n!==lastN){lastN=x.n;unit++;k=0;const s=sOf(x.n),done=testDone(x.n),started=nodes.some(y=>y.n===x.n&&y.done),locked=!nodes.some(y=>y.n===x.n&&y.open);
-      html+=`<div class="unit ${done?'udone':''} ${locked?'ulock':''}" id="u${x.n}"><div><span class="small">الوحدة ${ar(unit)}، ${ar(s.c)} آيات</span><b class="un">سورة ${esc(s.name)}</b></div>
+  for(const x of nodes){if(x.n!==lastN){lastN=x.n;unit++;k=0;var uc=UC[(unit-1)%UC.length];const s=sOf(x.n),done=testDone(x.n),started=nodes.some(y=>y.n===x.n&&y.done),locked=!nodes.some(y=>y.n===x.n&&y.open);
+      html+=`<div class="unit ${done?'udone':''} ${locked?'ulock':''}" id="u${x.n}" style="--uc:${uc}"><div><span class="small">الوحدة ${ar(unit)}، ${ar(s.c)} آيات</span><b class="un">سورة ${esc(s.name)}</b></div>
         <div class="ua">${sst(x.n).test?`<button class="ubtn" data-act="cert" data-n="${x.n}">🎓 الشهادة</button>`:''}<button class="ubtn" data-go="su:${x.n}:listen" aria-label="تصفّح السورة">📖</button></div>
         ${locked&&!started?`<button class="lnk jump" data-go="su:${x.n}:test">تحفظها مسبقاً؟ سمّعها لتتخطّاها</button>`:''}${sst(x.n).known&&!sst(x.n).test?`<button class="lnk jump" data-go="su:${x.n}:test">تحفظها ✓ سمّعها لتحصل على شهادتها</button>`:''}</div>`}
     const isCur=cur===x,cls=x.done?'done':isCur?'cur':x.open?'open':'lock',dx=X[k%X.length];k++;
     const icon=x.t==='T'?'🎤':x.done?'✓':isCur?'▶':x.open?'▶':'🔒';
     const label=x.t==='T'?'تسميع السورة':'الآيات '+ar(x.c[0].a)+'–'+ar(x.c[x.c.length-1].a);
-    html+=`<div class="nwrap" style="transform:translateX(${dx}px)">${isCur?`<div class="bub">${x.t==='T'?'سمّع السورة كاملة':'ابدأ: '+label}</div>`:''}
+    html+=`<div class="nwrap" style="transform:translateX(${dx}px);--uc:${uc}">${isCur?`<div class="bubrow">${mascot(64,'wave')}<div class="bub"><b>${x.t==='T'?'سمّع السورة كاملة':'ابدأ: '+label}</b><span>${esc(cheer())}</span></div></div>`:''}
       <button class="node ${cls} ${x.t==='T'?'tnode':''}" data-act="node" data-t="${x.t}" data-n="${x.n}" data-i="${x.i??''}" aria-label="${label}">${icon}</button>${isCur?'':`<span class="nlab">${label}</span>`}</div>`;
     if(x.t==='T'){html+=`<div class="nwrap" style="transform:translateX(${X[k%X.length]}px)"><div class="trophy ${x.done?'won':''}">🏆</div></div>`;k++}}
   const all=SU.every(s=>testDone(s.n));
   app.innerHTML=`<section class="band"><div class="wrap" style="max-width:560px">
    ${cur?'':`<div class="card" style="text-align:center"><div class="score">🏆</div><p class="lab">أتممت طريق جزء عمّ كاملاً، ما شاء الله!</p><button class="btn hot" data-act="cert" data-n="0">🎓 شهادة جزء عمّ</button></div>`}
+   ${garden()}
    <div class="path">${html}</div>
    <div class="row"><button class="btn alt" data-act="ord">${S.ord==='up'?'الطريق يبدأ من سورة الناس ↑':'الطريق يبدأ من سورة النبأ ↓'}</button></div>
   </div></section>`;
@@ -830,12 +866,12 @@ function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,
       :`<div class="built" id="built">${(q.built||[]).map(x=>`<span class="tile ${q.items[x].length>30?'lng':''}">${esc(q.items[x])}</span>`).join('')||'<span class="small">اضغط القطع بالترتيب</span>'}</div><div class="tiles">${q.order.map(x=>`<button class="tile ${q.items[x].length>30?'lng':''} ${(q.built||[]).includes(x)?'used':''}" data-act="ltile" data-x="${x}" ${LS.checked?'disabled':''}>${esc(q.items[x])}</button>`).join('')}</div>${LS.checked?'':'<div class="row"><button class="btn alt" data-act="lundo">↶ تراجع</button></div>'}`;
     body=`<div class="lt">${esc(q.title)}</div>${q.pr}${inner}`;
     if(!LS.checked)foot=lfoot('',`<button class="btn big lgo" data-act="lcheck">تحقّق</button>`);
-    else{const ok=LS.lastOk;foot=lfoot(ok?'fok':'fno',`<div class="fmsg"><b>${ok?pick(['أحسنت!','ممتاز!','ما شاء الله!','رائع!']):'الإجابة الصحيحة:'}</b>${ok?'':`<div class="q" style="font-size:22px;margin:4px 0 0">${esc(q.k==='mc'?q.opts[q.ans]:(q.sep?q.items.join('  ←  '):q.target))}</div>`}</div><button class="btn big lgo" data-act="lnext">متابعة</button>`)}}
+    else{const ok=LS.lastOk;foot=lfoot(ok?'fok':'fno',`<div class="fmsg frow">${mascot(46,ok?'happy':'sad')}<div><b>${ok?pick(['أحسنت!','ممتاز!','ما شاء الله!','رائع!']):'الإجابة الصحيحة:'}</b>${ok?'':`<div class="q" style="font-size:22px;margin:4px 0 0">${esc(q.k==='mc'?q.opts[q.ans]:(q.sep?q.items.join('  ←  '):q.target))}</div>`}</div></div><button class="btn big lgo" data-act="lnext">متابعة</button>`)}}
   if(st.t==='recite'){body=`<div class="lt">سمّع الدرس كاملاً متصلاً</div><p class="small">بالحرف الأول فقط. ثم اضغط «تحقّق» لتسمع القارئ وترى النص.</p>
      <div class="q lq ${LS.show?'peek':''}" style="text-align:justify">${LS.c.map(v=>mask(v,3,LS.show)).join(' ')}</div>`;
     foot=LS.show?lfoot('',`<button class="btn alt" data-act="lagain">↻ أعد التسميع</button><button class="btn big lgo" data-act="lnext">سمّعته صحيحاً ✓</button>`):lfoot('',`<button class="btn big lgo" data-act="lshow">🔊 تحقّق</button>`)}
   if(st.t==='end'){const pct2=LS.qn?Math.round(LS.right/LS.qn*100):100,gained=S.pts-LS.pts0;
-    body=`<div class="lend"><div class="score">🎉</div><div class="lt">أتممت الدرس!</div>
+    body=`<div class="lend"><div class="score">${mascot(96,'happy')}</div><div class="lt">أتممت الدرس!</div>
      <div class="stats2"><div><b>+${ar(gained)}</b><span>نقطة</span></div><div><b>${ar(pct2)}٪</b><span>دقّة الإجابات</span></div><div><b>🔥 ${ar(S.str.cur)}</b><span>أيام متتالية</span></div></div>
      ${letBox()}<p class="small">أُضيفت آيات هذا الدرس إلى مراجعتك المتباعدة، وستعود إليك غداً.</p>${S.remSet?'':`<div class="card" style="text-align:start;margin-top:14px">${remCard(true)}</div>`}</div>`;
     foot=lfoot('',`<button class="btn big lgo" data-act="lfinish">متابعة</button>`)}
@@ -853,7 +889,7 @@ function lnext(btn){const st=LS.steps[LS.k];LS.peek=false;
 function lcheck(){const q=LS.steps[LS.k].q;let ok;
   if(q.k==='mc'){if(LS.sel===null){toast('اختر إجابة أولاً');return}ok=LS.sel===q.ans}
   else{const b=q.built||[];if(b.length<q.items.length){toast('رتّب كل القطع أولاً');return}ok=b.map(x=>q.items[x]).join(q.sep||' ')===q.target}
-  LS.checked=true;LS.lastOk=ok;if(ok){LS.right++;addPts(10)}else if(q.v)mistake(key(q.v),'game');drawLesson();if(!ok&&q.v)playQ([[q.v.s,q.v.a]])}
+  LS.checked=true;LS.lastOk=ok;buzz(ok);if(ok){LS.right++;addPts(10)}else if(q.v)mistake(key(q.v),'game');drawLesson();if(!ok&&q.v)playQ([[q.v.s,q.v.a]])}
 function lessonComplete(){const k=lkey(LS.n,LS.i);const first=!S.L[k];S.L[k]=1;addLetters(LS.c.map(key));LS.c.forEach(v=>{S.m[key(v)]=1;enroll(key(v))});
   if(first)addPts(20);if(LS.qn&&LS.right===LS.qn)addPts(10);
   if(chunks(LS.n).every((_,i)=>lessonDone(LS.n,i))){const s=sst(LS.n);s.rep=1;s.game=Math.max(s.game,100)}
@@ -993,7 +1029,7 @@ function bkUndo(){let p=null;try{p=localStorage.getItem(PREVK)}catch(e){}if(!p)r
 /* ---------- ONBOARDING ---------- */
 let OB={step:0,sel:new Set()};
 function onbPage(){view='learn';const order=S.ord==='up'?SU.slice().reverse():SU;
-  if(OB.step===0){app.innerHTML=`<section class="band"><div class="wrap onb"><div class="score">🌿</div><h2>أهلاً بك! لنحفظ جزء عمّ معاً</h2>
+  if(OB.step===0){app.innerHTML=`<section class="band"><div class="wrap onb"><div class="score">${mascot(110,'wave')}</div><h2>أهلاً بك! لنحفظ جزء عمّ معاً</h2>
     <p>دروس قصيرة من ٥ أو ٦ آيات، تسمعها بصوت الشيخ سعد الغامدي، ثم تثبّتها بألعاب سهلة، ونذكّرك بمراجعتها قبل أن تُنسى.</p>
     <h3>ماذا تحفظ من جزء عمّ الآن؟</h3>
     <div class="onbopts"><button class="btn big hot" data-act="onb" data-v="none">🌱 لا شيء تقريباً، أبدأ من الأول</button>
@@ -1127,6 +1163,21 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closes
   if(['remCity','remPr','remOff','remMeth'].includes(t.id)){save();remRedraw()}});
 const renewCard=()=>{if(!S.remP||!S.remP.until)return '';const left=S.remP.until-today();if(left>5)return '';
   return `<div class="minic"><b>🔄 ${left>0?'تذكير الصلاة ينتهي قريباً':'انتهى تذكير الصلاة'}</b><p class="small">أضف مواعيد الشهرين القادمين إلى تقويمك بضغطة.</p><button class="btn" data-act="remprics">📅 جدّد التذكير</button></div>`};
+
+/* ---------- LOOK: palette, lantern mascot, garden ---------- */
+const UC=['#7C5CF0','#0FB5A8','#FF7A59','#3D8BFD','#E85DA0','#22B07D','#F5A623'];
+function mascot(sz=56,mood='happy'){const face=mood==='sad'?'<path d="M24 33 q2.5 -2 5 0 M31 33 q2.5 -2 5 0" stroke="#5A3A00" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M26 41 q4 -3 8 0" stroke="#5A3A00" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+   :'<ellipse cx="25.5" cy="33" rx="2" ry="2.6" fill="#5A3A00"/><ellipse cx="34.5" cy="33" rx="2" ry="2.6" fill="#5A3A00"/><circle cx="26.2" cy="32" r=".7" fill="#fff"/><circle cx="35.2" cy="32" r=".7" fill="#fff"/><path d="M25.5 38.5 q4.5 4 9 0" stroke="#5A3A00" stroke-width="1.9" fill="none" stroke-linecap="round"/><circle cx="21.5" cy="38" r="2" fill="#FF8FA3" opacity=".75"/><circle cx="38.5" cy="38" r="2" fill="#FF8FA3" opacity=".75"/>';
+  return `<svg class="masc ${mood}" viewBox="0 0 60 64" width="${sz}" height="${Math.round(sz*64/60)}" aria-hidden="true"><circle class="glow" cx="30" cy="35" r="24" fill="#FFD23F" opacity=".28"/><circle cx="30" cy="4.5" r="3.2" fill="none" stroke="#7C5CF0" stroke-width="2.2"/><path d="M22 14 Q30 5 38 14 Z" fill="#7C5CF0"/><rect x="18" y="13" width="24" height="5" rx="2.5" fill="#5B3FD6"/><path d="M17 18 H43 L46 48 H14 Z" fill="#5B3FD6"/><path d="M20.5 21 H39.5 L41.6 45 H18.4 Z" fill="#FFE08A"/><path d="M20.5 21 H39.5 L41.6 45 H18.4 Z" fill="url(#lg${mood})"/><path d="M30 21 V45 M19.5 33 H40.5" stroke="#F4B400" stroke-width=".8" opacity=".5"/>${face}<rect x="14" y="47" width="32" height="5" rx="2.5" fill="#5B3FD6"/><path d="M22 52 H38 L35 57 H25 Z" fill="#7C5CF0"/><circle cx="30" cy="60" r="2.6" fill="#FF7A59"/><defs><radialGradient id="lg${mood}" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#FFF6CC"/><stop offset="1" stop-color="#FFC23D" stop-opacity=".5"/></radialGradient></defs></svg>`}
+function cheer(){const h=new Date().getHours(),st=streakStatus(),need=Math.max(0,GOAL-(S.days[today()]||0));
+  if(st.s==='done')return pick(['ما شاء الله! هدف اليوم تمّ 🎉','بطل! زِد درساً إن شئت ✨','سلسلتك بخير، أحسنت 🔥']);
+  if(st.s==='protect')return 'أيام السماح ستحمي سلسلتك، هيا نكمل ❄️';
+  if(st.s==='broken'||st.s==='new')return pick(['لنبدأ سلسلة جديدة اليوم 🌱','خطوة صغيرة، وأجر كبير 💚','هيا بنا! دقائق فقط ⏱️']);
+  return (h<11?'صباح النور! ':h>=18?'مساء الخير! ':'')+'بقي '+ar(need)+' نقطة لهدف اليوم 💪'}
+function garden(){const done=SU.filter(s=>testDone(s.n)).length,grow=SU.filter(s=>!testDone(s.n)&&chunks(s.n).some((_,i)=>lessonDone(s.n,i))).length;
+  if(!done&&!grow)return `<div class="garden"><b>🌱 بستانك ينتظر أول شجرة</b><span class="small">كل سورة تحفظها تُنبت شجرة في بستانك.</span></div>`;
+  return `<div class="garden"><b>بستانك: ${ar(done)} ${done===1?'شجرة':done===2?'شجرتان':done<=10?'أشجار':'شجرة'}${grow?' و'+ar(grow)+' '+(grow===1?'نبتة':grow===2?'نبتتان':grow<=10?'نبتات':'نبتة'):''}</b><div class="trees" aria-hidden="true">${'🌳'.repeat(Math.min(done,37))}${'🌱'.repeat(grow)}</div></div>`}
+function buzz(ok){try{navigator.vibrate&&navigator.vibrate(ok?25:[50,40,50])}catch(e){}}
 
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
