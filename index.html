@@ -194,6 +194,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}body.nonav{padding-
 .lfoot .lgo{flex:1;min-width:180px}.lfoot.fok{background:color-mix(in srgb,var(--ok) 16%,var(--card));border-top-color:var(--ok)}.lfoot.fno{background:color-mix(in srgb,var(--bad) 14%,var(--card));border-top-color:var(--bad)}
 .fmsg{width:100%}.fok .fmsg b{color:var(--ok);font-size:20px}.fno .fmsg b{color:var(--bad);font-size:18px}
 .lend{text-align:center}.stats2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.stats2 div{background:var(--ind2);border-radius:14px;padding:12px 6px;display:grid}.stats2 b{font-size:24px}.stats2 span{font-size:13px;color:var(--mute)}
+.node.fresh{animation:pop .6s ease-out 1,bob 1.6s ease-in-out .6s infinite}@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -294,7 +295,7 @@ function surah(n,tab){
    <div class="shead"><span class="n">سورة ${esc(s.name)}</span><div class="small">${ar(s.c)} آيات · <span class="stars">${stars(n)}</span></div>${full(n)?`<button class="btn alt" data-act="cert" data-n="${n}">🎓 الشهادة</button>`:''}</div>
    <div class="tabs">${T.map(t=>`<button class="tab ${t[0]===tab?'on':''}" data-go="su:${n}:${t[0]}">${t[1]}</button>`).join('')}</div>
    <div id="pane"></div>
-   <div class="row" style="margin-top:22px;justify-content:space-between">${prev?`<button class="btn alt" data-go="su:${prev.n}:listen">→ ${esc(prev.name)}</button>`:'<span></span>'}${next?`<button class="btn alt" data-go="su:${next.n}:listen">${esc(next.name)} ←</button>`:'<span></span>'}</div>
+   <div class="row" style="margin-top:22px;justify-content:space-between" ${tab==='test'?'hidden':''}>${prev?`<button class="btn alt" data-go="su:${prev.n}:listen">→ ${esc(prev.name)}</button>`:'<span></span>'}${next?`<button class="btn alt" data-go="su:${next.n}:listen">${esc(next.name)} ←</button>`:'<span></span>'}</div>
   </div></section>`;
   const P=$('#pane');
   if(tab==='listen'){P.innerHTML=`<div class="tip">استمع للسورة مرتين وعيناك على الآيات، ثم استمع لكل آية ٣ مرات ورددها مع القارئ.</div>
@@ -728,7 +729,10 @@ function learnPage(){view='learn';clearTimeout(qTimer);R=null;stopA();
    <div class="row"><button class="btn alt" data-act="ord">${S.ord==='up'?'الطريق يبدأ من سورة الناس ↑':'الطريق يبدأ من سورة النبأ ↓'}</button></div>
   </div></section>`;
   if(all&&!S.allCertShown){S.allCertShown=1;save()}
-  setTimeout(()=>{const c=document.querySelector('.node.cur');if(c)c.scrollIntoView({block:'center'})},60)}
+  const ck=cur?cur.t+cur.n+':'+(cur.i??''):'';const fresh=S.lastCur&&ck&&S.lastCur!==ck;S.lastCur=ck;save();
+  const sc=()=>{const c=document.querySelector('.node.cur');if(c&&view==='learn')c.scrollIntoView({block:'center',behavior:fresh?'smooth':'auto'})};
+  requestAnimationFrame(()=>{sc();setTimeout(sc,250);setTimeout(sc,700)});
+  if(fresh){const c=document.querySelector('.node.cur');if(c)c.classList.add('fresh');setTimeout(()=>toast(cur.t==='T'?'🎤 حان وقت تسميع السورة كاملة':'🔓 فُتح الدرس التالي'),400)}}
 
 /* ---------- LESSON ---------- */
 let LS=null;
@@ -787,6 +791,7 @@ function nodeTap(t,n,i){const nodes=pathNodes(),x=nodes.find(y=>y.t===t&&y.n===n
   if(!x.open){toast('أكمل الدرس السابق أولاً 🔒');return}
   if(t==='T')go('su:'+n+':test');else go('lesson:'+n+':'+i)}
 
+function toMap(){NAV.length=1;NAV[0]='learn';try{history.replaceState(null,'','#learn')}catch(e){}show('learn')}
 /* ---------- ME ---------- */
 function mePage(){view='me';clearTimeout(qTimer);R=null;stopA();
   const done=SU.filter(s=>testDone(s.n)),all=done.length===SU.length;
@@ -995,8 +1000,8 @@ document.addEventListener('click',e=>{
   if(act==='good'){if(S.m[k]!==1)addPts(6,a);S.m[k]=1;if(TS.ok)TS.ok[k]=1;enroll(k);TS.show[k]=false;save();drawTV()}
   if(act==='redo'){if(TS.ok)TS.ok[k]=0;mistake(k,'test');TS.show[k]=false;save();drawTV()}
   if(act==='redoBad'){const vs=vsOf(TS.n),i=vs.findIndex(v=>S.m[key(v)]===0);surah(TS.n,'rep');R.i=i;R.c=0;R.ph='one';drawRep(true)}
-  if(act==='finishTest'){const s=sst(TS.n);chunks(TS.n).forEach((_,i)=>S.L[lkey(TS.n,i)]=1);s.rep=1;s.game=Math.max(s.game,100);if(!s.test){s.test=1;addPts(35);save()}save();confetti();const n=TS.n,idx=SU.indexOf(sOf(n)),nx=S.ord==='up'?SU[idx-1]:SU[idx+1];
-    $('#pane').innerHTML=`<div class="stage"><div class="score">★★★</div><div class="lab">سورة ${esc(sOf(n).name)} محفوظة غيباً</div><p>سمّعها مع السور التي قبلها مرة واحدة: هذا الربط التراكمي يثبّت الحفظ.</p><div class="row">${nx?`<button class="btn big hot" data-go="su:${nx.n}:listen">سورة ${esc(nx.name)} ←</button>`:''}<button class="btn big" data-act="cert" data-n="${n}">🎓 شهادة الإتمام</button><button class="btn alt" data-go="home">الرئيسية</button></div></div>`;if(SU.every(x=>full(x.n)))setTimeout(()=>certOpen(0),900)}
+  if(act==='finishTest'){const s=sst(TS.n);chunks(TS.n).forEach((_,i)=>S.L[lkey(TS.n,i)]=1);s.rep=1;s.game=Math.max(s.game,100);if(!s.test){s.test=1;addPts(35)}save();confetti();const n=TS.n;
+    $('#pane').innerHTML=`<div class="stage"><div class="score">🏆</div><div class="lab">سورة ${esc(sOf(n).name)} محفوظة غيباً!</div><p>نلت كأس هذه الوحدة. سمّعها مع السور التي قبلها مرة واحدة، فهذا الربط يثبّت الحفظ.</p><div class="row"><button class="btn big hot" data-act="toMap">🗺️ تابع الطريق</button><button class="btn alt" data-act="cert" data-n="${n}">🎓 الشهادة</button></div></div>`;window.scrollTo({top:0});if(SU.every(x=>testDone(x.n)))setTimeout(()=>certOpen(0),900)}
   if(act==='copyInvite')copyText(inviteText(parseCode(CT.made)),a);
   if(act==='board')go('contest:board');
   if(act==='copyRes')copyText(CT.last,a);
@@ -1017,8 +1022,9 @@ document.addEventListener('click',e=>{
   if(act==='lcheck')lcheck();
   if(act==='lshow'){LS.show=true;drawLesson();playQ(LS.c.map(v=>[v.s,v.a]))}
   if(act==='lagain'){LS.show=false;stopA();drawLesson()}
-  if(act==='lexit'){if(LS&&LS.k>0&&LS.steps[LS.k].t!=='end'&&!a.dataset.sure){a.dataset.sure=1;a.textContent='خروج؟';setTimeout(()=>{if(a.isConnected){delete a.dataset.sure;a.textContent='✕'}},2500);return}stopA();LS=null;go('learn')}
-  if(act==='lfinish'){stopA();LS=null;go('learn')}
+  if(act==='lexit'){if(LS&&LS.k>0&&LS.steps[LS.k].t!=='end'&&!a.dataset.sure){a.dataset.sure=1;a.textContent='خروج؟';setTimeout(()=>{if(a.isConnected){delete a.dataset.sure;a.textContent='✕'}},2500);return}stopA();LS=null;toMap()}
+  if(act==='lfinish'){stopA();LS=null;toMap()}
+  if(act==='toMap')toMap();
   if(act==='wipeServer'){if(a.dataset.sure)wipeServer();else{a.dataset.sure=1;a.textContent='اضغط مرة أخرى للتأكيد'}}
   if(act==='wipeLocal'){if(a.dataset.sure){window.__wipe=1;wipeLocal()}else{a.dataset.sure=1;a.textContent='متأكد؟ اضغط مرة أخرى للحذف النهائي'}}
   if(act==='guideOk'){S.guideSeen=1;save();const g=$('#guide');if(g)g.open=false;g&&g.scrollIntoView({block:'nearest'})}
