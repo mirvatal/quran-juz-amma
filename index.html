@@ -226,6 +226,9 @@ body:has(.lsn) .pvbar,body:has(.onb) .pvbar{display:none}
 .hero{background:var(--card);border:2px solid color-mix(in srgb,var(--mint) 45%,transparent);border-radius:20px;padding:20px;text-align:center;display:grid;gap:6px;justify-items:center;margin-bottom:14px;box-shadow:var(--shadow)}
 .hero b{font-size:21px;color:var(--ink)}.hero .btn{min-width:240px;justify-content:center}.hero .score{font-size:40px}.hero.ok{border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
 .rdet{margin:14px 0}.rdet>summary{cursor:pointer;font-weight:700;padding:12px 4px;color:var(--mint)}
+.letbox{background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:16px;padding:12px 16px;margin:12px 0;text-align:center}.letbox b{font-size:17px}.letbox p{margin:6px 0 0;line-height:1.9}
+.sharec{text-align:center;display:grid;gap:6px;justify-items:center;margin-top:10px}.sharec b{font-size:18px}.sharec p{margin:0;line-height:1.9}
+.minic{background:var(--card);border:1px dashed color-mix(in srgb,var(--mint) 55%,transparent);border-radius:16px;padding:12px 16px;margin:0 0 14px;display:grid;gap:4px;justify-items:start}.minic p{margin:0}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -484,19 +487,19 @@ function activate(t){const st=S.str;let msg='';
 function streakStatus(){const st=S.str,t=today();if(st.last===null)return {s:'new'};if(st.last===t)return {s:'done'};const gap=t-st.last-1;
   if(gap<=0)return {s:'pending'};if(st.fz>=gap)return {s:'protect',gap};return {s:'broken',gap}}
 function statusText(){const x=streakStatus(),need=Math.max(0,GOAL-(S.days[today()]||0));
-  return x.s==='new'?'اجمع '+ar(GOAL)+' نقطة اليوم لتبدأ سلسلتك':x.s==='done'?'✓ أتممت هدف اليوم. أحسنت!':x.s==='pending'?'بقي '+ar(need)+' نقطة لتحافظ على سلسلتك اليوم':
+  return x.s==='new'?'اجمع '+ar(GOAL)+' نقطة اليوم لتبدأ سلسلتك':x.s==='done'?'✓ أتممت هدف اليوم. أحسنت!':x.s==='pending'?'بقي '+ar(need)+' نقطة لتحافظ على سلسلتك اليوم، أو راجع ٣ آيات في دقيقة واحدة':
     x.s==='protect'?'فاتك '+(x.gap===1?'يوم':ar(x.gap)+' أيام')+'، وسيُغطّى بأيام السماح ❄️ إن أتممت هدف اليوم':'فاتك '+ar(x.gap)+' أيام ولا يكفي رصيد السماح. أتمم هدف اليوم لتبدأ سلسلة جديدة'}
 function streakCard(compact){const st=S.str,t=today(),tp=Math.min(GOAL,S.days[t]||0);
   return `<div class="streak ${compact?'cmp':''}"><div class="sk"><b>🔥 ${ar(st.cur)}</b><span>أيام متتالية</span></div><div class="sk main"><b>📅 ${ar(st.act)}</b><span>يوم مداومة</span></div><div class="sk"><b>❄️ ${ar(st.fz)}</b><span>أيام سماح مدّخرة</span></div>${compact?'':`<div class="sk"><b>🏅 ${ar(st.best)}</b><span>أطول سلسلة</span></div>`}</div>
    <div class="goal"><div class="meter"><i style="width:${tp/GOAL*100}%"></i></div><span>هدف اليوم: ${ar(tp)} من ${ar(GOAL)} نقطة</span></div><p class="small stx">${statusText()}</p>`}
-function calendar(){const t=today(),used=new Set(S.str.used),cells=[];for(let d=t-83;d<=t;d++){const p=S.days[d]||0,c=used.has(d)?'fz':p>=GOAL?'on':p>0?'part':'';const dt=new Date(d*864e5);
+function calendar(){const t=today(),used=new Set(S.str.used),cells=[];for(let d=t-83;d<=t;d++){const p=S.days[d]||0,c=used.has(d)?'fz':p>=GOAL||(S.mini&&S.mini[d])?'on':p>0?'part':'';const dt=new Date(d*864e5);
    cells.push(`<i class="${c} ${d===t?'tod':''}" title="${dt.getUTCDate()}/${dt.getUTCMonth()+1}: ${p} نقطة"></i>`)}
   return `<div class="cal">${cells.join('')}</div><div class="legend2"><span><i class="on"></i>يوم مداومة</span><span><i class="part"></i>نشاط أقل من الهدف</span><span><i class="fz"></i>يوم سماح</span></div>`}
 
 /* ---------- SPACED REVIEW · MISTAKES ---------- */
 function enroll(k){if(!S.r[k]){const t=today();S.r[k]={i:0,e:2.4,due:t+1,n:0,born:t};save()}}
 V.forEach(v=>{const k=key(v);if(S.m[k]===1&&!S.r[k])S.r[k]={i:0,e:2.4,due:today(),n:0,born:today()-1}});
-function schedule(k,r){const t=today(),c=S.r[k]||(S.r[k]={i:0,e:2.4,due:t,n:0,born:t});
+function schedule(k,r){addLetters([k]);const t=today(),c=S.r[k]||(S.r[k]={i:0,e:2.4,due:t,n:0,born:t});
   if(r===0){c.i=1;c.e=Math.max(1.4,c.e-.2);mistake(k,'review')}else if(r===1){c.i=Math.max(1,Math.round(Math.max(1,c.i)*1.3));c.e=Math.max(1.4,c.e-.1)}
   else{c.i=c.i<1?1:c.i<3?3:Math.round(c.i*c.e);c.e=Math.min(3,c.e+.05)}c.n++;c.due=t+c.i;c.last=t;save()}
 function mistake(k,src){const m=S.mist[k]||(S.mist[k]={c:0});m.c=Math.min(5,m.c+1);m.t=today();m.src=src;save()}
@@ -504,10 +507,10 @@ function fixMistake(k){const m=S.mist[k];if(!m)return;m.c-=1;if(m.c<=0)delete S.
 const gOf=k=>{const [s,a]=k.split(':').map(Number);return av(s,a).g};
 const dueList=()=>{const t=today();return Object.keys(S.r).filter(k=>S.r[k].due<=t)};
 const recentL=()=>dueList().filter(k=>S.r[k].i<=7), farL=()=>dueList().filter(k=>S.r[k].i>7);
-const RVT={due:'مراجعة اليوم',recent:'المراجعة القريبة (السبقي)',far:'المراجعة البعيدة (المنزل)',mist:'دفتر الأخطاء'};
+const RVT={mini:'مراجعة الدقيقة',due:'مراجعة اليوم',recent:'المراجعة القريبة (السبقي)',far:'المراجعة البعيدة (المنزل)',mist:'دفتر الأخطاء'};
 let RV=null;
 function review(mode){view='rev';clearTimeout(qTimer);R=null;stopA();
-  let list=mode==='mist'?Object.keys(S.mist):mode==='recent'?recentL():mode==='far'?farL():dueList();
+  let list=mode==='mini'?miniList():mode==='mist'?Object.keys(S.mist):mode==='recent'?recentL():mode==='far'?farL():dueList();
   list=list.sort((a,b)=>gOf(a)-gOf(b)).slice(0,25);RV={mode,list,i:0,show:false,fl:false,res:[0,0,0]};drawRV()}
 function drawRV(){
   if(!RV.list.length){app.innerHTML=`<section class="band"><div class="wrap"><div class="stage"><div class="score">✓</div><div class="lab">لا شيء للمراجعة هنا الآن</div><p class="small">${RV.mode==='mist'?'دفتر أخطائك فارغ. ما شاء الله!':'كل آياتك المحفوظة في موعدها. عُد غداً، أو احفظ آيات جديدة.'}</p><div class="row"><button class="btn" data-go="today">ورد اليوم</button></div></div></div></section>`;return}
@@ -521,11 +524,11 @@ function drawRV(){
    ${RV.show?`<p class="small">كيف كان تذكّرك؟</p><div class="row"><button class="btn" style="background:var(--bad)" data-act="rate" data-r="0">نسيتها</button><button class="btn alt" data-act="rate" data-r="1">تذكّرتها بصعوبة</button><button class="btn" style="background:var(--ok)" data-act="rate" data-r="2">سهلة ✓</button></div>${cmpPanel(k)||`<div class="row" style="margin-top:8px">${pb(v)}${recBtn(k)}</div>`}`
    :`<p class="small">سمّعها بصوتك أولاً، أو سجّلها لتقارنها بالقارئ، ثم تحقّق.</p><div class="row"><button class="btn alt" data-act="rvfl">${RV.fl?'إخفاء الحروف':'الحرف الأول'}</button>${recBtn(k)}<button class="btn big" data-act="rvshow">🔊 تحقّق</button></div>`}
    </div></div></section>`;drawWaves()}
-function rvEnd(){const [f,h,e]=RV.res,n=RV.list.length,t=today();if(n>=3)addPts(10);
+function rvEnd(){const [f,h,e]=RV.res,n=RV.list.length,t=today();if(n>=3)addPts(10);if(RV.mode==='mini'&&S.str.last!==t){S.days[t]=S.days[t]||0;S.mini=S.mini||{};S.mini[t]=1;activate(t)}const miniOk=RV.mode==='mini'&&S.str.last===t;
   S.wd=S.wd&&S.wd.day===t?S.wd:{day:t};S.wd[RV.mode]=1;save();
   app.innerHTML=`<section class="band"><div class="wrap"><div class="stage"><div class="score">${ar(e+h)} من ${ar(n)}</div><div class="lab">انتهت ${RVT[RV.mode]}</div>
    <p>سهلة: ${ar(e)} · بصعوبة: ${ar(h)} · نسيتها: ${ar(f)}</p><p class="small">${f?'الآيات التي نسيتها أُضيفت إلى دفتر الأخطاء، وستعود إليك غداً.':'ما شاء الله، مراجعة متقنة. كل آية ستعود إليك في موعد أبعد.'}</p>
-   <div class="row"><button class="btn big hot" data-go="today">← ورد اليوم</button></div></div></div></section>`;if(!f)confetti()}
+   ${miniOk?'<p><b>✓ حُسب يومك، وسلسلتك محفوظة 🔥</b></p>':''}${letBox()}<div class="row"><button class="btn big hot" data-go="today">← ورد اليوم</button></div></div></div></section>`;if(!f||miniOk)confetti()}
 function nextNew(){const order=S.ord==='up'?SU.slice().reverse():SU;for(const s of order)for(const v of vsOf(s.n)){const k=key(v);if(!S.r[k]&&S.m[k]!==1)return v}return null}
 
 /* ---------- TODAY (daily wird) ---------- */
@@ -537,6 +540,7 @@ function todayPage(){view='today';clearTimeout(qTimer);R=null;stopA();
      if(!enrolled)return `<div class="hero"><div class="score">🌱</div><b>لا شيء للمراجعة بعد</b><p class="small">بعد أول درس ستظهر هنا آياتك، ونذكّرك بكل آية قبل أن تُنسى.</p><button class="btn big hot" data-go="learn">ابدأ أول درس</button></div>`;
      if(!due)return `<div class="hero ok"><div class="score">✓</div><b>${wd.day?'أنهيت مراجعة اليوم':'لا مراجعة مستحقّة اليوم'}</b><p class="small">كل آياتك في موعدها. ما شاء الله! ${nx?'تابع الحفظ الجديد إن شئت.':''}</p>${nx?'<button class="btn big hot" data-go="learn">🗺️ تابع طريق الحفظ</button>':''}</div>`;
      return `<div class="hero"><b>مراجعة اليوم</b><p class="small">${ar(due)} ${due===1?'آية':due===2?'آيتان':due<=10?'آيات':'آية'}، ${mins===1?'قرابة دقيقة':mins===2?'قرابة دقيقتين':'قرابة '+ar(mins)+' '+(mins<=10?'دقائق':'دقيقة')}</p><button class="btn big hot" data-go="rev:due">🔁 ابدأ المراجعة</button></div>`})()}
+   ${miniCard()}${letBox()}
    ${isNew()?'':`<div class="card">${streakCard(true)}</div>`}
    ${Object.keys(S.r).length?`<details class="rdet"><summary>تفاصيل المراجعة: الحفظ الجديد، والقريب، والبعيد، ودفتر الأخطاء</summary>`:'<div hidden>'}
    <div class="wgrid">
@@ -810,7 +814,7 @@ function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,
   if(st.t==='end'){const pct2=LS.qn?Math.round(LS.right/LS.qn*100):100,gained=S.pts-LS.pts0;
     body=`<div class="lend"><div class="score">🎉</div><div class="lt">أتممت الدرس!</div>
      <div class="stats2"><div><b>+${ar(gained)}</b><span>نقطة</span></div><div><b>${ar(pct2)}٪</b><span>دقّة الإجابات</span></div><div><b>🔥 ${ar(S.str.cur)}</b><span>أيام متتالية</span></div></div>
-     <p class="small">أُضيفت آيات هذا الدرس إلى مراجعتك المتباعدة، وستعود إليك غداً.</p>${S.remSet?'':`<div class="card" style="text-align:start;margin-top:14px">${remCard(true)}</div>`}</div>`;
+     ${letBox()}<p class="small">أُضيفت آيات هذا الدرس إلى مراجعتك المتباعدة، وستعود إليك غداً.</p>${S.remSet?'':`<div class="card" style="text-align:start;margin-top:14px">${remCard(true)}</div>`}</div>`;
     foot=lfoot('',`<button class="btn big lgo" data-act="lfinish">متابعة</button>`)}
   app.innerHTML=`<div class="lsn"><div class="lhead"><button class="lx" data-act="lexit" aria-label="خروج من الدرس">✕</button><div class="lbar"><i style="width:${st.t==='end'?100:pct}%"></i></div></div><div class="lbody">${body}</div>${foot}</div>`;
   if(st.t==='learn'&&st.l===0&&!LS.peek&&S.auto)playQ([[st.v.s,st.v.a]]);
@@ -827,7 +831,7 @@ function lcheck(){const q=LS.steps[LS.k].q;let ok;
   if(q.k==='mc'){if(LS.sel===null){toast('اختر إجابة أولاً');return}ok=LS.sel===q.ans}
   else{const b=q.built||[];if(b.length<q.items.length){toast('رتّب كل القطع أولاً');return}ok=b.map(x=>q.items[x]).join(q.sep||' ')===q.target}
   LS.checked=true;LS.lastOk=ok;if(ok){LS.right++;addPts(10)}else if(q.v)mistake(key(q.v),'game');drawLesson();if(!ok&&q.v)playQ([[q.v.s,q.v.a]])}
-function lessonComplete(){const k=lkey(LS.n,LS.i);const first=!S.L[k];S.L[k]=1;LS.c.forEach(v=>{S.m[key(v)]=1;enroll(key(v))});
+function lessonComplete(){const k=lkey(LS.n,LS.i);const first=!S.L[k];S.L[k]=1;addLetters(LS.c.map(key));LS.c.forEach(v=>{S.m[key(v)]=1;enroll(key(v))});
   if(first)addPts(20);if(LS.qn&&LS.right===LS.qn)addPts(10);
   if(chunks(LS.n).every((_,i)=>lessonDone(LS.n,i))){const s=sst(LS.n);s.rep=1;s.game=Math.max(s.game,100)}
   save();LS.steps.push({t:'end'});LS.k=LS.steps.length-1;drawLesson();confetti()}
@@ -849,6 +853,8 @@ function mePage(){view='me';clearTimeout(qTimer);R=null;stopA();
      <label>بداية الطريق<select class="sel" id="meOrd"><option value="up" ${S.ord==='up'?'selected':''}>من سورة الناس</option><option value="down" ${S.ord!=='up'?'selected':''}>من سورة النبأ</option></select></label></div>
      <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="auto" ${S.auto?'checked':''}> تشغيل صوت الآية تلقائياً</label>
      <div class="row" style="justify-content:flex-start"><button class="btn" type="submit">حفظ</button><button class="btn alt" type="button" data-act="theme">${document.documentElement.dataset.theme==='dark'?'☀️ الوضع الفاتح':'🌙 الوضع الليلي'}</button></div></form></div>
+   <div class="card"><h3>📿 حروف القرآن التي قرأتها</h3><div class="stats2" style="grid-template-columns:1fr 1fr"><div><b>${nf(ltToday())}</b><span>اليوم</span></div><div><b>${nf(S.ltAll||0)}</b><span>منذ بدأت</span></div></div><p class="small">${HAD1}</p><p class="small" style="opacity:.8">العدد تقريبي: تُحسب حروف كل آية تحفظها في درس أو تسمّعها أو تراجعها.</p></div>
+   <div class="card">${shareCard()}</div>
    <div class="card"><h3>💾 نسخة احتياطية</h3>${bkCard()}</div>
    <div class="card"><h3>⏰ تذكير يومي</h3>${remCard(false)}</div>
    <div class="card"><h3>📲 التطبيق على هاتفك</h3><div class="row" style="justify-content:flex-start" id="pwaRow"></div></div>
@@ -969,6 +975,23 @@ function onbFinish(){const t=today();let idx=0;
     vsOf(n).forEach(v=>{const k=key(v);if(!S.r[k]){S.r[k]={i:3,e:2.4,due:t+1+(idx%6),n:0,born:t-30};idx++}})}
   S.onb=1;save();OB={step:0,sel:new Set()};bar();learnPage();
   if(idx)setTimeout(()=>toast('أُضيفت سورك المحفوظة إلى المراجعة'),300)}
+
+/* ---------- LETTERS, SHARING, ONE-MINUTE DAY ---------- */
+const HAD1='قال رسول الله ﷺ: «مَن قرأ حرفاً من كتاب الله فله به حسنة، والحسنة بعشر أمثالها» (رواه الترمذي)';
+const HAD2='قال رسول الله ﷺ: «مَن دلّ على خيرٍ فله مثلُ أجرِ فاعله» (رواه مسلم)';
+const nf=n=>ar(String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'٬'));
+const LC={};function letOf(k){if(LC[k]!=null)return LC[k];const [s,a]=k.split(':').map(Number),v=av(s,a);return LC[k]=v?bl(clean(v.t).replace(/[\s\d٠-٩]/g,'')):0}
+function addLetters(keys){const t=today();let n=0;keys.forEach(k=>n+=letOf(k));S.lt=S.lt||{};S.lt[t]=(S.lt[t]||0)+n;S.ltAll=(S.ltAll||0)+n;save();return n}
+const ltToday=()=>(S.lt&&S.lt[today()])||0;
+function letBox(){const n=ltToday();if(!n)return '';return `<div class="letbox"><b>📿 حروف قرأتها اليوم: ${nf(n)} تقريباً</b><p class="small">${HAD1}</p></div>`}
+const SHARE_TXT='تطبيق مجاني لحفظ جزء عمّ بصوت الشيخ سعد الغامدي: دروس قصيرة ومراجعة ذكية، بلا حسابات ولا إعلانات 🌿';
+async function shareApp(){const url='https://'+SITE+'/';try{if(navigator.share){await navigator.share({title:'حفظ جزء عمّ',text:SHARE_TXT,url});S.shared=(S.shared||0)+1;save();return}}catch(e){if(e&&e.name==='AbortError')return}
+  S.shared=(S.shared||0)+1;save();window.open('https://wa.me/?text='+encodeURIComponent(SHARE_TXT+'\n'+url),'_blank','noopener')}
+const shareCard=()=>`<div class="sharec"><b>💚 انشر الخير</b><p class="small">${HAD2}</p><button class="btn hot" data-act="share">📤 أرسل التطبيق لمن تحب</button></div>`;
+function miniList(){const due=dueList().sort((a,b)=>(S.mist[b]?1:0)-(S.mist[a]?1:0)||gOf(a)-gOf(b));const out=due.slice(0,3);
+  if(out.length<3){const pool=Object.keys(S.r).filter(k=>!out.includes(k));while(out.length<3&&pool.length)out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}return out}
+const needMini=()=>S.str.last!==today()&&Object.keys(S.r).length>0;
+const miniCard=()=>needMini()?`<div class="minic"><b>⚡ مشغول اليوم؟</b><p class="small">راجع ٣ آيات في دقيقة واحدة، فيُحسب يومك وتبقى سلسلتك. القليل الدائم خير من الكثير المنقطع.</p><button class="btn" data-go="rev:mini">دقيقة واحدة</button></div>`:'';
 
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
@@ -1153,8 +1176,8 @@ document.addEventListener('click',e=>{
   if(act==='good'){if(S.m[k]!==1)addPts(6,a);S.m[k]=1;if(TS.ok)TS.ok[k]=1;enroll(k);TS.show[k]=false;save();drawTV()}
   if(act==='redo'){if(TS.ok)TS.ok[k]=0;mistake(k,'test');TS.show[k]=false;save();drawTV()}
   if(act==='redoBad'){const vs=vsOf(TS.n),i=vs.findIndex(v=>S.m[key(v)]===0);surah(TS.n,'rep');R.i=i;R.c=0;R.ph='one';drawRep(true)}
-  if(act==='finishTest'){const s=sst(TS.n);chunks(TS.n).forEach((_,i)=>S.L[lkey(TS.n,i)]=1);s.rep=1;s.game=Math.max(s.game,100);if(!s.test){s.test=1;addPts(35)}save();confetti();const n=TS.n;
-    $('#pane').innerHTML=`<div class="stage"><div class="score">🏆</div><div class="lab">سورة ${esc(sOf(n).name)} محفوظة غيباً!</div><p>نلت كأس هذه الوحدة. سمّعها مع السور التي قبلها مرة واحدة، فهذا الربط يثبّت الحفظ.</p><div class="row"><button class="btn big hot" data-act="toMap">🗺️ تابع الطريق</button><button class="btn alt" data-act="cert" data-n="${n}">🎓 الشهادة</button></div></div>`;window.scrollTo({top:0});if(SU.every(x=>testDone(x.n)))setTimeout(()=>certOpen(0),900)}
+  if(act==='finishTest'){const s=sst(TS.n);addLetters(vsOf(TS.n).map(key));chunks(TS.n).forEach((_,i)=>S.L[lkey(TS.n,i)]=1);s.rep=1;s.game=Math.max(s.game,100);if(!s.test){s.test=1;addPts(35)}save();confetti();const n=TS.n;
+    $('#pane').innerHTML=`<div class="stage"><div class="score">🏆</div><div class="lab">سورة ${esc(sOf(n).name)} محفوظة غيباً!</div><p>نلت كأس هذه الوحدة. سمّعها مع السور التي قبلها مرة واحدة، فهذا الربط يثبّت الحفظ.</p><div class="row"><button class="btn big hot" data-act="toMap">🗺️ تابع الطريق</button><button class="btn alt" data-act="cert" data-n="${n}">🎓 الشهادة</button></div>${letBox()}${shareCard()}</div>`;window.scrollTo({top:0});if(SU.every(x=>testDone(x.n)))setTimeout(()=>certOpen(0),900)}
   if(act==='copyInvite')copyText(inviteText(parseCode(CT.made)),a);
   if(act==='board')go('contest:board');
   if(act==='copyRes')copyText(CT.last,a);
@@ -1170,6 +1193,7 @@ document.addEventListener('click',e=>{
   if(act==='onbq'){if(a.dataset.v==='clear')OB.sel.clear();else SU.filter(x=>x.n>=93).forEach(x=>OB.sel.add(x.n));onbPage()}
   if(act==='onbback'){OB.step=0;onbPage()}
   if(act==='onbdone')onbFinish();
+  if(act==='share')shareApp();
   if(act==='remics')remIcs();
   if(act==='bkout')bkOut();
   if(act==='bkin')bkIn();
