@@ -146,6 +146,9 @@ table.lb tr.top td{font-weight:800}
 .wrow{display:grid;grid-template-columns:3.6em minmax(0,1fr) 4.2em;gap:8px;align-items:center;margin:2px 0}.wrow span{font-weight:700;font-size:14px}.wrow b{font-size:14px;white-space:nowrap;text-align:end}
 .wrow canvas{width:100%;height:44px;display:block;background:var(--card);border-radius:8px}
 .btn.recing{background:var(--bad);color:#fff;animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.75}}
+.ovl{position:fixed;inset:0;z-index:70;background:rgba(20,35,33,.55);display:grid;place-items:center;padding:14px;animation:fadein .25s}
+.modal{background:var(--card);border-radius:22px;padding:18px;width:min(520px,100%);max-height:94vh;overflow:auto;display:grid;gap:12px;box-shadow:0 20px 60px #0004}
+.modal h3{margin:0;font-size:20px}.cprev img{width:100%;border-radius:12px;box-shadow:var(--shadow);display:block;min-height:120px;background:var(--ind2)}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -224,7 +227,7 @@ function home(){
   app.innerHTML=`<section class="hero band"><div class="wrap hgrid"><div>
     <h1>حفظ جزء عمّ</h1><p>٣٧ سورة و٥٦٤ آية. في كل سورة: استمع، ثم كرّر والكلمات تختفي، ثم العب، ثم سمّع غيباً. وفيه مسابقة جماعية تلعبها مع مجموعتك أو حلقتك.</p>
     <p class="small" style="color:#fff;opacity:.8">التلاوة: الشيخ سعد الغامدي · الرسم العثماني: مجمع الملك فهد</p>
-    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn hot big" data-go="today">📿 ورد اليوم</button><button class="btn alt" data-go="contest">🏆 المسابقة الجماعية</button><button class="btn alt" data-act="toRace">⚔️ تحدَّ صديقاً</button><button class="btn alt" data-go="mut">المتشابهات</button></div><div class="row" style="justify-content:flex-start;margin-top:10px" id="pwaRow"></div></div>
+    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn hot big" data-go="today">📿 ورد اليوم</button><button class="btn alt" data-go="contest">🏆 المسابقة الجماعية</button><button class="btn alt" data-act="toRace">⚔️ تحدَّ صديقاً</button>${SU.every(x=>full(x.n))?`<button class="btn" data-act="cert" data-n="0">🎓 شهادة جزء عمّ</button>`:""}<button class="btn alt" data-go="mut">المتشابهات</button></div><div class="row" style="justify-content:flex-start;margin-top:10px" id="pwaRow"></div></div>
     <div class="tcard">${streakCard(true)}<div class="stats"><div><b>${ar(mastered())}</b>آية من ٥٦٤</div><div><b>${ar(done)}</b>سورة من ٣٧ بثلاث نجوم</div></div>
     <div class="meter"><i style="width:${mastered()/564*100}%"></i></div><p class="small" style="color:#fff;opacity:.8;margin:8px 0 0">المستوى: ${lvl()} · ${ar(S.pts)} نقطة</p></div></div></section>
   <section class="band"><div class="wrap">
@@ -241,7 +244,7 @@ function surah(n,tab){
   const prev=S.ord==='up'?SU[idx+1]:SU[idx-1], next=S.ord==='up'?SU[idx-1]:SU[idx+1];
   const T=[['listen','١ استمع'],['rep','٢ كرّر'],['game','٣ العب'],['test','٤ سمّع غيباً']];
   app.innerHTML=`<section class="band"><div class="wrap">
-   <div class="shead"><span class="n">سورة ${esc(s.name)}</span><div class="small">${ar(s.c)} آيات · <span class="stars">${stars(n)}</span></div></div>
+   <div class="shead"><span class="n">سورة ${esc(s.name)}</span><div class="small">${ar(s.c)} آيات · <span class="stars">${stars(n)}</span></div>${full(n)?`<button class="btn alt" data-act="cert" data-n="${n}">🎓 الشهادة</button>`:''}</div>
    <div class="tabs">${T.map(t=>`<button class="tab ${t[0]===tab?'on':''}" data-go="su:${n}:${t[0]}">${t[1]}</button>`).join('')}</div>
    <div id="pane"></div>
    <div class="row" style="margin-top:22px;justify-content:space-between">${prev?`<button class="btn alt" data-go="su:${prev.n}:listen">→ ${esc(prev.name)}</button>`:'<span></span>'}${next?`<button class="btn alt" data-go="su:${next.n}:listen">${esc(next.name)} ←</button>`:'<span></span>'}</div>
@@ -506,6 +509,48 @@ function playUser(k,done){const u=RECS[k];if(!u)return;ua.src=u.url;ua.currentTi
 function playBoth(k){const [s,a]=k.split(':').map(Number);playQ([[s,a]],()=>setTimeout(()=>playUser(k),400))}
 window.addEventListener('resize',()=>drawWaves());
 
+/* ---------- CERTIFICATE ---------- */
+const SITE='mirvatal.github.io/quran-juz-amma';
+function hijri(d){try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return ''}}
+function greg(d){try{return new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return d.toLocaleDateString()}}
+async function certDraw(n,name){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  try{await Promise.all([document.fonts.load('80px JQuran'),document.fonts.load('800 72px Tajawal'),document.fonts.load('500 40px Tajawal')])}catch(e){}
+  const UI='Tajawal, "Noto Naskh Arabic", "Segoe UI", sans-serif';
+  const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#f4f8f6');bg.addColorStop(1,'#e3eee9');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.save();g.strokeStyle='rgba(79,143,128,.10)';g.lineWidth=1.5;for(let y=0;y<H+96;y+=96)for(let x=0;x<W+96;x+=96){g.beginPath();const cx=x+48,cy=y+48;
+    for(let i=0;i<8;i++){const r=i%2?14:34,an=i*Math.PI/4-Math.PI/2;g.lineTo(cx+r*Math.cos(an),cy+r*Math.sin(an))}g.closePath();g.stroke()}g.restore();
+  g.fillStyle='#3f6e6a';g.fillRect(0,0,W,22);g.fillRect(0,H-22,W,22);
+  g.strokeStyle='#3f6e6a';g.lineWidth=4;g.strokeRect(54,54,W-108,H-108);g.strokeStyle='#cfa75a';g.lineWidth=2;g.strokeRect(70,70,W-140,H-140);
+  const st=g.createRadialGradient(W/2,250,10,W/2,250,120);st.addColorStop(0,'#cfa75a');st.addColorStop(1,'#b98e3f');g.fillStyle=st;
+  g.beginPath();for(let i=0;i<16;i++){const r=i%2?78:110,an=i*Math.PI/8-Math.PI/2;g.lineTo(W/2+r*Math.cos(an),250+r*Math.sin(an))}g.closePath();g.fill();
+  g.fillStyle='#fff';g.font=`800 64px ${UI}`;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText(n?'★':'٣٠',W/2,256);
+  g.fillStyle='#3f6e6a';g.font=`800 70px ${UI}`;g.fillText('شهادة إتمام حفظ',W/2,430);
+  g.fillStyle='#5e7572';g.font=`500 38px ${UI}`;g.fillText('بفضل الله تعالى، نشهد أن',W/2,530);
+  g.fillStyle='#20393a';let fs=96;g.font=`800 ${fs}px ${UI}`;while(g.measureText(name).width>W-240&&fs>48){fs-=4;g.font=`800 ${fs}px ${UI}`}g.fillText(name,W/2,645);
+  g.strokeStyle='#cfa75a';g.lineWidth=3;g.beginPath();g.moveTo(W/2-220,715);g.lineTo(W/2+220,715);g.stroke();
+  g.fillStyle='#5e7572';g.font=`500 40px ${UI}`;g.fillText(n?'أتمّ حفظ':'أتمّ حفظ',W/2,790);
+  g.fillStyle='#3f6e6a';g.font=`92px JQuran, serif`;g.fillText(n?'سورة '+sOf(n).name:'جزء عمّ كاملاً',W/2,890);
+  g.fillStyle='#5e7572';g.font=`500 34px ${UI}`;const tot=n?sOf(n).c:564;g.fillText((n?ar(tot)+' آيات':'٣٧ سورة و٥٦٤ آية')+'، تسميعاً غيبياً',W/2,990);
+  const d=new Date(),hj=hijri(d);g.font=`500 32px ${UI}`;g.fillText(hj?hj+'، '+greg(d):greg(d),W/2,1050);
+  if(S.str&&S.str.act){g.fillText('📅 '+ar(S.str.act)+' يوم مداومة على الحفظ',W/2,1105)}
+  g.fillStyle='#4f8f80';g.font=`700 38px ${UI}`;g.fillText('جعله الله حجةً لك، ونوراً في صدرك',W/2,1185);
+  g.fillStyle='#8aa39e';g.font=`500 26px ${UI}`;g.direction='ltr';g.fillText(SITE,W/2,1262);g.direction='rtl';
+  return c}
+let CERT=null;
+async function certOpen(n){const name=(S.certName||S.name||'').trim();
+  const ov=document.createElement('div');ov.className='ovl';ov.innerHTML=`<div class="modal"><h3>🎓 ${n?'شهادة إتمام سورة '+esc(sOf(n).name):'شهادة إتمام جزء عمّ كاملاً'}</h3>
+   <label class="small" style="display:grid;gap:4px;font-weight:700">الاسم على الشهادة<input class="inp" id="certName" maxlength="40" value="${esc(name)}" placeholder="اكتب اسم الحافظ"></label>
+   <div class="cprev"><img id="certImg" alt="معاينة الشهادة"></div>
+   <div class="row"><button class="btn hot" data-act="certShare">📤 مشاركة</button><button class="btn" data-act="certSave">⬇ حفظ الصورة</button><button class="btn alt" data-act="certClose">إغلاق</button></div></div>`;
+  document.body.appendChild(ov);CERT={n,ov};await certRender();$('#certName').addEventListener('input',()=>{clearTimeout(CERT.t);CERT.t=setTimeout(certRender,350)});$('#certName').focus()}
+async function certRender(){if(!CERT)return;const name=($('#certName').value||'').trim()||'الحافظ';S.certName=$('#certName').value.trim();save();
+  const c=await certDraw(CERT.n,name);CERT.canvas=c;$('#certImg').src=c.toDataURL('image/png')}
+function certBlob(){return new Promise(r=>CERT.canvas.toBlob(r,'image/png'))}
+const certFile=()=>'شهادة-'+(CERT.n?sOf(CERT.n).name:'جزء-عم')+'.png';
+async function certSave(){const b=await certBlob(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=certFile();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('تم حفظ الشهادة ✓')}
+async function certShare(){const b=await certBlob(),f=new File([b],certFile(),{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'شهادة إتمام حفظ',text:'الحمد لله، أتممت الحفظ 🌿 '+'https://'+SITE+'/'})}catch(e){}}else certSave()}
+
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
   view='mut';clearTimeout(qTimer);R=null;stopA();
@@ -675,7 +720,7 @@ document.addEventListener('click',e=>{
   if(act==='redo'){S.m[k]=0;mistake(k,'test');TS.show[k]=false;save();drawTV()}
   if(act==='redoBad'){const vs=vsOf(TS.n),i=vs.findIndex(v=>S.m[key(v)]===0);surah(TS.n,'rep');R.i=i;R.c=0;R.ph='one';drawRep(true)}
   if(act==='finishTest'){const s=sst(TS.n);if(!s.test){s.test=1;addPts(35);save()}confetti();const n=TS.n,idx=SU.indexOf(sOf(n)),nx=S.ord==='up'?SU[idx-1]:SU[idx+1];
-    $('#pane').innerHTML=`<div class="stage"><div class="score">★★★</div><div class="lab">سورة ${esc(sOf(n).name)} محفوظة غيباً</div><p>سمّعها مع السور التي قبلها مرة واحدة: هذا الربط التراكمي يثبّت الحفظ.</p><div class="row">${nx?`<button class="btn big hot" data-go="su:${nx.n}:listen">سورة ${esc(nx.name)} ←</button>`:''}<button class="btn alt" data-go="home">الرئيسية</button></div></div>`}
+    $('#pane').innerHTML=`<div class="stage"><div class="score">★★★</div><div class="lab">سورة ${esc(sOf(n).name)} محفوظة غيباً</div><p>سمّعها مع السور التي قبلها مرة واحدة: هذا الربط التراكمي يثبّت الحفظ.</p><div class="row">${nx?`<button class="btn big hot" data-go="su:${nx.n}:listen">سورة ${esc(nx.name)} ←</button>`:''}<button class="btn big" data-act="cert" data-n="${n}">🎓 شهادة الإتمام</button><button class="btn alt" data-go="home">الرئيسية</button></div></div>`;if(SU.every(x=>full(x.n)))setTimeout(()=>certOpen(0),900)}
   if(act==='copyInvite')copyText(inviteText(parseCode(CT.made)),a);
   if(act==='board')go('contest:board');
   if(act==='copyRes')copyText(CT.last,a);
@@ -686,6 +731,10 @@ document.addEventListener('click',e=>{
   if(act==='theme'){const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;S.theme=d;save();bar();const b=$('#backBtn');if(b)b.hidden=NAV.length<2;drawWaves()}
   if(act==='rvshow'){RV.show=true;drawRV();const [s1,a1]=RV.list[RV.i].split(':').map(Number);playQ([[s1,a1]])}
   if(act==='rvfl'){RV.fl=!RV.fl;drawRV()}
+  if(act==='cert')certOpen(+a.dataset.n);
+  if(act==='certClose'&&CERT){CERT.ov.remove();CERT=null}
+  if(act==='certSave'&&CERT)certSave();
+  if(act==='certShare'&&CERT)certShare();
   if(act==='rec')recStart(k);
   if(act==='pr'){stopA();const [s1,a1]=k.split(':').map(Number);playQ([[s1,a1]])}
   if(act==='pu'){stopA();playUser(k)}
