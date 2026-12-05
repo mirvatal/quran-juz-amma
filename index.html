@@ -624,8 +624,9 @@ async function sb(path,opt={}){const s=await sbAuth();if(!s)throw new Error('off
   if(r.status===401&&!opt.retry){SESS.exp=0;return sb(path,Object.assign({},opt,{retry:1}))}
   if(!r.ok&&!(opt.ok409&&r.status===409)){LIVE.ok=false;let t='';try{t=await r.text()}catch(_){}LIVE.err='db '+r.status+' '+path.split('?')[0]+' '+t.slice(0,160);throw new Error(LIVE.err)}LIVE.ok=true;const t=await r.text();return t?JSON.parse(t):null}
 // daily visit counter: once per device per day, no account, no personal data
-(()=>{const t=today();let last=null;try{last=localStorage.getItem('amma-hit')}catch(e){}if(String(last)===String(t))return;
-  fetch(SB.url+'/rest/v1/rpc/hit',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:'{}'}).then(r=>{if(r.ok)try{localStorage.setItem('amma-hit',String(t))}catch(e){}}).catch(()=>{})})();
+function sendHit(){const t=today();let last=null;try{last=localStorage.getItem('amma-hit')}catch(e){}if(String(last)===String(t))return;
+  fetch(SB.url+'/rest/v1/rpc/hit',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:'{}'}).then(r=>{if(r.ok)try{localStorage.setItem('amma-hit',String(t))}catch(e){}}).catch(()=>{})}
+if(S.privAck)sendHit();
 async function liveJoin(id){if(!parseRace(id))return;try{await sb('challenges',{method:'POST',headers:{Prefer:'return=minimal'},body:{code:id},ok409:true});await liveSync(id);await liveFetch(id);liveRepaint(id)}catch(e){liveRepaint(id)}}
 async function liveSync(id){if(!S.ch[id]||!S.name)return;const s=await sbAuth();if(!s)return;const q=myProg(id);
   await sb('challenge_progress?on_conflict=code,player',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
@@ -700,6 +701,7 @@ function privacyPage(){view='privacy';clearTimeout(qTimer);R=null;stopA();
   ${sec('👧 الأطفال',`<p>التطبيق مناسب للأطفال، ونوصي الأهل بمرافقتهم عند الانضمام إلى التحدّيات أو لوحة الشرف، وباختيار اسم مستعار لا يدل على هويتهم.</p>`)}
   ${sec('🗑️ احذف بياناتك بنفسك',`<p>من الخادم: يحذف ظهورك في كل التحدّيات وفي لوحة الشرف. ويبقى تقدّمك على هاتفك.</p><button class="btn alt" data-act="wipeServer">حذف بياناتي من الخادم</button>
     <p style="margin-top:14px">من هذا الهاتف: يحذف كل تقدّمك ونقاطك وإعداداتك وملفات الصوت المحفوظة. <b>لا يمكن التراجع عنه.</b></p><button class="btn" style="background:var(--bad)" data-act="wipeLocal">حذف كل بياناتي من هذا الهاتف</button>`)}
+  ${S.privAck?'':`<div class="card" style="text-align:center"><button class="btn big hot" data-act="privOk">فهمت، لنبدأ ✓</button></div>`}
   ${sec('✉️ التواصل',`<p>لأي سؤال أو طلب يخص بياناتك: <a href="https://github.com/mirvatal/quran-juz-amma/issues" target="_blank" rel="noopener">صفحة الملاحظات على GitHub</a>.</p>`)}
   </div></section>`}
 async function wipeServer(){if(!SESS||!SESS.uid){toast('لا توجد لك بيانات على الخادم');return}
@@ -827,6 +829,22 @@ function navPaint(){const nb=$('#bnav');if(!nb)return;const hide=view==='lesson'
   nb.innerHTML=TABS.map(t=>`<button class="${t[0]===cur?'on':''}" data-tab="${t[0]}" aria-label="${t[2]}"><i>${t[1]}</i><span>${t[2]}</span></button>`).join('');
   const b=$('#backBtn');if(b)b.hidden=NAV.length<2||['learn','today','contest','me'].includes(view)&&!(view==='contest'&&CT.tab!=='race')}
 new MutationObserver(()=>navPaint()).observe(app,{childList:true});
+
+/* ---------- FIRST-RUN PRIVACY NOTICE ---------- */
+function privWelcome(){if(S.privAck||document.getElementById('privOv'))return;const ov=document.createElement('div');ov.className='ovl';ov.id='privOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','privT');
+  ov.innerHTML=`<div class="modal pv"><h3 id="privT" style="font-size:22px">🌿 أهلاً بك في تطبيق حفظ جزء عمّ</h3>
+   <p style="margin:0">قبل أن تبدأ، هذا باختصار ما يحدث لبياناتك:</p>
+   <ul>
+    <li>🆓 <b>مجاني وبلا إعلانات.</b> لا حسابات، ولا بريد إلكتروني، ولا رقم هاتف.</li>
+    <li>📱 <b>تقدّمك في الحفظ يُحفظ على هاتفك فقط.</b></li>
+    <li>🎙️ <b>تسجيلات صوتك لا تغادر هاتفك أبداً،</b> والميكروفون لا يعمل إلا حين تضغط زر التسجيل بنفسك.</li>
+    <li>📊 <b>عدّاد زيارات يومي</b> يضيف «١» فقط، بلا أي معلومات عنك.</li>
+    <li>⚔️ <b>التحدّيات ولوحة الشرف اختيارية.</b> إن شاركت فيها يظهر اسمك المستعار وأرقام تقدّمك فقط، فاستعمل اسماً مستعاراً لا اسمك الكامل.</li>
+    <li>🗑️ <b>تستطيع حذف بياناتك في أي وقت</b> من «حسابي ← الخصوصية وبياناتك».</li>
+   </ul>
+   <div class="row"><button class="btn big hot" data-act="privOk" style="flex:1">فهمت، لنبدأ ✓</button><button class="btn alt" data-act="privMore">اقرأ التفاصيل</button></div></div>`;
+  document.body.appendChild(ov);setTimeout(()=>{const b=ov.querySelector('[data-act=privOk]');if(b)b.focus()},50)}
+function privAccept(){S.privAck=1;save();const o=document.getElementById('privOv');if(o)o.remove();sendHit()}
 
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
@@ -1022,6 +1040,8 @@ document.addEventListener('click',e=>{
   if(act==='theme'){const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;S.theme=d;save();bar();const b=$('#backBtn');if(b)b.hidden=NAV.length<2;drawWaves()}
   if(act==='rvshow'){RV.show=true;drawRV();const [s1,a1]=RV.list[RV.i].split(':').map(Number);playQ([[s1,a1]])}
   if(act==='rvfl'){RV.fl=!RV.fl;drawRV()}
+  if(act==='privOk'){privAccept();if(view==='privacy')privacyPage()}
+  if(act==='privMore'){const o=document.getElementById('privOv');if(o)o.remove();go('privacy')}
   if(act==='node')nodeTap(a.dataset.t,+a.dataset.n,a.dataset.i===''?null:+a.dataset.i);
   if(act==='lnext')lnext(a);
   if(act==='lplay'){playQ(LS.c.map(v=>[v.s,v.a]))}
@@ -1061,6 +1081,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(view==='su'&&R&&$('[data-act="read"]')&&e.code==='Space'&&!e.target.closest('button,select,input,textarea')){e.preventDefault();repRead($('[data-act="read"]'))}});
 bar();{let r=fromHash(location.hash);if(r==='home')r='learn';NAV[0]='learn';if(r!=='learn')NAV.push(r);show(r)}
+if(!S.privAck)setTimeout(()=>{if(view!=='privacy')privWelcome()},350);
 }
 </script>
 <script>
