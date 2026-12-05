@@ -831,6 +831,7 @@ function mePage(){view='me';clearTimeout(qTimer);R=null;stopA();
      <label>بداية الطريق<select class="sel" id="meOrd"><option value="up" ${S.ord==='up'?'selected':''}>من سورة الناس</option><option value="down" ${S.ord!=='up'?'selected':''}>من سورة النبأ</option></select></label></div>
      <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="auto" ${S.auto?'checked':''}> تشغيل صوت الآية تلقائياً</label>
      <div class="row" style="justify-content:flex-start"><button class="btn" type="submit">حفظ</button><button class="btn alt" type="button" data-act="theme">${document.documentElement.dataset.theme==='dark'?'☀️ الوضع الفاتح':'🌙 الوضع الليلي'}</button></div></form></div>
+   <div class="card"><h3>💾 نسخة احتياطية</h3>${bkCard()}</div>
    <div class="card"><h3>⏰ تذكير يومي</h3>${remCard(false)}</div>
    <div class="card"><h3>📲 التطبيق على هاتفك</h3><div class="row" style="justify-content:flex-start" id="pwaRow"></div></div>
    <div class="card"><h3>المزيد</h3><div class="row" style="justify-content:flex-start"><button class="btn alt" data-go="honor">🏅 لوحة الشرف</button><button class="btn alt" data-go="mushaf:582">📄 المصحف (صفحات جزء عمّ)</button><button class="btn alt" data-go="mut">🧩 المتشابهات</button><button class="btn alt" data-go="privacy">🔒 الخصوصية وبياناتك</button></div>
@@ -918,6 +919,29 @@ function remGoogle(){const t=remTime(),[h,m]=t.split(':').map(Number),d=new Date
   const e=new Date(d.getTime());const em=m+15;let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){}
   const u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('🌙 وِرد حفظ جزء عمّ')+'&details='+encodeURIComponent('دقائق مع القرآن: درس جديد أو مراجعة اليوم.\n'+'https://'+SITE+'/#learn')+'&dates='+f(d,h,m)+'/'+f(e,h+Math.floor(em/60),em%60)+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+(tz?'&ctz='+encodeURIComponent(tz):'');
   window.open(u,'_blank','noopener')}
+
+/* ---------- BACKUP ---------- */
+function bkCard(){const d=S.bk?Math.max(0,today()-S.bk):null;let prev=null;try{prev=localStorage.getItem('amma-hifz-prev')}catch(e){}
+  return `<p class="small">تقدّمك محفوظ في هذا المتصفح فقط. احفظ نسخة في ملف لتنقل تقدّمك إلى هاتف جديد، أو لتسترجعه إن مُسحت بيانات المتصفح.</p>
+   <div class="row" style="justify-content:flex-start"><button class="btn" data-act="bkout">💾 حفظ نسخة</button><button class="btn alt" data-act="bkin">📂 استعادة من ملف</button>${prev?'<button class="btn alt" data-act="bkundo">↩️ تراجع عن آخر استعادة</button>':''}</div>
+   <input type="file" id="bkFile" accept=".json,application/json" hidden>
+   <p class="small">${d===null?'لم تحفظ نسخة بعد.':d===0?'آخر نسخة: اليوم ✓':'آخر نسخة: قبل '+ar(d)+' '+(d===1?'يوم':d===2?'يومين':d<=10?'أيام':'يوماً')+(d>=14?' (يُستحسن حفظ نسخة جديدة)':'')}
+   الملف يحتوي تقدّمك ونقاطك وسلسلتك ومراجعتك فقط، ويبقى عندك. أما مشاركتك في التحدّيات ولوحة الشرف فمرتبطة بهذا الجهاز ولا تنتقل.</p>`}
+async function bkOut(){S.bk=today();save();const data=JSON.stringify({app:'amma-hifz',v:1,at:new Date().toISOString(),data:S});
+  const d=new Date(),nm='hifz-juz-amma-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
+  const blob=new Blob([data],{type:'application/json'});
+  try{const f=new File([blob],nm,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[f],title:'نسخة حفظ جزء عمّ'});mePage();return}}catch(e){if(e&&e.name==='AbortError'){mePage();return}}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('حُفظت النسخة في التنزيلات');mePage()}
+function bkApply(obj){const st=obj&&obj.app==='amma-hifz'?obj.data:obj;
+  if(!st||typeof st!=='object'||typeof st.pts!=='number'||typeof st.m!=='object'){toast('هذا الملف ليس نسخة صالحة من التطبيق');return}
+  const sum=x=>Object.keys(x.m||{}).length;
+  if(!confirm(`استعادة هذه النسخة؟\n\nفي النسخة: النقاط ${ar(st.pts)}، والآيات المحفوظة ${ar(sum(st))}.\nعلى هذا الجهاز الآن: النقاط ${ar(S.pts)}، والآيات المحفوظة ${ar(sum(S))}.\n\nسيحلّ تقدّم النسخة محلّ التقدّم الحالي، ويمكنك التراجع بعدها.`))return;
+  try{localStorage.setItem('amma-hifz-prev',JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(Object.assign({},st,{privAck:S.privAck||st.privAck})))}catch(e){toast('تعذّرت الاستعادة');return}
+  location.hash='#me';location.reload()}
+function bkIn(){const inp=$('#bkFile');if(!inp)return;inp.value='';inp.onchange=()=>{const f=inp.files[0];if(!f)return;if(f.size>5e6){toast('الملف كبير جداً');return}
+  const r=new FileReader();r.onload=()=>{let o=null;try{o=JSON.parse(r.result)}catch(e){}bkApply(o)};r.readAsText(f)};inp.click()}
+function bkUndo(){let p=null;try{p=localStorage.getItem('amma-hifz-prev')}catch(e){}if(!p)return;if(!confirm('الرجوع إلى التقدّم الذي كان قبل آخر استعادة؟'))return;
+  localStorage.setItem(KEY,p);localStorage.removeItem('amma-hifz-prev');location.hash='#me';location.reload()}
 
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
@@ -1115,6 +1139,9 @@ document.addEventListener('click',e=>{
   if(act==='rvshow'){RV.show=true;drawRV();const [s1,a1]=RV.list[RV.i].split(':').map(Number);playQ([[s1,a1]])}
   if(act==='rvfl'){RV.fl=!RV.fl;drawRV()}
   if(act==='remics')remIcs();
+  if(act==='bkout')bkOut();
+  if(act==='bkin')bkIn();
+  if(act==='bkundo')bkUndo();
   if(act==='remg')remGoogle();
   if(act==='mpg')mushafTurn(+a.dataset.d);
   if(act==='mmode'){S.mmode=a.dataset.m;save();mushafPage(MS.p)}
