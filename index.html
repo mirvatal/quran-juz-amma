@@ -748,7 +748,7 @@ function raceBody(){
   if(!ids.length||CT.raceNew)return (ids.length?`<button class="btn alt" data-act="raceBack" style="margin-bottom:12px">← رجوع إلى تحدّياتي</button>`:'')+forms;
   if(!S.ch[S.cur])S.cur=ids[0];const id=S.cur,p=parseRace(id);
   return `${ids.length>1?`<p><select class="sel" id="raceSel">${ids.map(x=>`<option ${x===id?'selected':''}>${esc(x)}</option>`).join('')}</select></p>`:''}
-   <div class="card"><h3>⚔️ ${esc(rangeName(p.a,p.b))}</h3><p class="small" dir="ltr" style="text-align:end">${esc(id)}</p><p class="small" id="liveSt">${liveStatus()}</p>
+   <div class="card"><h3>⚔️ ${esc(rangeName(p.a,p.b))}</h3><p class="small" dir="ltr" style="text-align:end">${esc(id)}</p><p class="small" id="liveSt">${esc(liveStatus())}</p>
    <div id="raceTrack">${raceTrack(id)}</div></div>
    <div class="card"><h3>📨 ادعُ منافسين</h3><p class="small">أرسل هذه الرسالة: من يفتح الرابط ينضم مباشرة ويظهر في الترتيب.</p><pre class="msg">${esc(raceInvite(id))}</pre><div class="row" style="justify-content:flex-start"><button class="btn hot" data-act="copyRaceInv">📋 نسخ الدعوة</button><button class="btn alt" data-act="raceNew">+ تحدٍّ جديد</button><button class="btn alt" data-act="raceLeave">مغادرة هذا التحدي</button></div></div>
    <details class="card"><summary style="cursor:pointer;font-weight:700">بلا إنترنت؟ الطريقة اليدوية بالرسائل</summary>
