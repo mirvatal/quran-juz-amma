@@ -89,3 +89,11 @@ exception when others then null; end $$;
 -- ٥) السماح للمستخدم بحذف نفسه من لوحة الشرف
 drop policy if exists "players delete own" on public.players;
 create policy "players delete own" on public.players for delete using (id = auth.uid());
+
+-- ٦) صلاحيات الوصول للجداول (المشاريع الجديدة لا تمنحها تلقائياً)
+-- قواعد الحماية (RLS) أعلاه تبقى مطبّقة فوق هذه الصلاحيات.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.challenge_progress to authenticated;
+grant select, insert, delete on public.challenges to authenticated;
+grant select, insert, update, delete on public.players to authenticated;
+grant select on public.challenge_progress, public.challenges, public.players to anon;
