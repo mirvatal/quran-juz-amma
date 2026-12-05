@@ -238,6 +238,7 @@ body:has(.lsn) .pvbar,body:has(.onb) .pvbar{display:none}
 .famlist{display:grid;gap:8px}.famrow{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:var(--ind2)}.famrow.on{outline:2px solid var(--mint)}.famrow .fn{flex:1;display:grid}
 .kid body{font-size:18px}.kid .q,.kid .lq{font-size:1.25em}.kid .btn{font-size:1.08em;padding-block:14px}.kid .small{font-size:15px}
 .kid .bnav{grid-template-columns:repeat(3,1fr)}
+.rl{display:grid;gap:4px;margin:8px 0}.rprev{background:var(--ind2);border-radius:12px;padding:8px 12px;font-weight:700;margin:8px 0}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -552,7 +553,7 @@ function todayPage(){view='today';clearTimeout(qTimer);R=null;stopA();
      if(!enrolled)return `<div class="hero"><div class="score">🌱</div><b>لا شيء للمراجعة بعد</b><p class="small">بعد أول درس ستظهر هنا آياتك، ونذكّرك بكل آية قبل أن تُنسى.</p><button class="btn big hot" data-go="learn">ابدأ أول درس</button></div>`;
      if(!due)return `<div class="hero ok"><div class="score">✓</div><b>${wd.day?'أنهيت مراجعة اليوم':'لا مراجعة مستحقّة اليوم'}</b><p class="small">كل آياتك في موعدها. ما شاء الله! ${nx?'تابع الحفظ الجديد إن شئت.':''}</p>${nx?'<button class="btn big hot" data-go="learn">🗺️ تابع طريق الحفظ</button>':''}</div>`;
      return `<div class="hero"><b>مراجعة اليوم</b><p class="small">${ar(due)} ${due===1?'آية':due===2?'آيتان':due<=10?'آيات':'آية'}، ${mins===1?'قرابة دقيقة':mins===2?'قرابة دقيقتين':'قرابة '+ar(mins)+' '+(mins<=10?'دقائق':'دقيقة')}</p><button class="btn big hot" data-go="rev:due">🔁 ابدأ المراجعة</button></div>`})()}
-   ${miniCard()}${letBox()}
+   ${miniCard()}${renewCard()}${letBox()}
    ${isNew()?'':`<div class="card">${streakCard(true)}</div>`}
    ${Object.keys(S.r).length?`<details class="rdet"><summary>تفاصيل المراجعة: الحفظ الجديد، والقريب، والبعيد، ودفتر الأخطاء</summary>`:'<div hidden>'}
    <div class="wgrid">
@@ -736,7 +737,7 @@ function privacyPage(){view='privacy';clearTimeout(qTimer);R=null;stopA();
   const sec=(t,b)=>`<div class="card pv"><h3>${t}</h3>${b}</div>`;
   app.innerHTML=`<section class="band"><div class="wrap" style="max-width:760px"><div class="shead"><span class="t">🔒 الخصوصية وبياناتك</span><span class="small">آخر تحديث: ديسمبر ٢٠٢٦</span></div>
   ${sec('باختصار',`<ul><li>التطبيق <b>مجاني وبلا إعلانات</b>، ولا يبيع بياناتك ولا يشاركها مع أي جهة لأي غرض تجاري.</li><li><b>لا حسابات، ولا بريد إلكتروني، ولا رقم هاتف.</b></li><li>معظم بياناتك <b>تبقى على هاتفك فقط</b>.</li><li>ما يُرسَل إلى الخادم قليل، ولا يُرسَل إلا إذا <b>اخترت أنت</b> المشاركة في تحدٍّ أو في لوحة الشرف.</li></ul>`)}
-  ${sec('📱 ما يُحفظ على هاتفك فقط',`<ul><li>تقدّمك في الحفظ: الآيات التي أتقنتها، ومواعيد مراجعتها، ودفتر أخطائك.</li><li>نقاطك، وسلسلة أيامك، وأيام السماح.</li><li>اسمك المستعار وإعداداتك (السرعة، الوضع الليلي…).</li><li>ملفات التطبيق وصوت السور، ليعمل بلا إنترنت.</li></ul><p class="small">إذا مسحت بيانات المتصفح أو غيّرت هاتفك، تُحذف هذه البيانات ويبدأ التطبيق من جديد.</p>`)}
+  ${sec('📱 ما يُحفظ على هاتفك فقط',`<ul><li>مدينتك أو موقعك التقريبي، إن اخترت تذكير الصلاة: تُحسب منه أوقات الصلاة على هاتفك، ولا يُرسل إلى أي مكان.</li><li>ملفّات أفراد العائلة على هذا الهاتف، كلٌّ بتقدّمه.</li><li>تقدّمك في الحفظ: الآيات التي أتقنتها، ومواعيد مراجعتها، ودفتر أخطائك.</li><li>نقاطك، وسلسلة أيامك، وأيام السماح.</li><li>اسمك المستعار وإعداداتك (السرعة، الوضع الليلي…).</li><li>ملفات التطبيق وصوت السور، ليعمل بلا إنترنت.</li></ul><p class="small">إذا مسحت بيانات المتصفح أو غيّرت هاتفك، تُحذف هذه البيانات ويبدأ التطبيق من جديد.</p>`)}
   ${sec('🎙️ التسجيلات الصوتية',`<p>تسجيلات تسميعك <b>لا تغادر هاتفك أبداً</b>، ولا تُرفع إلى أي مكان، وتُمحى عند إغلاق الصفحة. ولا يُستخدم الميكروفون إلا حين تضغط بنفسك زر التسجيل، بعد أن يطلب المتصفح إذنك.</p>`)}
   ${sec('☁️ ما يُرسَل إلى الخادم، ومتى',`<ul>
     <li><b>عدّاد الزيارات:</b> مرة في اليوم يُضاف «١» إلى عدد زوار ذلك اليوم. لا يُسجَّل معه أي اسم أو معرّف.</li>
@@ -935,7 +936,7 @@ function mushafReveal(k){const mode=S.mmode||'show';if(mode!=='show'){MS.rev[k]=
   const [s,a]=k.split(':').map(Number);playQ([[s,a]])}
 
 /* ---------- DAILY REMINDER ---------- */
-function remCard(compact){const t=S.remT||'20:00',opts=[];for(let h=0;h<24;h++)for(const m of ['00','30']){const v=String(h).padStart(2,'0')+':'+m;opts.push(`<option value="${v}" ${v===t?'selected':''}>${ar((h%12||12)+':'+m)} ${h<12?'صباحاً':'مساءً'}</option>`)}
+function remFixed(compact){const t=S.remT||'20:00',opts=[];for(let h=0;h<24;h++)for(const m of ['00','30']){const v=String(h).padStart(2,'0')+':'+m;opts.push(`<option value="${v}" ${v===t?'selected':''}>${ar((h%12||12)+':'+m)} ${h<12?'صباحاً':'مساءً'}</option>`)}
   return `<div class="rem">${compact?'<b>⏰ ذكّرني كل يوم</b>':''}<label class="small">وقت التذكير<select class="sel" id="remT">${opts.join('')}</select></label>
    <div class="row" style="justify-content:flex-start"><button class="btn" data-act="remics">📅 أضِف إلى تقويم الهاتف</button><button class="btn alt" data-act="remg">تقويم Google</button></div>
    <p class="small">يُضاف موعد يومي متكرّر إلى تقويمك، فينبّهك هاتفك في الوقت الذي تختاره، حتى والموقع مغلق. يبقى التذكير في تقويمك أنت، ولا يُرسل الموقع أي شيء. ولإيقافه احذف الموعد من التقويم.</p></div>`}
@@ -1050,6 +1051,63 @@ function famCard(){const L=PROF.list;
   return `<div class="card"><h3>👨‍👩‍👧‍👦 العائلة</h3><div class="famlist">${L.map(x=>{const d=profData(x.id),nm=(d.name||'').trim();return `<div class="famrow ${x.id===PROF.cur?'on':''}">${avatar(x.id,44)}<div class="fn"><b>${nm?esc(nm):(ICONS[x.ic]||['',''])[0]}</b><span class="small">★ ${ar(d.pts||0)} · 🔥 ${ar(d.str?d.str.cur:0)}${d.kid?' · وضع الطفل':''}</span></div>
     ${x.id===PROF.cur?'<span class="badge">أنت الآن</span>':`<button class="btn alt" data-act="pswitch" data-id="${x.id}">انتقل</button>`}<button class="lnk" data-go="prof:${x.id}" aria-label="تعديل">✏️</button></div>`}).join('')}</div>
     ${L.length<8?'<button class="btn alt" data-go="prof:new" style="margin-top:10px">➕ إضافة فرد</button>':''}</div>`}
+
+/* ---------- PRAYER-TIME REMINDER ---------- */
+const PTM={mwl:{n:'رابطة العالم الإسلامي',f:18,i:17},egypt:{n:'الهيئة المصرية العامة للمساحة',f:19.5,i:17.5},uq:{n:'أم القرى (مكة)',f:18.5,i:'90'},isna:{n:'أمريكا الشمالية (ISNA)',f:15,i:15},jor:{n:'وزارة الأوقاف الأردنية',f:18,i:18}};
+function prayTimes(date,lat,lon,mk){const M=PTM[mk]||PTM.mwl,R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R),tan=x=>Math.tan(x*R),asin=x=>Math.asin(x)/R,acos=x=>Math.acos(x)/R,atan2=(y,x)=>Math.atan2(y,x)/R,acot=x=>Math.atan(1/x)/R,fa=a=>{a-=360*Math.floor(a/360);return a},fh=h=>{h-=24*Math.floor(h/24);return h};
+  const y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate(),tz=-new Date(y,m-1,d,12).getTimezoneOffset()/60;
+  let Y=y,Mo=m;if(Mo<=2){Y-=1;Mo+=12}const A=Math.floor(Y/100),B=2-A+Math.floor(A/4);const jd0=Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(Mo+1))+d+B-1524.5-lon/(15*24);
+  const sp=jd=>{const D=jd-2451545,g=fa(357.529+.98560028*D),q=fa(280.459+.98564736*D),L=fa(q+1.915*sin(g)+.02*sin(2*g)),e=23.439-.00000036*D,RA=atan2(cos(e)*sin(L),cos(L))/15;return {dec:asin(sin(e)*sin(L)),eq:q/15-fh(RA)}};
+  const mid=t=>fh(12-sp(jd0+t/24).eq);
+  const ang=(a,t,ccw)=>{const dec=sp(jd0+t/24).dec,n=mid(t),T=acos((-sin(a)-sin(dec)*sin(lat))/(cos(dec)*cos(lat)))/15;return n+(ccw?-T:T)};
+  const asr=(f,t)=>{const dec=sp(jd0+t/24).dec;return ang(-acot(f+tan(Math.abs(lat-dec))),t)};
+  let t={fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18,isha:18};
+  for(let it=0;it<2;it++){const p={fajr:t.fajr/1,sunrise:t.sunrise,dhuhr:t.dhuhr,asr:t.asr,maghrib:t.maghrib,isha:t.isha};
+    t={fajr:ang(M.f,p.fajr,1),sunrise:ang(.833,p.sunrise,1),dhuhr:mid(p.dhuhr),asr:asr(1,p.asr),maghrib:ang(.833,p.maghrib),isha:typeof M.i==='string'?0:ang(M.i,p.isha)};
+    if(typeof M.i==='string')t.isha=t.maghrib+(+M.i)/60}
+  const adj=tz-lon/15,o={};for(const k in t){let v=t[k]+adj;if(isNaN(v))v=null;o[k]=v}
+  if(o.fajr==null&&o.sunrise!=null)o.fajr=o.sunrise-1.5;if(o.isha==null&&o.maghrib!=null)o.isha=o.maghrib+1.5;o.dhuhr+=1/60;return o}
+const PRN={fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
+const CITIES=[['القدس',31.7683,35.2137],['رام الله',31.9038,35.2034],['نابلس',32.2211,35.2544],['الخليل',31.5326,35.0998],['جنين',32.4594,35.2958],['غزة',31.5017,34.4668],['الناصرة',32.6996,35.3035],['أم الفحم',32.5193,35.1533],['رهط',31.3925,34.7544],['عمّان',31.9539,35.9106],['القاهرة',30.0444,31.2357],['الإسكندرية',31.2001,29.9187],['مكة المكرمة',21.4225,39.8262],['المدينة المنورة',24.4672,39.6024],['الرياض',24.7136,46.6753],['جدة',21.4858,39.1925],['دبي',25.2048,55.2708],['الدوحة',25.2854,51.531],['الكويت',29.3759,47.9774],['بيروت',33.8938,35.5018],['دمشق',33.5138,36.2765],['بغداد',33.3152,44.3661],['الدار البيضاء',33.5731,-7.5898],['تونس',36.8065,10.1815],['الجزائر',36.7538,3.0588],['إسطنبول',41.0082,28.9784],['لندن',51.5074,-0.1278],['باريس',48.8566,2.3522],['برلين',52.52,13.405]];
+function defMeth(){let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+  return /Riyadh|Aden|Qatar|Bahrain|Kuwait|Dubai|Muscat/.test(tz)?'uq':/Amman/.test(tz)?'jor':/Cairo|Jerusalem|Gaza|Hebron|Beirut|Damascus|Baghdad/.test(tz)?'egypt':/^America\//.test(tz)?'isna':'mwl'}
+const hm=h=>{let m=Math.round(h*60);m=((m%1440)+1440)%1440;const H=Math.floor(m/60),M=m%60;return {H,M}};
+const hmTxt=h=>{const {H,M}=hm(h);return ar((H%12||12)+':'+String(M).padStart(2,'0'))+' '+(H<12?'صباحاً':'مساءً')};
+function remPCfg(){return Object.assign({p:'fajr',off:15,meth:defMeth()},S.remP||{})}
+function remCard(compact){const mode=S.remMode||'prayer';
+  return `<div class="rem" id="remBox">${compact?'<b>⏰ ذكّرني كل يوم</b>':''}<div class="tabs" style="margin:8px 0"><button class="tab ${mode==='prayer'?'on':''}" data-act="remmode" data-m="prayer">🕌 بعد صلاة</button><button class="tab ${mode==='fixed'?'on':''}" data-act="remmode" data-m="fixed">🕐 وقت ثابت</button></div>${mode==='fixed'?remFixed(false):remPrayer()}</div>`}
+function remPrayer(){const c=remPCfg(),loc=S.loc;
+  const sel=(id,arr,v)=>`<select class="sel" id="${id}">${arr.map(([k,l])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
+  let prev='';if(loc){const t=prayTimes(new Date(),loc.lat,loc.lon,c.meth);if(t[c.p]!=null)prev=`<p class="rprev">اليوم: صلاة ${PRN[c.p]} ${hmTxt(t[c.p])}، والتذكير ${hmTxt(t[c.p]+c.off/60)}</p>`}
+  const left=S.remP&&S.remP.until?S.remP.until-today():null;
+  return `<p class="small">اربط وِردك بصلاة تصلّيها كل يوم، فهذا أسهل طريقة لبناء عادة ثابتة.</p>
+   <label class="small rl">مدينتك<select class="sel" id="remCity"><option value="">اختر…</option>${loc&&loc.c===-1?'<option value="-1" selected>📍 موقعي الحالي</option>':''}${CITIES.map((x,i)=>`<option value="${i}" ${loc&&loc.c===i?'selected':''}>${x[0]}</option>`).join('')}</select></label>
+   <button class="lnk" data-act="remgeo">📍 حدّد موقعي تلقائياً</button>
+   <div class="two"><label class="small rl">بعد صلاة${sel('remPr',Object.entries(PRN),c.p)}</label><label class="small rl">بعدها بـ${sel('remOff',[[5,'٥ دقائق'],[10,'١٠ دقائق'],[15,'١٥ دقيقة'],[20,'٢٠ دقيقة'],[30,'٣٠ دقيقة']],c.off)}</label></div>
+   ${prev}
+   <div class="row" style="justify-content:flex-start"><button class="btn" data-act="remprics" ${loc?'':'disabled'}>📅 أضِف إلى تقويم الهاتف</button></div>
+   ${left!=null&&left>0?`<p class="small">✓ مواعيدك مضافة حتى ${ar(left)} ${left<=10?'أيام':'يوماً'} من اليوم.</p>`:''}
+   <details class="small"><summary>طريقة حساب أوقات الصلاة</summary><label class="rl">${sel('remMeth',Object.entries(PTM).map(([k,v])=>[k,v.n]),c.meth)}</label><p>الأوقات تُحسب على هاتفك من موقع مدينتك، ولا يُرسل موقعك إلى أي مكان. قد تختلف دقيقة أو دقيقتين عن تقويم مسجدك، ولا يضرّ ذلك لأن التذكير بعد الصلاة.</p></details>
+   <p class="small">أوقات الصلاة تتغيّر كل يوم، لذلك يُضاف إلى تقويمك موعد لكل يوم من الشهرين القادمين، وفي آخرها تذكير بتجديدها من هنا. إن لم يفتح هاتف أندرويد الملف، فاستعمل «وقت ثابت» مع تقويم Google.</p>`}
+function remRedraw(){const b=$('#remBox');if(b){const d=document.createElement('div');d.innerHTML=remCard(!!b.querySelector(':scope>b'));b.replaceWith(d.firstChild)}}
+function remPrIcs(){const c=remPCfg(),loc=S.loc;if(!loc)return;const N=60,t0=new Date();t0.setHours(12,0,0,0);const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//quran-juz-amma//prayer//AR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  const p2=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate()),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',url='https://'+SITE+'/#learn';
+  for(let i=0;i<N;i++){const d=new Date(t0);d.setDate(d.getDate()+i);const tt=prayTimes(d,loc.lat,loc.lon,c.meth)[c.p];if(tt==null)continue;const {H,M}=hm(tt+c.off/60),{H:H2,M:M2}=hm(tt+c.off/60+.25);
+    const last=i>=N-5;L.push('BEGIN:VEVENT','UID:amma-pr-'+ds(d)+'-'+c.p+'@'+SITE.split('/')[0],'DTSTAMP:'+stamp,'DTSTART:'+ds(d)+'T'+p2(H)+p2(M)+'00','DTEND:'+ds(d)+'T'+p2(H2)+p2(M2)+'00',
+      'SUMMARY:🌙 وِرد الحفظ بعد صلاة '+PRN[c.p],'DESCRIPTION:'+(last?'آخر أيام التذكير: افتح التطبيق وجدّده من «حسابي». ':'')+'دقائق مع القرآن: درس جديد أو مراجعة اليوم. '+url,'URL:'+url,'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:🌙 حان وقت وِرد الحفظ','TRIGGER:PT0M','END:VALARM','END:VEVENT')}
+  L.push('END:VCALENDAR');const enc=new TextEncoder(),fold=l=>{const b=enc.encode(l);if(b.length<=75)return l;let out=[],cur='',n=0;for(const ch of l){const k=enc.encode(ch).length;if(n+k>(out.length?74:75)){out.push(cur);cur='';n=0}cur+=ch;n+=k}out.push(cur);return out.join('\r\n ')};
+  const ics=L.map(fold).join('\r\n')+'\r\n';S.remP=Object.assign(c,{until:today()+N});S.remSet=1;save();
+  if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)}
+  else{const u=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='wird-after-'+c.p+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  toast('افتح الملف ثم اختر «إضافة الكل» في التقويم');setTimeout(remRedraw,600)}
+function remGeo(){if(!navigator.geolocation){toast('تحديد الموقع غير متاح، فاختر مدينتك من القائمة');return}toast('جارٍ تحديد موقعك…');
+  navigator.geolocation.getCurrentPosition(p=>{S.loc={lat:Math.round(p.coords.latitude*100)/100,lon:Math.round(p.coords.longitude*100)/100,c:-1};save();remRedraw();toast('تم تحديد موقعك ✓')},()=>toast('لم يُسمح بتحديد الموقع، فاختر مدينتك من القائمة'),{timeout:12000,maximumAge:864e5})}
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#remBox'))return;
+  if(t.id==='remCity'&&t.value!==''&&t.value!=='-1'){const c=CITIES[+t.value];S.loc={lat:c[1],lon:c[2],c:+t.value}}
+  if(t.id==='remPr'||t.id==='remOff'||t.id==='remMeth'){const c=remPCfg();if(t.id==='remPr')c.p=t.value;if(t.id==='remOff')c.off=+t.value;if(t.id==='remMeth')c.meth=t.value;S.remP=c}
+  if(['remCity','remPr','remOff','remMeth'].includes(t.id)){save();remRedraw()}});
+const renewCard=()=>{if(!S.remP||!S.remP.until)return '';const left=S.remP.until-today();if(left>5)return '';
+  return `<div class="minic"><b>🔄 ${left>0?'تذكير الصلاة ينتهي قريباً':'انتهى تذكير الصلاة'}</b><p class="small">أضف مواعيد الشهرين القادمين إلى تقويمك بضغطة.</p><button class="btn" data-act="remprics">📅 جدّد التذكير</button></div>`};
 
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
@@ -1258,6 +1316,9 @@ document.addEventListener('click',e=>{
   if(act==='pfcancel'){PF=null;go('me')}
   if(act==='pfdel')pfDelete();
   if(act==='remics')remIcs();
+  if(act==='remmode'){S.remMode=a.dataset.m;save();remRedraw()}
+  if(act==='remgeo')remGeo();
+  if(act==='remprics')remPrIcs();
   if(act==='bkout')bkOut();
   if(act==='bkin')bkIn();
   if(act==='bkundo')bkUndo();
