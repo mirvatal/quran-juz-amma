@@ -129,6 +129,18 @@ table.lb tr.top td{font-weight:800}
 .trk i{position:absolute;inset-block:0;inset-inline-start:0;background:linear-gradient(90deg,var(--gold),var(--mint));border-radius:99px;display:flex;align-items:center;justify-content:flex-end;padding-inline-end:8px;transition:width .6s}
 .trk i span{color:#fff;font-weight:800;font-size:13px;white-space:nowrap}.trk em{position:absolute;inset-inline-end:8px;top:3px;font-style:normal}
 .win{background:#cfa75a33;border-radius:12px;padding:10px 14px;font-weight:800;font-size:18px}
+.streak{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}.streak.cmp{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sk{background:var(--ind2);border-radius:14px;padding:10px 6px;text-align:center;display:grid;gap:2px}.sk b{font-size:22px;font-weight:800}.sk span{font-size:13px;color:var(--mute)}
+.sk.main{background:var(--mint2);outline:2px solid var(--mint)}.hero .sk{background:rgba(255,255,255,.1)}.hero .sk span,.hero .stx{color:#fff;opacity:.85}.hero .sk.main{outline-color:#fff6}
+.goal{display:grid;gap:4px;font-size:14px;font-weight:700}.stx{margin:6px 0 10px}
+.cal{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px;justify-content:start;direction:ltr;margin:12px 0 6px;overflow-x:auto}
+.cal i,.legend2 i{width:14px;height:14px;border-radius:4px;background:var(--line);display:inline-block}.cal i.on,.legend2 i.on{background:var(--mint)}.cal i.part,.legend2 i.part{background:color-mix(in srgb,var(--mint) 35%,var(--line))}
+.cal i.fz,.legend2 i.fz{background:#9cc3dc}.cal i.tod{outline:2px solid var(--coral);outline-offset:1px}
+.legend2{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-bottom:8px}.legend2 i{vertical-align:-2px;margin-inline-end:5px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:16px}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);display:grid;gap:10px;align-content:start}.wcard.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--card))}
+.wh{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}.wi{font-size:30px}.wh h3{margin:0;font-size:18px}.wh p{margin:2px 0 0}.wc{font-size:26px;font-weight:800;color:var(--mint);white-space:nowrap}
+.mlist{margin:0;padding-inline-start:18px;display:grid;gap:2px;font-size:15px}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -193,12 +205,12 @@ const reps=(v,k)=>Array.from({length:k},()=>[v.s,v.a]);
 
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),400)},2200)}
 function confetti(){for(let i=0;i<14;i++){const s=document.createElement('span');s.className='fx';s.textContent=pick(['✦','✧','★','❀']);s.style.color=pick(['#a7c4bc','#cfa75a','#8fb3c9']);s.style.left=Math.random()*100+'vw';s.style.top='0';s.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2400)}}
-function addPts(p,el){S.pts+=p;save();bar();if(el&&el.getBoundingClientRect){const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='plus';s.textContent='+'+ar(p);s.style.left=(r.left+r.width/2)+'px';s.style.top=r.top+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
+function addPts(p,el){S.pts+=p;trackDay(p);save();bar();if(el&&el.getBoundingClientRect){const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='plus';s.textContent='+'+ar(p);s.style.left=(r.left+r.width/2)+'px';s.style.top=r.top+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
 const mastered=()=>V.filter(v=>S.m[key(v)]===1).length;
 const full=n=>{const s=sst(n);return s.rep&&s.game>=70&&s.test};
 const stars=n=>{const s=sst(n);return [s.rep,s.game>=70?1:0,s.test].map(x=>x?'★':'<span class=off>★</span>').join('')};
 async function copyText(t,btn){try{await navigator.clipboard.writeText(t);toast('تم النسخ ✓ — الصقه في الواتساب')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'تم النسخ ✓':'انسخ النص يدوياً من المربع')}}
-function bar(){$('#bar').innerHTML=`<button class="chip back" id="backBtn" data-act="back" ${NAV.length<2?'hidden':''} aria-label="رجوع إلى الشاشة السابقة">→ رجوع</button><button class="chip" data-go="home">⌂ الرئيسية</button><button class="chip" data-go="contest">🏆 المسابقة</button><button class="chip" data-go="mut">المتشابهات</button><span class="sp"></span><span class="chip">★ <b>${ar(S.pts)}</b></span><span class="chip">${lvl()}</span>`}
+function bar(){$('#bar').innerHTML=`<button class="chip back" id="backBtn" data-act="back" ${NAV.length<2?'hidden':''} aria-label="رجوع إلى الشاشة السابقة">→ رجوع</button><button class="chip" data-go="home">⌂ الرئيسية</button><button class="chip" data-go="today">📿 ورد اليوم</button><button class="chip" data-go="today" aria-label="أيام متتالية">🔥 ${ar(S.str?S.str.cur:0)}</button><button class="chip" data-go="contest">🏆 المسابقة</button><button class="chip" data-go="mut">المتشابهات</button><span class="sp"></span><span class="chip">★ <b>${ar(S.pts)}</b></span><span class="chip">${lvl()}</span>`}
 
 /* ---------- HOME ---------- */
 function home(){
@@ -207,8 +219,8 @@ function home(){
   app.innerHTML=`<section class="hero band"><div class="wrap hgrid"><div>
     <h1>حفظ جزء عمّ</h1><p>٣٧ سورة و٥٦٤ آية. في كل سورة: استمع، ثم كرّر والكلمات تختفي، ثم العب، ثم سمّع غيباً. وفيه مسابقة جماعية تلعبها مع مجموعتك أو حلقتك.</p>
     <p class="small" style="color:#fff;opacity:.8">التلاوة: الشيخ سعد الغامدي · الرسم العثماني: مجمع الملك فهد</p>
-    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn hot big" data-go="contest">🏆 المسابقة الجماعية</button><button class="btn alt" data-act="toRace">⚔️ تحدَّ صديقاً</button><button class="btn alt" data-go="mut">المتشابهات</button></div><div class="row" style="justify-content:flex-start;margin-top:10px" id="pwaRow"></div></div>
-    <div class="tcard"><div class="stats"><div><b>${ar(mastered())}</b>آية من ٥٦٤</div><div><b>${ar(done)}</b>سورة من ٣٧ بثلاث نجوم</div></div>
+    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn hot big" data-go="today">📿 ورد اليوم</button><button class="btn alt" data-go="contest">🏆 المسابقة الجماعية</button><button class="btn alt" data-act="toRace">⚔️ تحدَّ صديقاً</button><button class="btn alt" data-go="mut">المتشابهات</button></div><div class="row" style="justify-content:flex-start;margin-top:10px" id="pwaRow"></div></div>
+    <div class="tcard">${streakCard(true)}<div class="stats"><div><b>${ar(mastered())}</b>آية من ٥٦٤</div><div><b>${ar(done)}</b>سورة من ٣٧ بثلاث نجوم</div></div>
     <div class="meter"><i style="width:${mastered()/564*100}%"></i></div><p class="small" style="color:#fff;opacity:.8;margin:8px 0 0">المستوى: ${lvl()} · ${ar(S.pts)} نقطة</p></div></div></section>
   <section class="band"><div class="wrap">
     <h2 class="sec">السور <button class="btn alt" data-act="ord">${S.ord==='up'?'الترتيب: من الناس صعوداً ↑':'الترتيب: من النبأ نزولاً ↓'}</button></h2>
@@ -276,7 +288,7 @@ function repRead(btn){
   const vs=vsOf(R.n);R.peek=false;addPts(R.ph==='all'?4:2,btn);R.c++;
   if(R.ph==='one'&&R.c>=TARGET){R.c=0;if(R.i>0)R.ph='link';else R.i++}
   else if(R.ph==='link'&&R.c>=2){R.c=0;R.ph='one';R.i++;if(Math.random()<.35)toast(pick(CHEER))}
-  else if(R.ph==='all'&&R.c>=4){stopA();sst(R.n).rep=1;save();addPts(25);confetti();
+  else if(R.ph==='all'&&R.c>=4){stopA();sst(R.n).rep=1;vsOf(R.n).forEach(v=>enroll(key(v)));save();addPts(25);confetti();
     $('#pane').innerHTML=`<div class="stage"><div class="score">★</div><div class="lab">النجمة الأولى: حفظت السورة بالتكرار</div><div class="row"><button class="btn big hot" data-go="su:${R.n}:game">إلى الألعاب</button></div></div>`;return}
   if(R.ph==='one'&&R.i>=vs.length){R.ph='all';R.c=0}
   drawRep(R.c===0);
@@ -327,7 +339,7 @@ function drawQ(){
 }
 function answer(ok,el,timeout){
   if(G.answered)return;G.answered=true;clearTimeout(qTimer);const q=G.qs[G.i];
-  if(ok){G.right++;G.combo++;if(!G.ctx.contest)addPts(10+Math.min(G.combo-1,5)*2,el)}else G.combo=0;
+  if(ok){G.right++;G.combo++;if(!G.ctx.contest)addPts(10+Math.min(G.combo-1,5)*2,el)}else{G.combo=0;if(q.v&&!G.ctx.contest)mistake(key(q.v),'game')}
   if(q.k==='mc')document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(i===q.ans)b.classList.add('ok');else if(b===el)b.classList.add('no')});
   else document.querySelectorAll('.tile').forEach(b=>b.disabled=true);
   const v=q.v,last=G.i+1>=G.qs.length;
@@ -358,6 +370,86 @@ function drawTV(){
   const all=vs.every(v=>S.m[key(v)]===1),bad=vs.filter(v=>S.m[key(v)]===0);
   $('#tres').innerHTML=all?`<button class="btn big hot" data-act="finishTest">استلم النجمة الثالثة ★</button>`:bad.length?`<span class="small">أخطأت في ${ar(bad.length)}: كرّرها ثم أعد تقييمها</span><button class="btn alt" data-act="redoBad">كرّر الآية ${ar(bad[0].a)}</button>`:'';
 }
+
+/* ---------- DAYS · STREAK · FREEZES ---------- */
+const GOAL=20;
+const dnum=(d=new Date())=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const today=()=>dnum();
+S.days=S.days||{};S.str=Object.assign({cur:0,best:0,last:null,fz:0,act:0,used:[]},S.str||{});S.r=S.r||{};S.mist=S.mist||{};S.newN=S.newN||5;
+function trackDay(p){const t=today();S.days[t]=(S.days[t]||0)+p;if(S.days[t]>=GOAL&&S.str.last!==t)activate(t)}
+function activate(t){const st=S.str;let msg='';
+  if(st.last===null)st.cur=1;
+  else{const gap=t-st.last-1;
+    if(gap<=0)st.cur+=1;
+    else if(st.fz>=gap){st.fz-=gap;for(let d=st.last+1;d<t;d++)st.used.push(d);st.cur+=1;msg='❄️ استُخدم '+(gap===1?'يوم سماح واحد':ar(gap)+' أيام سماح')+'، وحُفظت سلسلتك'}
+    else{st.cur=1;msg='انقطعت السلسلة، فبدأتَ سلسلة جديدة 🌱 أيام مداومتك محفوظة'}}
+  st.last=t;st.act+=1;st.best=Math.max(st.best,st.cur);
+  const gained=st.act%2===0;if(gained)st.fz+=1;
+  const bonus=Math.min(50,5*st.cur);S.pts+=bonus;S.days[t]+=bonus;save();
+  setTimeout(()=>{bar();toast('🔥 اليوم '+ar(st.cur)+' في سلسلتك! +'+ar(bonus)+' نقطة'+(gained?' · ❄️ كسبت يوم سماح':''));if(msg)setTimeout(()=>toast(msg),2400);if(view==='today')todayPage(true);if(view==='home')home()},350)}
+function streakStatus(){const st=S.str,t=today();if(st.last===null)return {s:'new'};if(st.last===t)return {s:'done'};const gap=t-st.last-1;
+  if(gap<=0)return {s:'pending'};if(st.fz>=gap)return {s:'protect',gap};return {s:'broken',gap}}
+function statusText(){const x=streakStatus(),need=Math.max(0,GOAL-(S.days[today()]||0));
+  return x.s==='new'?'اجمع '+ar(GOAL)+' نقطة اليوم لتبدأ سلسلتك':x.s==='done'?'✓ أتممت هدف اليوم. أحسنت!':x.s==='pending'?'بقي '+ar(need)+' نقطة لتحافظ على سلسلتك اليوم':
+    x.s==='protect'?'فاتك '+(x.gap===1?'يوم':ar(x.gap)+' أيام')+'، وسيُغطّى بأيام السماح ❄️ إن أتممت هدف اليوم':'فاتك '+ar(x.gap)+' أيام ولا يكفي رصيد السماح. أتمم هدف اليوم لتبدأ سلسلة جديدة'}
+function streakCard(compact){const st=S.str,t=today(),tp=Math.min(GOAL,S.days[t]||0);
+  return `<div class="streak ${compact?'cmp':''}"><div class="sk"><b>🔥 ${ar(st.cur)}</b><span>أيام متتالية</span></div><div class="sk main"><b>📅 ${ar(st.act)}</b><span>يوم مداومة</span></div><div class="sk"><b>❄️ ${ar(st.fz)}</b><span>أيام سماح مدّخرة</span></div>${compact?'':`<div class="sk"><b>🏅 ${ar(st.best)}</b><span>أطول سلسلة</span></div>`}</div>
+   <div class="goal"><div class="meter"><i style="width:${tp/GOAL*100}%"></i></div><span>هدف اليوم: ${ar(tp)} من ${ar(GOAL)} نقطة</span></div><p class="small stx">${statusText()}</p>`}
+function calendar(){const t=today(),used=new Set(S.str.used),cells=[];for(let d=t-83;d<=t;d++){const p=S.days[d]||0,c=used.has(d)?'fz':p>=GOAL?'on':p>0?'part':'';const dt=new Date(d*864e5);
+   cells.push(`<i class="${c} ${d===t?'tod':''}" title="${dt.getUTCDate()}/${dt.getUTCMonth()+1}: ${p} نقطة"></i>`)}
+  return `<div class="cal">${cells.join('')}</div><div class="legend2"><span><i class="on"></i>يوم مداومة</span><span><i class="part"></i>نشاط أقل من الهدف</span><span><i class="fz"></i>يوم سماح</span></div>`}
+
+/* ---------- SPACED REVIEW · MISTAKES ---------- */
+function enroll(k){if(!S.r[k]){const t=today();S.r[k]={i:0,e:2.4,due:t+1,n:0,born:t};save()}}
+V.forEach(v=>{const k=key(v);if(S.m[k]===1&&!S.r[k])S.r[k]={i:0,e:2.4,due:today(),n:0,born:today()-1}});
+function schedule(k,r){const t=today(),c=S.r[k]||(S.r[k]={i:0,e:2.4,due:t,n:0,born:t});
+  if(r===0){c.i=1;c.e=Math.max(1.4,c.e-.2);mistake(k,'review')}else if(r===1){c.i=Math.max(1,Math.round(Math.max(1,c.i)*1.3));c.e=Math.max(1.4,c.e-.1)}
+  else{c.i=c.i<1?1:c.i<3?3:Math.round(c.i*c.e);c.e=Math.min(3,c.e+.05)}c.n++;c.due=t+c.i;c.last=t;save()}
+function mistake(k,src){const m=S.mist[k]||(S.mist[k]={c:0});m.c=Math.min(5,m.c+1);m.t=today();m.src=src;save()}
+function fixMistake(k){const m=S.mist[k];if(!m)return;m.c-=1;if(m.c<=0)delete S.mist[k];save()}
+const gOf=k=>{const [s,a]=k.split(':').map(Number);return av(s,a).g};
+const dueList=()=>{const t=today();return Object.keys(S.r).filter(k=>S.r[k].due<=t)};
+const recentL=()=>dueList().filter(k=>S.r[k].i<=7), farL=()=>dueList().filter(k=>S.r[k].i>7);
+const RVT={due:'مراجعة اليوم',recent:'المراجعة القريبة (السبقي)',far:'المراجعة البعيدة (المنزل)',mist:'دفتر الأخطاء'};
+let RV=null;
+function review(mode){view='rev';clearTimeout(qTimer);R=null;stopA();
+  let list=mode==='mist'?Object.keys(S.mist):mode==='recent'?recentL():mode==='far'?farL():dueList();
+  list=list.sort((a,b)=>gOf(a)-gOf(b)).slice(0,25);RV={mode,list,i:0,show:false,fl:false,res:[0,0,0]};drawRV()}
+function drawRV(){
+  if(!RV.list.length){app.innerHTML=`<section class="band"><div class="wrap"><div class="stage"><div class="score">✓</div><div class="lab">لا شيء للمراجعة هنا الآن</div><p class="small">${RV.mode==='mist'?'دفتر أخطائك فارغ. ما شاء الله!':'كل آياتك المحفوظة في موعدها. عُد غداً، أو احفظ آيات جديدة.'}</p><div class="row"><button class="btn" data-go="today">ورد اليوم</button></div></div></div></section>`;return}
+  if(RV.i>=RV.list.length)return rvEnd();
+  const k=RV.list[RV.i],[s,a]=k.split(':').map(Number),v=av(s,a),prev=a>1?av(s,a-1):null;
+  app.innerHTML=`<section class="band"><div class="wrap"><div class="shead"><span class="t">${RVT[RV.mode]}</span><span class="small">${ar(RV.i+1)} من ${ar(RV.list.length)}</span></div>
+   <div class="dots">${RV.list.map((x,i)=>`<i class="${i<RV.i?'on':i===RV.i?'cur':''}"></i>`).join('')}</div>
+   <div class="stage"><div class="lab">سورة ${esc(sOf(s).name)} · الآية ${ar(a)} ${S.mist[k]?'<span class="badge">من دفتر الأخطاء</span>':''}</div>
+   ${prev?`<p class="small" style="margin:6px 0 0">الآية التي قبلها:</p><div class="q" style="opacity:.55;font-size:.82em;margin:0">${esc(clean(prev.t))} ${ar(prev.a)}</div>`:'<p class="small">أول السورة، بعد البسملة</p>'}
+   <div class="q ${RV.show?'peek':''}">${mask(v,RV.fl?3:4,RV.show)}</div>
+   ${RV.show?`<p class="small">كيف كان تذكّرك؟</p><div class="row"><button class="btn" style="background:var(--bad)" data-act="rate" data-r="0">نسيتها</button><button class="btn alt" data-act="rate" data-r="1">تذكّرتها بصعوبة</button><button class="btn" style="background:var(--ok)" data-act="rate" data-r="2">سهلة ✓</button></div><div class="row" style="margin-top:8px">${pb(v)}</div>`
+   :`<p class="small">سمّعها بصوتك أولاً، ثم تحقّق.</p><div class="row"><button class="btn alt" data-act="rvfl">${RV.fl?'إخفاء الحروف':'الحرف الأول'}</button><button class="btn big" data-act="rvshow">🔊 تحقّق</button></div>`}
+   </div></div></section>`}
+function rvEnd(){const [f,h,e]=RV.res,n=RV.list.length,t=today();if(n>=3)addPts(10);
+  S.wd=S.wd&&S.wd.day===t?S.wd:{day:t};S.wd[RV.mode]=1;save();
+  app.innerHTML=`<section class="band"><div class="wrap"><div class="stage"><div class="score">${ar(e+h)} من ${ar(n)}</div><div class="lab">انتهت ${RVT[RV.mode]}</div>
+   <p>سهلة: ${ar(e)} · بصعوبة: ${ar(h)} · نسيتها: ${ar(f)}</p><p class="small">${f?'الآيات التي نسيتها أُضيفت إلى دفتر الأخطاء، وستعود إليك غداً.':'ما شاء الله، مراجعة متقنة. كل آية ستعود إليك في موعد أبعد.'}</p>
+   <div class="row"><button class="btn big hot" data-go="today">← ورد اليوم</button></div></div></div></section>`;if(!f)confetti()}
+function nextNew(){const order=S.ord==='up'?SU.slice().reverse():SU;for(const s of order)for(const v of vsOf(s.n)){const k=key(v);if(!S.r[k]&&S.m[k]!==1)return v}return null}
+
+/* ---------- TODAY (daily wird) ---------- */
+function todayPage(){view='today';clearTimeout(qTimer);R=null;stopA();
+  const t=today(),wd=S.wd&&S.wd.day===t?S.wd:{},rc=recentL().length,fr=farL().length,mk=Object.keys(S.mist),nw=Object.values(S.r).filter(c=>c.born===t).length,nx=nextNew();
+  const sec=(ic,title,sub,count,btn,done,extra='')=>`<div class="wcard ${done?'done':''}"><div class="wh"><span class="wi">${ic}</span><div><h3>${title}${done?' ✓':''}</h3><p class="small">${sub}</p></div><span class="wc">${count}</span></div>${extra}${btn}</div>`;
+  app.innerHTML=`<section class="band"><div class="wrap"><div class="shead"><span class="t">📿 ورد اليوم</span><span class="small">ثلاثة أجزاء: جديد، ومراجعة قريبة، ومراجعة بعيدة</span></div>
+   <div class="card">${streakCard(false)}${calendar()}<p class="small">كل يوم تجمع فيه ${ar(GOAL)} نقطة يُحسب يوم مداومة. وكل يومي مداومة تكسب يوم سماح ❄️ يُدّخر بلا حدّ، ويحمي سلسلتك تلقائياً إن فاتك يوم. ولا تُحذف نقاطك أبداً.</p></div>
+   <div class="wgrid">
+   ${sec('🌱','الجديد (السبق)',nx?`التالي: سورة ${esc(sOf(nx.s).name)}، الآية ${ar(nx.a)}`:'أتممت جزء عمّ كاملاً! ما شاء الله',`${ar(nw)}/${ar(S.newN)}`,
+      nx?`<button class="btn hot" data-act="sabaq">ابدأ الحفظ الجديد</button>`:'',nw>=S.newN,`<label class="small" style="display:block;margin:0 0 10px">هدفي اليومي <select class="sel" id="newN">${[3,5,7,10,15].map(k=>`<option value="${k}" ${k===S.newN?'selected':''}>${ar(k)} آيات</option>`).join('')}</select></label>`)}
+   ${sec('🔁','المراجعة القريبة (السبقي)','ما حفظته في الأيام الأخيرة',ar(rc),rc?`<button class="btn" data-go="rev:recent">راجع الآن</button>`:'<p class="small">لا شيء مستحقّ الآن</p>',wd.recent||!rc)}
+   ${sec('🏛️','المراجعة البعيدة (المنزل)','محفوظك القديم قبل أن يتفلّت',ar(fr),fr?`<button class="btn" data-go="rev:far">راجع الآن</button>`:'<p class="small">لا شيء مستحقّ الآن</p>',wd.far||!fr)}
+   ${sec('📕','دفتر الأخطاء','الآيات التي أخطأت فيها في الألعاب والتسميع والمراجعة',ar(mk.length),mk.length?`<button class="btn alt" data-go="rev:mist">راجع أخطائي</button>`:'<p class="small">لا أخطاء مسجّلة</p>',false,
+      mk.length?`<ul class="mlist">${mk.sort((a,b)=>gOf(a)-gOf(b)).slice(0,8).map(k=>{const [s,a]=k.split(':').map(Number);return `<li>${esc(sOf(s).name)} ${ar(a)} <span class="small">${'●'.repeat(S.mist[k].c)}</span></li>`}).join('')}${mk.length>8?`<li class="small">و${ar(mk.length-8)} أخرى</li>`:''}</ul>`:'')}
+   </div>
+   <p class="small">النظام يحدّد موعد مراجعة كل آية: الآية السهلة تبتعد مواعيدها (بعد يوم، ثم ٣ أيام، ثم أسبوع، ثم أكثر)، والتي تنساها تعود غداً. هكذا تراجع ما يوشك أن يتفلّت فقط، في دقائق قليلة كل يوم.</p>
+  </div></section>`}
 
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
@@ -477,14 +569,15 @@ function rank(){
 
 /* ---------- ROUTING & EVENTS ---------- */
 const NAV=['home'];let skipHash=0;
-function show(r){const p=r.split(':');if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2}
+function show(r){const p=r.split(':');if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2}
 function go(r){if(r==='contest'&&CT.tab)r='contest:'+CT.tab;if(NAV[NAV.length-1]===r){show(r);return}NAV.push(r);if(NAV.length>60)NAV.splice(1,1);skipHash++;try{location.hash=r.replace(/:/g,'-')}catch(e){skipHash--}show(r)}
 function back(){if(NAV.length<2){show('home');return}NAV.pop();const r=NAV[NAV.length-1];try{history.replaceState(null,'','#'+r.replace(/:/g,'-'))}catch(e){}show(r)}
-const fromHash=h=>{h=(h||'').replace(/^#/,'');if(!h)return 'home';const p=h.split('-');return p[0]==='su'?'su:'+p[1]+':'+(p[2]||'listen'):p[0]==='contest'?'contest'+(p[1]?':'+p[1]:''):p[0]==='mut'?'mut':'home'};
+const fromHash=h=>{h=(h||'').replace(/^#/,'');if(!h)return 'home';const p=h.split('-');return p[0]==='su'?'su:'+p[1]+':'+(p[2]||'listen'):p[0]==='contest'?'contest'+(p[1]?':'+p[1]:''):p[0]==='mut'?'mut':p[0]==='today'?'today':p[0]==='rev'?'rev:'+(p[1]||'due'):'home'};
 window.addEventListener('hashchange',()=>{if(skipHash>0){skipHash--;return}const r=fromHash(location.hash);if(NAV[NAV.length-2]===r)NAV.pop();else if(NAV[NAV.length-1]!==r)NAV.push(r);show(r)});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='loop'){S.loop=+t.value;save()}if(t.id==='rate'){S.rate=+t.value;au.playbackRate=S.rate;save()}if(t.id==='auto'){S.auto=t.checked?1:0;save()}
   if(t.id==='codePick'){CT.pick=t.value;rank()}
+  if(t.id==='newN'){S.newN=+t.value;save();todayPage()}
   if(t.id==='raceSel'){S.cur=t.value;save();contest('race')}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.id==='joinF'){const p=parseCode($('#jc').value),name=$('#jn').value.trim().replace(/\s+/g,' ');
@@ -523,8 +616,8 @@ document.addEventListener('click',e=>{
   if(act==='undo'&&G&&!G.answered){const q=G.qs[G.i];const i=q.built.pop();if(i!=null){document.querySelector(`[data-tile="${i}"]`).classList.remove('used');$('#built').innerHTML=q.built.map(i=>`<span class="tile">${esc(q.items[i])}</span>`).join('')||'<span class="small">اضغط القطع بالترتيب</span>'}}
   if(act==='fl'){TS.fl[k]=!TS.fl[k];drawTV()}
   if(act==='show'){TS.show[k]=!TS.show[k];drawTV();if(TS.show[k])playQ([k.split(':').map(Number)]);else stopA()}
-  if(act==='good'){if(S.m[k]!==1)addPts(6,a);S.m[k]=1;TS.show[k]=false;save();drawTV()}
-  if(act==='redo'){S.m[k]=0;TS.show[k]=false;save();drawTV()}
+  if(act==='good'){if(S.m[k]!==1)addPts(6,a);S.m[k]=1;enroll(k);TS.show[k]=false;save();drawTV()}
+  if(act==='redo'){S.m[k]=0;mistake(k,'test');TS.show[k]=false;save();drawTV()}
   if(act==='redoBad'){const vs=vsOf(TS.n),i=vs.findIndex(v=>S.m[key(v)]===0);surah(TS.n,'rep');R.i=i;R.c=0;R.ph='one';drawRep(true)}
   if(act==='finishTest'){const s=sst(TS.n);if(!s.test){s.test=1;addPts(35);save()}confetti();const n=TS.n,idx=SU.indexOf(sOf(n)),nx=S.ord==='up'?SU[idx-1]:SU[idx+1];
     $('#pane').innerHTML=`<div class="stage"><div class="score">★★★</div><div class="lab">سورة ${esc(sOf(n).name)} محفوظة غيباً</div><p>سمّعها مع السور التي قبلها مرة واحدة: هذا الربط التراكمي يثبّت الحفظ.</p><div class="row">${nx?`<button class="btn big hot" data-go="su:${nx.n}:listen">سورة ${esc(nx.name)} ←</button>`:''}<button class="btn alt" data-go="home">الرئيسية</button></div></div>`}
@@ -535,6 +628,10 @@ document.addEventListener('click',e=>{
   if(act==='clearPaste'){CT.paste='';CT.pick=null;contest('board')}
   if(act==='copyRank')copyText(CT.rankTxt,a);
   if(act==='back'){stopA();back()}
+  if(act==='rvshow'){RV.show=true;drawRV();const [s1,a1]=RV.list[RV.i].split(':').map(Number);playQ([[s1,a1]])}
+  if(act==='rvfl'){RV.fl=!RV.fl;drawRV()}
+  if(act==='rate'){const r=+a.dataset.r,k1=RV.list[RV.i];if(S.r[k1])schedule(k1,r);else if(r===0)mistake(k1,'review');if(r===2)fixMistake(k1);RV.res[r]++;addPts([1,3,5][r],a);RV.i++;RV.show=false;RV.fl=false;stopA();drawRV()}
+  if(act==='sabaq'){const v=nextNew();if(v){go('su:'+v.s+':rep');R.i=v.a-1;R.c=0;R.ph='one';drawRep(true)}}
   if(act==='toRace')go('contest:race');
   if(act==='raceBack'){CT.raceNew=0;contest('race')}
   if(act==='copyRaceInv')copyText(raceInvite(S.cur),a);
