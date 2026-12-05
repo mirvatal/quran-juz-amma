@@ -85,3 +85,7 @@ create policy "progress delete" on public.challenge_progress for delete using (
 do $$ begin
   alter publication supabase_realtime add table public.challenge_progress;
 exception when others then null; end $$;
+
+-- ٥) السماح للمستخدم بحذف نفسه من لوحة الشرف
+drop policy if exists "players delete own" on public.players;
+create policy "players delete own" on public.players for delete using (id = auth.uid());

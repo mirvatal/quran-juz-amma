@@ -213,7 +213,7 @@ const reps=(v,k)=>Array.from({length:k},()=>[v.s,v.a]);
 
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),400)},2200)}
 function confetti(){for(let i=0;i<14;i++){const s=document.createElement('span');s.className='fx';s.textContent=pick(['✦','✧','★','❀']);s.style.color=pick(['#a7c4bc','#cfa75a','#8fb3c9']);s.style.left=Math.random()*100+'vw';s.style.top='0';s.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2400)}}
-function addPts(p,el){S.pts+=p;trackDay(p);save();bar();if(el&&el.getBoundingClientRect){const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='plus';s.textContent='+'+ar(p);s.style.left=(r.left+r.width/2)+'px';s.style.top=r.top+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
+function addPts(p,el){S.pts+=p;trackDay(p);save();bar();liveSoon();if(el&&el.getBoundingClientRect){const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='plus';s.textContent='+'+ar(p);s.style.left=(r.left+r.width/2)+'px';s.style.top=r.top+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
 const mastered=()=>V.filter(v=>S.m[key(v)]===1).length;
 const full=n=>{const s=sst(n);return s.rep&&s.game>=70&&s.test};
 const stars=n=>{const s=sst(n);return [s.rep,s.game>=70?1:0,s.test].map(x=>x?'★':'<span class=off>★</span>').join('')};
@@ -227,7 +227,7 @@ function home(){
   app.innerHTML=`<section class="hero band"><div class="wrap hgrid"><div>
     <h1>حفظ جزء عمّ</h1><p>٣٧ سورة و٥٦٤ آية. في كل سورة: استمع، ثم كرّر والكلمات تختفي، ثم العب، ثم سمّع غيباً. وفيه مسابقة جماعية تلعبها مع مجموعتك أو حلقتك.</p>
     <p class="small" style="color:#fff;opacity:.8">التلاوة: الشيخ سعد الغامدي · الرسم العثماني: مجمع الملك فهد</p>
-    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn hot big" data-go="today">📿 ورد اليوم</button><button class="btn alt" data-go="contest">🏆 المسابقة الجماعية</button><button class="btn alt" data-act="toRace">⚔️ تحدَّ صديقاً</button>${SU.every(x=>full(x.n))?`<button class="btn" data-act="cert" data-n="0">🎓 شهادة جزء عمّ</button>`:""}<button class="btn alt" data-go="mut">المتشابهات</button></div><div class="row" style="justify-content:flex-start;margin-top:10px" id="pwaRow"></div></div>
+    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn hot big" data-go="today">📿 ورد اليوم</button><button class="btn alt" data-go="contest">🏆 المسابقة الجماعية</button><button class="btn alt" data-act="toRace">⚔️ تحدَّ صديقاً</button><button class="btn alt" data-go="honor">🏅 لوحة الشرف</button>${SU.every(x=>full(x.n))?`<button class="btn" data-act="cert" data-n="0">🎓 شهادة جزء عمّ</button>`:""}<button class="btn alt" data-go="mut">المتشابهات</button></div><div class="row" style="justify-content:flex-start;margin-top:10px" id="pwaRow"></div></div>
     <div class="tcard">${streakCard(true)}<div class="stats"><div><b>${ar(mastered())}</b>آية من ٥٦٤</div><div><b>${ar(done)}</b>سورة من ٣٧ بثلاث نجوم</div></div>
     <div class="meter"><i style="width:${mastered()/564*100}%"></i></div><p class="small" style="color:#fff;opacity:.8;margin:8px 0 0">المستوى: ${lvl()} · ${ar(S.pts)} نقطة</p></div></div></section>
   <section class="band"><div class="wrap">
@@ -551,6 +551,57 @@ async function certSave(){const b=await certBlob(),u=URL.createObjectURL(b),a=do
 async function certShare(){const b=await certBlob(),f=new File([b],certFile(),{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'شهادة إتمام حفظ',text:'الحمد لله، أتممت الحفظ 🌿 '+'https://'+SITE+'/'})}catch(e){}}else certSave()}
 
+/* ---------- LIVE (Supabase via REST, no library) ---------- */
+const SB={url:(()=>{try{return localStorage.getItem('amma-sburl')}catch(e){return null}})()||'https://hhsiyjqpwalnpdzvaowx.supabase.co',key:'sb_publishable_1HMkDIXYH0Ay3gbcU5XaZg_7-RSoy3A'};
+let SESS=null;try{SESS=JSON.parse(localStorage.getItem('amma-sb')||'null')}catch(e){}
+const LIVE={rows:{},owner:{},ok:null,timer:null,soon:null,hon:null};
+function sbStore(j){SESS={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),uid:j.user&&j.user.id};try{localStorage.setItem('amma-sb',JSON.stringify(SESS))}catch(e){}return SESS}
+let AUTHP=null;
+function sbAuth(){if(SESS&&SESS.at&&SESS.exp>Date.now()/1000+60)return Promise.resolve(SESS);if(AUTHP)return AUTHP;
+  const H={apikey:SB.key,'Content-Type':'application/json'};
+  AUTHP=(async()=>{try{if(SESS&&SESS.rt){const r=await fetch(SB.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:H,body:JSON.stringify({refresh_token:SESS.rt})});if(r.ok)return sbStore(await r.json())}
+    const r=await fetch(SB.url+'/auth/v1/signup',{method:'POST',headers:H,body:JSON.stringify({data:{}})});if(!r.ok)throw new Error('auth '+r.status);return sbStore(await r.json())}catch(e){LIVE.ok=false;return null}finally{AUTHP=null}})();return AUTHP}
+async function sb(path,opt={}){const s=await sbAuth();if(!s)throw new Error('offline');
+  let r;try{r=await fetch(SB.url+'/rest/v1/'+path,{method:opt.method||'GET',headers:Object.assign({apikey:SB.key,Authorization:'Bearer '+s.at,'Content-Type':'application/json'},opt.headers||{}),body:opt.body?JSON.stringify(opt.body):undefined})}catch(e){LIVE.ok=false;throw e}
+  if(r.status===401&&!opt.retry){SESS.exp=0;return sb(path,Object.assign({},opt,{retry:1}))}
+  if(!r.ok&&!(opt.ok409&&r.status===409)){LIVE.ok=false;throw new Error(String(r.status))}LIVE.ok=true;const t=await r.text();return t?JSON.parse(t):null}
+// daily visit counter: once per device per day, no account, no personal data
+(()=>{const t=today();let last=null;try{last=localStorage.getItem('amma-hit')}catch(e){}if(String(last)===String(t))return;
+  fetch(SB.url+'/rest/v1/rpc/hit',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:'{}'}).then(r=>{if(r.ok)try{localStorage.setItem('amma-hit',String(t))}catch(e){}}).catch(()=>{})})();
+async function liveJoin(id){if(!parseRace(id))return;try{await sb('challenges',{method:'POST',headers:{Prefer:'return=minimal'},body:{code:id},ok409:true});await liveSync(id);await liveFetch(id);liveRepaint(id)}catch(e){liveRepaint(id)}}
+async function liveSync(id){if(!S.ch[id]||!S.name)return;const s=await sbAuth();if(!s)return;const q=myProg(id);
+  await sb('challenge_progress?on_conflict=code,player',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+    body:{code:id,player:s.uid,name:S.name.slice(0,30),m:q.m,tot:q.tot,sd:q.sd,pts:q.pts,done_at:q.done?new Date(q.done).toISOString():null,joined_at:new Date(S.ch[id].j).toISOString(),updated_at:new Date().toISOString()}})}
+async function liveFetch(id){const e=encodeURIComponent(id);
+  LIVE.rows[id]=await sb(`challenge_progress?code=eq.${e}&select=player,name,m,tot,sd,pts,done_at,joined_at,updated_at&order=updated_at.desc&limit=500`)||[];
+  if(!LIVE.owner[id]){const o=await sb(`challenges?code=eq.${e}&select=owner`);LIVE.owner[id]=o&&o[0]?o[0].owner:null}}
+function liveRepaint(id){const st=$('#liveSt');if(st)st.textContent=liveStatus();const tr=$('#raceTrack');if(tr&&view==='contest'&&CT.tab==='race'&&S.cur===id)tr.innerHTML=raceTrack(id)}
+let lastSync=0;
+async function liveTick(){const id=S.cur;if(!id||!S.ch[id])return;try{if(Date.now()-lastSync>45000){lastSync=Date.now();await liveSync(id)}await liveFetch(id)}catch(e){}liveRepaint(id)}
+function liveStart(){clearInterval(LIVE.timer);if(!Object.keys(S.ch).length||CT.raceNew)return;lastSync=0;liveTick();LIVE.timer=setInterval(()=>{if(view==='contest'&&CT.tab==='race'&&!document.hidden)liveTick()},20000)}
+function liveSoon(){clearTimeout(LIVE.soon);LIVE.soon=setTimeout(async()=>{for(const id of Object.keys(S.ch)){try{await liveSync(id)}catch(e){}}try{await honorSync()}catch(e){}},12000)}
+async function liveLeave(id){try{const s=await sbAuth();if(s)await sb(`challenge_progress?code=eq.${encodeURIComponent(id)}&player=eq.${s.uid}`,{method:'DELETE'})}catch(e){}}
+function joinFromLink(code){const pr=parseRace(code);if(!pr){home();return}view='contest';CT.tab='race';
+  if(S.ch[pr.id]){S.cur=pr.id;CT.raceNew=0;save();contest('race');return}
+  if(S.name){joinRace(pr.id);toast('انضممت إلى التحدي ⚔️');contest('race');return}
+  CT.raceNew=1;CT.prefill=pr.id;contest('race');setTimeout(()=>{const n=$('#rn2');if(n)n.focus()},200)}
+
+/* ---------- HONOR BOARD (opt-in) ---------- */
+let HON={by:'pts',list:null};
+async function honorSync(){if(!S.honor||!S.name)return;const s=await sbAuth();if(!s)return;
+  await sb('players?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{id:s.uid,name:S.name.slice(0,30),pts:Math.max(0,S.pts|0),streak:S.str.cur|0,days:S.str.act|0,mastered:Math.min(564,mastered()),updated_at:new Date().toISOString()}})}
+async function honorLoad(){try{HON.list=await sb(`players?select=id,name,pts,streak,days,mastered&order=${HON.by}.desc&limit=50`)}catch(e){HON.list=false}const el=$('#honList');if(el&&view==='honor')el.innerHTML=honorTable()}
+function honorTable(){if(HON.list===null)return '<p class="small">… جارٍ التحميل</p>';if(HON.list===false)return '<p class="warn">تعذّر الاتصال الآن. حاول لاحقاً.</p>';if(!HON.list.length)return '<p class="small">لا أحد في لوحة الشرف بعد. كن الأول!</p>';
+  const uid=SESS&&SESS.uid,med=['🥇','🥈','🥉'];
+  return `<table class="lb"><thead><tr><th>#</th><th>الاسم</th><th>النقاط</th><th>أيام المداومة</th><th>الآيات</th></tr></thead><tbody>${HON.list.map((r,i)=>`<tr class="${r.id===uid?'top':''}"><td>${med[i]||ar(i+1)}</td><td>${esc(r.name)}${r.id===uid?' (أنت)':''}</td><td class="num">${ar(r.pts)}</td><td class="num">${ar(r.days)}</td><td class="num">${ar(r.mastered)}</td></tr>`).join('')}</tbody></table>`}
+function honorPage(){view='honor';clearTimeout(qTimer);R=null;stopA();HON.list=null;
+  app.innerHTML=`<section class="band"><div class="wrap"><div class="shead"><span class="t">🏅 لوحة الشرف</span><span class="small">أعلى ٥٠ حافظاً ممن اختاروا الظهور فيها</span></div>
+   <div class="card"><h3>${S.honor?'✓ أنت مشارك في لوحة الشرف':'هل تريد الظهور في لوحة الشرف؟'}</h3><p class="small">يظهر اسمك المستعار ونقاطك وأيام مداومتك وعدد آياتك فقط. يمكنك الخروج في أي وقت.</p>
+    <form class="form" id="honF"><label>اسمك المستعار<input class="inp" id="honName" maxlength="30" value="${esc(S.name)}"></label>
+    <div class="row" style="justify-content:flex-start">${S.honor?`<button class="btn" type="submit">حدّث بياناتي</button><button class="btn alt" type="button" data-act="honOut">اخرج من اللوحة</button>`:`<button class="btn hot big" type="submit">انضمّ إلى لوحة الشرف</button>`}</div></form></div>
+   <div class="tabs"><button class="tab ${HON.by==='pts'?'on':''}" data-act="honBy" data-b="pts">الأكثر نقاطاً</button><button class="tab ${HON.by==='days'?'on':''}" data-act="honBy" data-b="days">الأكثر مداومة</button><button class="tab ${HON.by==='mastered'?'on':''}" data-act="honBy" data-b="mastered">الأكثر حفظاً</button></div>
+   <div class="card" id="honList">${honorTable()}</div></div></section>`;honorLoad()}
+
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
   view='mut';clearTimeout(qTimer);R=null;stopA();
@@ -591,10 +642,11 @@ function contest(tab){
   app.innerHTML=`<section class="band"><div class="wrap"><div class="shead"><span class="t">المسابقة الجماعية</span><span class="small">بلا حسابات: رمز واحد، نفس الأسئلة للجميع، والنتائج عبر الواتساب</span></div>
    <div class="tabs">${T.map(t=>`<button class="tab ${t[0]===CT.tab?'on':''}" data-ct="${t[0]}">${t[1]}</button>`).join('')}</div><div id="pane">${body}</div></div></section>`;
   if(CT.tab==='board'&&CT.paste)rank();
+  if(CT.tab==='race')liveStart();
 }
 /* ---------- RACE (progress challenge between friends) ---------- */
 function parseRace(c){const m=/^C(\d{2,3})-(\d{2,3})-([0-9A-Z]{4,6})$/.exec(en(c).trim().toUpperCase());if(!m)return null;const a=+m[1],b=+m[2];if(a<78||b>114||a>b)return null;return {id:m[0],a,b}}
-function joinRace(id){if(!S.ch[id])S.ch[id]={j:Date.now(),p0:S.pts,fr:{},done:0};S.cur=id;CT.raceNew=0;save()}
+function joinRace(id){if(!S.ch[id])S.ch[id]={j:Date.now(),p0:S.pts,fr:{},done:0};S.cur=id;CT.raceNew=0;CT.prefill='';save();liveJoin(id)}
 function myProg(id){const p=parseRace(id),c=S.ch[id],vs=V.filter(v=>v.s>=p.a&&v.s<=p.b),m=vs.filter(v=>S.m[key(v)]===1).length,ns=[];for(let n=p.a;n<=p.b;n++)ns.push(n);
   const sd=ns.filter(n=>vsOf(n).every(v=>S.m[key(v)]===1)).length;if(m===vs.length&&!c.done){c.done=Date.now();save()}if(m<vs.length&&c.done){c.done=0;save()}
   return {name:S.name||'أنا',m,tot:vs.length,sd,stot:ns.length,pts:Math.max(0,S.pts-c.p0),t:Date.now(),j:c.j,done:c.done,me:1}}
@@ -604,7 +656,9 @@ const fmtT=ms=>{const d=new Date(ms);return d.getDate()+'/'+(d.getMonth()+1)+' '
 function progressMsg(id){const q=myProg(id),mc=[t36(q.t),t36(q.j),t36(q.done)].join('.');
   return `⚔️ تقدّمي في تحدّي جزء عمّ\nالتحدي: ${id}\nالاسم: ${q.name}\nالآيات: ${q.m}/${q.tot} (${Math.round(q.m/q.tot*100)}%)\nالسور: ${q.sd}/${q.stot}\nالنقاط: ${q.pts}\n${q.done?'🏁 أكملت الهدف: '+fmtT(q.done)+'\n':''}آخر تحديث: ${fmtT(q.t)}\nالرمز: ${mc}\nالتحقق: ${rsig(id,q.name,q.m,q.tot,q.sd,q.stot,q.pts,mc)}`}
 function raceInvite(id){const p=parseRace(id),tot=V.filter(v=>v.s>=p.a&&v.s<=p.b).length;
-  return `⚔️ أتحدّاك في حفظ جزء عمّ!\nالهدف: ${rangeName(p.a,p.b)} (${tot} آية)\nرمز التحدي: ${id}\n\nافتح التطبيق ← المسابقة ← تحدّي الحفظ ← انضمام، والصق الرمز.\nثم أرسل تقدّمك هنا كل يوم، ولنرَ من يحفظ أولاً 💪`}
+  return `⚔️ أتحدّاك في حفظ جزء عمّ!\nالهدف: ${rangeName(p.a,p.b)} (${tot} آية)
+
+اضغط الرابط للانضمام مباشرة، وسترى الترتيب يتحدّث أمامك:\nhttps://${SITE}/#join-${id}\n\nرمز التحدي: ${id}\nولنرَ من يحفظ أولاً 💪`}
 function importProgress(txt){txt=en(txt||'');
   const re=/التحدي:\s*(C[\d-]+-[0-9A-Za-z]+)[\s\S]*?الاسم:\s*([^\n\r]+?)\s*[\r\n][\s\S]*?الآيات:\s*(\d+)\s*\/\s*(\d+)[\s\S]*?السور:\s*(\d+)\s*\/\s*(\d+)[\s\S]*?النقاط:\s*(\d+)[\s\S]*?الرمز:\s*([0-9A-Za-z]+\.[0-9A-Za-z]+\.[0-9A-Za-z]+)[\s\S]*?التحقق:\s*([0-9A-Za-z]+)/g;
   let m,n=0;while((m=re.exec(txt))){const id=m[1].toUpperCase();if(!parseRace(id))continue;const name=m[2].trim(),mc=m[8].toUpperCase(),[t,j,d]=mc.split('.');
@@ -613,30 +667,36 @@ function importProgress(txt){txt=en(txt||'');
     const row={name,m:+m[3],tot:+m[4],sd:+m[5],stot:+m[6],pts:+m[7],t:f36(t),j:f36(j),done:d==='0'?0:f36(d),ok};
     const old=c.fr[name];if(!old||row.t>=old.t){c.fr[name]=row;n++}S.cur=id}
   save();return n}
-function raceBody(){
-  const ids=Object.keys(S.ch),opt=sel=>SU.map(s=>`<option value="${s.n}" ${s.n===sel?'selected':''}>${ar(s.n)} ${esc(s.name)}</option>`).join('');
-  const forms=`<div class="card"><h3>ابدأ تحدّياً جديداً</h3><p class="small">اختر الهدف، ثم أرسل رمز التحدي لصديقك أو لمجموعتك. أول من يُتقن كل آيات الهدف (بتسميع غيبي) يفوز.</p>
-    <form class="form" id="raceMakeF"><div class="two"><label>من سورة<select class="sel" id="ra">${opt(93)}</select></label><label>إلى سورة<select class="sel" id="rb">${opt(114)}</select></label></div>
-    <label>اسمك<input class="inp" id="rn" maxlength="30" value="${esc(S.name)}"></label><button class="btn big hot" type="submit">أنشئ التحدي</button></form></div>
-    <div class="card"><h3>انضمّ إلى تحدٍّ</h3><form class="form" id="raceJoinF"><label>رمز التحدي<input class="inp" id="rj" dir="ltr" autocomplete="off" placeholder="C93-114-AB12C"></label><label>اسمك<input class="inp" id="rn2" maxlength="30" value="${esc(S.name)}"></label><button class="btn big" type="submit">انضمّ</button></form></div>`;
-  if(!ids.length||CT.raceNew)return (ids.length?`<button class="btn alt" data-act="raceBack" style="margin-bottom:12px">← رجوع إلى تحدّياتي</button>`:'')+forms;
-  if(!S.ch[S.cur])S.cur=ids[0];const id=S.cur,p=parseRace(id),c=S.ch[id];
-  const rows=[myProg(id),...Object.values(c.fr)];
-  rows.sort((x,y)=>((y.ok!==false)-(x.ok!==false))||((x.done||9e15)-(y.done||9e15))||(y.m/y.tot-x.m/x.tot)||(y.pts-x.pts));
-  const winner=rows.find(r=>r.done&&r.ok!==false);
+function raceRows(id){const p=parseRace(id),c=S.ch[id],me=myProg(id),stot=p.b-p.a+1,uid=SESS&&SESS.uid;
+  const live=(LIVE.rows[id]||[]).filter(r=>r.player!==uid).map(r=>({name:r.name,m:r.m,tot:r.tot,sd:r.sd,stot,pts:r.pts,t:Date.parse(r.updated_at),j:Date.parse(r.joined_at),done:r.done_at?Date.parse(r.done_at):0,ok:true,live:1,player:r.player}));
+  const names=new Set(live.map(r=>r.name));
+  const rows=[me,...live,...Object.values(c.fr).filter(r=>!names.has(r.name))];
+  rows.sort((x,y)=>((y.ok!==false)-(x.ok!==false))||((x.done||9e15)-(y.done||9e15))||(y.m/y.tot-x.m/x.tot)||(y.pts-x.pts));return rows}
+function raceTrack(id){const rows=raceRows(id),uid=SESS&&SESS.uid,own=uid&&LIVE.owner[id]===uid;
   const speed=r=>{const days=Math.max(1,(r.t-r.j)/864e5);return r.m/days};
   const eta=r=>{if(r.done)return '🏁 أكمل';const sp=speed(r);if(!r.m||sp<=0)return '—';const d=Math.ceil((r.tot-r.m)/sp);return 'ينهي خلال ~'+(d===1?'يوم':d===2?'يومين':ar(d)+(d<=10?' أيام':' يوماً'))};
-  const track=rows.map((r,i)=>{const pct=Math.round(r.m/r.tot*100);return `<div class="rr ${r.me?'me':''}"><div class="rh"><b>${i===0&&r.m?'👑 ':''}${esc(r.name)}${r.me?' (أنت)':''}</b><span class="small">${ar(r.m)}/${ar(r.tot)} آية · ${ar(r.sd)}/${ar(r.stot)} سور · ${ar(r.pts)} نقطة</span></div>
+  const winner=rows.find(r=>r.done&&r.ok!==false);
+  const track=rows.map((r,i)=>{const pct=Math.round(r.m/r.tot*100);return `<div class="rr ${r.me?'me':''}"><div class="rh"><b>${i===0&&r.m?'👑 ':''}${esc(r.name)}${r.me?' (أنت)':''}</b><span class="small">${ar(r.m)}/${ar(r.tot)} آية، ${ar(r.sd)}/${ar(r.stot)} سور، ${ar(r.pts)} نقطة</span></div>
     <div class="trk"><i style="width:${Math.max(2,pct)}%"><span>${ar(pct)}٪</span></i><em>🏁</em></div>
-    <div class="small">${r.ok===false?'<span class="warn">⚠ لم يتحقّق: الرسالة معدّلة أو ناقصة</span> · ':''}${r.me?'محدَّث الآن':'آخر تحديث '+esc(fmtT(r.t))} · السرعة ${ar(speed(r).toFixed(1))} آية/يوم · ${eta(r)}</div></div>`}).join('');
+    <div class="small">${r.ok===false?'<span class="warn">⚠ لم يتحقّق: الرسالة معدّلة أو ناقصة</span>، ':''}${r.me?'محدَّث الآن':(r.live?'🟢 ':'')+'آخر تحديث '+esc(fmtT(r.t))}، السرعة ${ar(speed(r).toFixed(1))} آية/يوم، ${eta(r)}${own&&r.live?` <button class="btn alt" style="min-height:32px;padding:2px 10px;font-size:13px" data-act="kick" data-p="${esc(r.player)}">✕ إزالة</button>`:''}</div></div>`}).join('');
+  return `${winner?`<p class="win">🏆 الفائز: ${esc(winner.name)}، أتقن الهدف كاملاً ${winner.me?'(أنت! ما شاء الله)':'في '+esc(fmtT(winner.done))}</p>`:''}<div class="race">${track}</div>${rows.length<2?'<p class="small">لا يوجد منافسون بعد: أرسل رابط التحدي لأصدقائك.</p>':''}`}
+function liveStatus(){return LIVE.ok===true?'🟢 متصل: الترتيب يتحدّث تلقائياً كل ٢٠ ثانية، وتقدّمك يُرسَل وحده.':LIVE.ok===false?'⚪ غير متصل الآن: استعمل الطريقة اليدوية في الأسفل، أو حاول لاحقاً.':'… جارٍ الاتصال'}
+function raceBody(){
+  const ids=Object.keys(S.ch),opt=sel=>SU.map(s=>`<option value="${s.n}" ${s.n===sel?'selected':''}>${ar(s.n)} ${esc(s.name)}</option>`).join('');
+  const forms=`<div class="card"><h3>ابدأ تحدّياً جديداً</h3><p class="small">اختر الهدف، ثم أرسل رابط التحدي لصديقك أو لمجموعتك. أول من يُتقن كل آيات الهدف (بتسميع غيبي) يفوز.</p>
+    <form class="form" id="raceMakeF"><div class="two"><label>من سورة<select class="sel" id="ra">${opt(93)}</select></label><label>إلى سورة<select class="sel" id="rb">${opt(114)}</select></label></div>
+    <label>اسمك (اسم مستعار يكفي)<input class="inp" id="rn" maxlength="30" value="${esc(S.name)}"></label><button class="btn big hot" type="submit">أنشئ التحدي</button></form></div>
+    <div class="card"><h3>انضمّ إلى تحدٍّ</h3><form class="form" id="raceJoinF"><label>رمز التحدي<input class="inp" id="rj" dir="ltr" autocomplete="off" placeholder="C93-114-AB12C" value="${esc(CT.prefill||'')}"></label><label>اسمك (اسم مستعار يكفي)<input class="inp" id="rn2" maxlength="30" value="${esc(S.name)}"></label><button class="btn big" type="submit">انضمّ</button></form></div>`;
+  if(!ids.length||CT.raceNew)return (ids.length?`<button class="btn alt" data-act="raceBack" style="margin-bottom:12px">← رجوع إلى تحدّياتي</button>`:'')+forms;
+  if(!S.ch[S.cur])S.cur=ids[0];const id=S.cur,p=parseRace(id);
   return `${ids.length>1?`<p><select class="sel" id="raceSel">${ids.map(x=>`<option ${x===id?'selected':''}>${esc(x)}</option>`).join('')}</select></p>`:''}
-   <div class="card"><h3>⚔️ ${esc(rangeName(p.a,p.b))}</h3><p class="small" dir="ltr" style="text-align:end">${esc(id)}</p>
-   ${winner?`<p class="win">🏆 الفائز: ${esc(winner.name)} — أتقن الهدف كاملاً ${winner.me?'(أنت! ما شاء الله)':'في '+esc(fmtT(winner.done))}</p>`:''}
-   <div class="race">${track}</div>${rows.length<2?'<p class="small">لا يوجد منافسون بعد: أرسل رمز التحدي، ثم الصق رسائل تقدّمهم هنا.</p>':''}</div>
-   <div class="card"><h3>١. أرسل تقدّمك</h3><p class="small">بعد كل جلسة حفظ، انسخ تقدّمك وأرسله في المحادثة.</p><pre class="msg">${esc(progressMsg(id))}</pre><button class="btn hot" data-act="copyProg">📋 نسخ تقدّمي</button></div>
-   <div class="card"><h3>٢. حدّث تقدّم المنافسين</h3><p class="small">انسخ رسائل تقدّمهم من الواتساب (رسالة أو أكثر معاً) والصقها هنا.</p><textarea class="inp" id="rpaste" placeholder="الصق رسائل التقدّم هنا"></textarea><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn hot" data-act="raceImport">حدّث السباق</button></div></div>
-   <div class="card"><h3>دعوة منافسين جدد</h3><pre class="msg">${esc(raceInvite(id))}</pre><div class="row" style="justify-content:flex-start"><button class="btn" data-act="copyRaceInv">📋 نسخ الدعوة</button><button class="btn alt" data-act="raceNew">+ تحدٍّ جديد</button><button class="btn alt" data-act="raceLeave">مغادرة هذا التحدي</button></div></div>
-   <p class="small">التقدّم يُحسب من الآيات التي قيّمتها «أتقنتها» في خطوة التسميع الغيبي، فالأمر قائم على الأمانة. والنقاط هي ما كسبته منذ انضمامك للتحدي.</p>`;
+   <div class="card"><h3>⚔️ ${esc(rangeName(p.a,p.b))}</h3><p class="small" dir="ltr" style="text-align:end">${esc(id)}</p><p class="small" id="liveSt">${liveStatus()}</p>
+   <div id="raceTrack">${raceTrack(id)}</div></div>
+   <div class="card"><h3>📨 ادعُ منافسين</h3><p class="small">أرسل هذه الرسالة: من يفتح الرابط ينضم مباشرة ويظهر في الترتيب.</p><pre class="msg">${esc(raceInvite(id))}</pre><div class="row" style="justify-content:flex-start"><button class="btn hot" data-act="copyRaceInv">📋 نسخ الدعوة</button><button class="btn alt" data-act="raceNew">+ تحدٍّ جديد</button><button class="btn alt" data-act="raceLeave">مغادرة هذا التحدي</button></div></div>
+   <details class="card"><summary style="cursor:pointer;font-weight:700">بلا إنترنت؟ الطريقة اليدوية بالرسائل</summary>
+    <p class="small">انسخ تقدّمك وأرسله في المحادثة:</p><pre class="msg">${esc(progressMsg(id))}</pre><button class="btn" data-act="copyProg">📋 نسخ تقدّمي</button>
+    <p class="small" style="margin-top:14px">والصق هنا رسائل تقدّم المنافسين:</p><textarea class="inp" id="rpaste" placeholder="الصق رسائل التقدّم هنا"></textarea><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" data-act="raceImport">حدّث السباق</button></div></details>
+   <p class="small">التقدّم يُحسب من الآيات التي قيّمتها «أتقنتها» في التسميع الغيبي، فالأمر قائم على الأمانة. والنقاط هي ما كسبته منذ انضمامك للتحدي. يظهر للمشاركين اسمك المستعار وتقدّمك فقط.</p>`;
 }
 function inviteText(p){return `🏆 مسابقة حفظ جزء عمّ\nالسور: ${rangeName(p.a,p.b)}\nعدد الأسئلة: ${p.n}\nالرمز: ${p.code}\n\nافتح التطبيق ← المسابقة الجماعية ← دخول مسابقة، والصق الرمز. ثم انسخ نتيجتك وأرسلها هنا 👇`}
 function contestResult(){
@@ -669,10 +729,10 @@ function rank(){
 
 /* ---------- ROUTING & EVENTS ---------- */
 const NAV=['home'];let skipHash=0;
-function show(r){if(REC)recStop();const p=r.split(':');if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2}
+function show(r){if(REC)recStop();clearInterval(LIVE.timer);const p=r.split(':');if(p[0]==='join'){joinFromLink(p.slice(1).join(':'));window.scrollTo({top:0});return}if(p[0]==='honor'){honorPage();window.scrollTo({top:0});return}if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2}
 function go(r){if(r==='contest'&&CT.tab)r='contest:'+CT.tab;if(NAV[NAV.length-1]===r){show(r);return}NAV.push(r);if(NAV.length>60)NAV.splice(1,1);skipHash++;try{location.hash=r.replace(/:/g,'-')}catch(e){skipHash--}show(r)}
 function back(){if(NAV.length<2){show('home');return}NAV.pop();const r=NAV[NAV.length-1];try{history.replaceState(null,'','#'+r.replace(/:/g,'-'))}catch(e){}show(r)}
-const fromHash=h=>{h=(h||'').replace(/^#/,'');if(!h)return 'home';const p=h.split('-');return p[0]==='su'?'su:'+p[1]+':'+(p[2]||'listen'):p[0]==='contest'?'contest'+(p[1]?':'+p[1]:''):p[0]==='mut'?'mut':p[0]==='today'?'today':p[0]==='rev'?'rev:'+(p[1]||'due'):'home'};
+const fromHash=h=>{h=(h||'').replace(/^#/,'');if(!h)return 'home';const p=h.split('-');return p[0]==='su'?'su:'+p[1]+':'+(p[2]||'listen'):p[0]==='contest'?'contest'+(p[1]?':'+p[1]:''):p[0]==='mut'?'mut':p[0]==='join'?'join:'+p.slice(1).join('-'):p[0]==='honor'?'honor':p[0]==='today'?'today':p[0]==='rev'?'rev:'+(p[1]||'due'):'home'};
 window.addEventListener('hashchange',()=>{if(skipHash>0){skipHash--;return}const r=fromHash(location.hash);if(NAV[NAV.length-2]===r)NAV.pop();else if(NAV[NAV.length-1]!==r)NAV.push(r);show(r)});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='loop'){S.loop=+t.value;save()}if(t.id==='rate'){S.rate=+t.value;au.playbackRate=S.rate;save()}if(t.id==='auto'){S.auto=t.checked?1:0;save()}
@@ -687,6 +747,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
     startRound(contestQs(p),{contest:1,timed:1,code:p.code,name,att:S.att[p.code]});window.scrollTo({top:0})}
   if(f.id==='makeF'){let a=+$('#ma').value,b=+$('#mb').value,n=+$('#mn').value;if(a>b)[a,b]=[b,a];CT.ma=a;CT.mb=b;CT.mn=n;
     const seed=(Math.random()*36**5|0).toString(36).toUpperCase().padStart(5,'0');CT.made=`J${a}-${b}-${n}-${seed}`;contest()}
+  if(f.id==='honF'){const n=$('#honName').value.trim().replace(/\s+/g,' ').slice(0,30);if(!n){toast('اكتب اسماً مستعاراً');return}S.name=n;S.honor=1;save();honorSync().then(()=>{toast('تم ✓ أنت في لوحة الشرف');honorPage()}).catch(()=>toast('تعذّر الاتصال، حاول لاحقاً'));return}
   if(f.id==='raceMakeF'){let a=+$('#ra').value,b=+$('#rb').value,name=$('#rn').value.trim().replace(/\s+/g,' ');if(a>b)[a,b]=[b,a];if(!name){toast('اكتب اسمك');return}
     S.name=name;const id=`C${a}-${b}-${(Math.random()*36**5|0).toString(36).toUpperCase().padStart(5,'0')}`;joinRace(id);contest('race');return}
   if(f.id==='raceJoinF'){const p=parseRace($('#rj').value),name=$('#rn2').value.trim().replace(/\s+/g,' ');if(!p){toast('رمز التحدي غير صحيح');return}if(!name){toast('اكتب اسمك');return}S.name=name;joinRace(p.id);contest('race');return}
@@ -731,6 +792,9 @@ document.addEventListener('click',e=>{
   if(act==='theme'){const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;S.theme=d;save();bar();const b=$('#backBtn');if(b)b.hidden=NAV.length<2;drawWaves()}
   if(act==='rvshow'){RV.show=true;drawRV();const [s1,a1]=RV.list[RV.i].split(':').map(Number);playQ([[s1,a1]])}
   if(act==='rvfl'){RV.fl=!RV.fl;drawRV()}
+  if(act==='honBy'){HON.by=a.dataset.b;honorPage()}
+  if(act==='honOut'){S.honor=0;save();(async()=>{try{const x=await sbAuth();if(x)await sb('players?id=eq.'+x.uid,{method:'DELETE'})}catch(e){}toast('خرجت من لوحة الشرف');honorPage()})()}
+  if(act==='kick'){if(a.dataset.sure){const pl=a.dataset.p,id=S.cur;sb(`challenge_progress?code=eq.${encodeURIComponent(id)}&player=eq.${encodeURIComponent(pl)}`,{method:'DELETE'}).then(()=>liveFetch(id)).then(()=>liveRepaint(id)).catch(()=>toast('تعذّرت الإزالة'))}else{a.dataset.sure=1;a.textContent='تأكيد الإزالة؟'}}
   if(act==='cert')certOpen(+a.dataset.n);
   if(act==='certClose'&&CERT){CERT.ov.remove();CERT=null}
   if(act==='certSave'&&CERT)certSave();
@@ -747,7 +811,7 @@ document.addEventListener('click',e=>{
   if(act==='copyProg')copyText(progressMsg(S.cur),a);
   if(act==='raceImport'){const n=importProgress($('#rpaste').value);toast(n?('تم تحديث '+ar(n)+' من المتسابقين'):'لم أجد رسالة تقدّم صالحة');if(n)contest('race')}
   if(act==='raceNew'){CT.raceNew=1;contest('race')}
-  if(act==='raceLeave'){if(a.dataset.sure){delete S.ch[S.cur];S.cur=Object.keys(S.ch)[0]||'';save();contest('race')}else{a.dataset.sure=1;a.textContent='اضغط مرة أخرى للتأكيد'}}
+  if(act==='raceLeave'){if(a.dataset.sure){liveLeave(S.cur);delete S.ch[S.cur];S.cur=Object.keys(S.ch)[0]||'';save();contest('race')}else{a.dataset.sure=1;a.textContent='اضغط مرة أخرى للتأكيد'}}
 });
 document.addEventListener('keydown',e=>{if(view==='su'&&R&&$('[data-act="read"]')&&e.code==='Space'&&!e.target.closest('button,select,input,textarea')){e.preventDefault();repRead($('[data-act="read"]'))}});
 bar();{const r=fromHash(location.hash);if(r!=='home')NAV.push(r);show(r)}
