@@ -141,6 +141,10 @@ table.lb tr.top td{font-weight:800}
 .wcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);display:grid;gap:10px;align-content:start}.wcard.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--card))}
 .wh{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}.wi{font-size:30px}.wh h3{margin:0;font-size:18px}.wh p{margin:2px 0 0}.wc{font-size:26px;font-weight:800;color:var(--mint);white-space:nowrap}
 .mlist{margin:0;padding-inline-start:18px;display:grid;gap:2px;font-size:15px}
+.cmpx{grid-column:1/-1;background:var(--ind2);border-radius:14px;padding:10px 12px;margin-top:8px;text-align:start}
+.wrow{display:grid;grid-template-columns:3.6em minmax(0,1fr) 4.2em;gap:8px;align-items:center;margin:2px 0}.wrow span{font-weight:700;font-size:14px}.wrow b{font-size:14px;white-space:nowrap;text-align:end}
+.wrow canvas{width:100%;height:44px;display:block;background:var(--card);border-radius:8px}
+.btn.recing{background:var(--bad);color:#fff;animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.75}}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -198,7 +202,7 @@ async function nextA(){
   const c=document.querySelector(`.vc[data-k="${s}:${a}"]`);if(c){c.classList.add('play');if(curTab==='listen')c.scrollIntoView({block:'nearest',behavior:'smooth'})}
 }
 au.addEventListener('ended',()=>setTimeout(nextA,250));
-function stopA(){AQ=[];onQEnd=null;au.pause();playing=null;markPB();document.querySelectorAll('.vc.play').forEach(e=>e.classList.remove('play'))}
+function stopA(){AQ=[];onQEnd=null;au.pause();try{ua.pause()}catch(e){}playing=null;markPB();document.querySelectorAll('.vc.play').forEach(e=>e.classList.remove('play'))}
 function markPB(){document.querySelectorAll('[data-pl]').forEach(b=>{const on=b.dataset.pl===playing;b.classList.toggle('p',on);b.textContent=on?'■':'🔊'})}
 const pb=v=>`<button class="pb" data-pl="${key(v)}" aria-label="استمع">🔊</button>`;
 const reps=(v,k)=>Array.from({length:k},()=>[v.s,v.a]);
@@ -366,7 +370,8 @@ function drawTV(){
   const vs=vsOf(TS.n);
   $('#tv').innerHTML=vs.map(v=>{const k=key(v),st=S.m[k];return `<div class="vc ${st===1?'good':st===0?'redo':''}" data-k="${k}"><span class="small">${ar(v.a)}</span>
     <div class="q ${TS.show[k]?'peek':''}">${mask(v,TS.fl[k]?3:4,TS.show[k])}</div>
-    <div class="acts"><button class="btn alt" data-act="fl" data-k="${k}">الحرف الأول</button><button class="btn alt" data-act="show" data-k="${k}">🔊 تحقّق</button><button class="btn" style="background:var(--ok)" data-act="good" data-k="${k}">✓ أتقنتها</button><button class="btn" style="background:var(--bad)" data-act="redo" data-k="${k}">↻ أخطأت</button></div></div>`}).join('');
+    <div class="acts"><button class="btn alt" data-act="fl" data-k="${k}">الحرف الأول</button><button class="btn alt" data-act="show" data-k="${k}">🔊 تحقّق</button><button class="btn" style="background:var(--ok)" data-act="good" data-k="${k}">✓ أتقنتها</button><button class="btn" style="background:var(--bad)" data-act="redo" data-k="${k}">↻ أخطأت</button>${recBtn(k)}</div>${cmpPanel(k)}</div>`}).join('');
+  drawWaves();
   const all=vs.every(v=>S.m[key(v)]===1),bad=vs.filter(v=>S.m[key(v)]===0);
   $('#tres').innerHTML=all?`<button class="btn big hot" data-act="finishTest">استلم النجمة الثالثة ★</button>`:bad.length?`<span class="small">أخطأت في ${ar(bad.length)}: كرّرها ثم أعد تقييمها</span><button class="btn alt" data-act="redoBad">كرّر الآية ${ar(bad[0].a)}</button>`:'';
 }
@@ -424,9 +429,9 @@ function drawRV(){
    <div class="stage"><div class="lab">سورة ${esc(sOf(s).name)} · الآية ${ar(a)} ${S.mist[k]?'<span class="badge">من دفتر الأخطاء</span>':''}</div>
    ${prev?`<p class="small" style="margin:6px 0 0">الآية التي قبلها:</p><div class="q" style="opacity:.55;font-size:.82em;margin:0">${esc(clean(prev.t))} ${ar(prev.a)}</div>`:'<p class="small">أول السورة، بعد البسملة</p>'}
    <div class="q ${RV.show?'peek':''}">${mask(v,RV.fl?3:4,RV.show)}</div>
-   ${RV.show?`<p class="small">كيف كان تذكّرك؟</p><div class="row"><button class="btn" style="background:var(--bad)" data-act="rate" data-r="0">نسيتها</button><button class="btn alt" data-act="rate" data-r="1">تذكّرتها بصعوبة</button><button class="btn" style="background:var(--ok)" data-act="rate" data-r="2">سهلة ✓</button></div><div class="row" style="margin-top:8px">${pb(v)}</div>`
-   :`<p class="small">سمّعها بصوتك أولاً، ثم تحقّق.</p><div class="row"><button class="btn alt" data-act="rvfl">${RV.fl?'إخفاء الحروف':'الحرف الأول'}</button><button class="btn big" data-act="rvshow">🔊 تحقّق</button></div>`}
-   </div></div></section>`}
+   ${RV.show?`<p class="small">كيف كان تذكّرك؟</p><div class="row"><button class="btn" style="background:var(--bad)" data-act="rate" data-r="0">نسيتها</button><button class="btn alt" data-act="rate" data-r="1">تذكّرتها بصعوبة</button><button class="btn" style="background:var(--ok)" data-act="rate" data-r="2">سهلة ✓</button></div>${cmpPanel(k)||`<div class="row" style="margin-top:8px">${pb(v)}${recBtn(k)}</div>`}`
+   :`<p class="small">سمّعها بصوتك أولاً، أو سجّلها لتقارنها بالقارئ، ثم تحقّق.</p><div class="row"><button class="btn alt" data-act="rvfl">${RV.fl?'إخفاء الحروف':'الحرف الأول'}</button>${recBtn(k)}<button class="btn big" data-act="rvshow">🔊 تحقّق</button></div>`}
+   </div></div></section>`;drawWaves()}
 function rvEnd(){const [f,h,e]=RV.res,n=RV.list.length,t=today();if(n>=3)addPts(10);
   S.wd=S.wd&&S.wd.day===t?S.wd:{day:t};S.wd[RV.mode]=1;save();
   app.innerHTML=`<section class="band"><div class="wrap"><div class="stage"><div class="score">${ar(e+h)} من ${ar(n)}</div><div class="lab">انتهت ${RVT[RV.mode]}</div>
@@ -450,6 +455,55 @@ function todayPage(){view='today';clearTimeout(qTimer);R=null;stopA();
    </div>
    <p class="small">النظام يحدّد موعد مراجعة كل آية: الآية السهلة تبتعد مواعيدها (بعد يوم، ثم ٣ أيام، ثم أسبوع، ثم أكثر)، والتي تنساها تعود غداً. هكذا تراجع ما يوشك أن يتفلّت فقط، في دقائق قليلة كل يوم.</p>
   </div></section>`}
+
+/* ---------- RECORD & COMPARE ---------- */
+const ua=new Audio();let REC=null,ACX=null;const RECS={},RCI={};
+const actx=()=>ACX||(ACX=new (window.AudioContext||window.webkitAudioContext)());
+const canRec=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder&&isSecureContext);
+function recBtn(k){if(!canRec())return '';const on=REC&&REC.k===k;return `<button class="btn ${on?'recing':'alt'}" data-act="rec" data-k="${k}">${on?'■ إيقاف التسجيل <span data-rt="'+k+'">0.0</span>':RECS[k]?'🎙️ أعد التسجيل':'🎙️ سجّل تسميعك'}</button>`}
+async function recStart(k){
+  if(REC){if(REC.k===k){recStop();return}recStop();return}
+  stopA();let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
+  catch(e){toast('لم يُسمح باستخدام الميكروفون. فعّله من إعدادات المتصفح ثم حاول مجدداً.');return}
+  try{actx().resume()}catch(e){}
+  const mt=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  let mr;try{mr=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:128000}:{})}catch(e){mr=new MediaRecorder(stream)}
+  const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:mr.mimeType||mt||'audio/webm'});REC=null;
+    try{await recAnalyse(k,blob)}catch(e){toast('تعذّر تحليل التسجيل، حاول مرة أخرى')}recDone(k)};
+  REC={k,mr,t0:Date.now()};mr.start(250);recRedraw();
+  REC.tick=setInterval(()=>{const el=document.querySelector(`[data-rt="${k}"]`);if(el&&REC)el.textContent=ar(((Date.now()-REC.t0)/1000).toFixed(1))},100);
+  REC.max=setTimeout(()=>{if(REC&&REC.k===k)recStop()},90000)}
+function recStop(){if(!REC)return;clearInterval(REC.tick);clearTimeout(REC.max);if(REC.mr.state!=='inactive')REC.mr.stop()}
+async function decodeAB(buf){return await new Promise((res,rej)=>{const p=actx().decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)})}
+function envelope(ab){const d=ab.getChannelData(0),sr=ab.sampleRate,step=.02,win=Math.max(1,Math.floor(sr*step)),env=[];
+  for(let i=0;i<d.length;i+=win){let m=0;const e=Math.min(i+win,d.length);for(let j=i;j<e;j++){const x=d[j]<0?-d[j]:d[j];if(x>m)m=x}env.push(m)}
+  let mx=1e-6;for(const x of env)if(x>mx)mx=x;const th=mx*.1;let a=0,b=env.length-1;while(a<b&&env[a]<th)a++;while(b>a&&env[b]<th)b--;
+  a=Math.max(0,a-3);b=Math.min(env.length-1,b+3);return {peaks:env.slice(a,b+1).map(x=>x/mx),dur:(b-a+1)*step,start:a*step}}
+async function recAnalyse(k,blob){const [s,a]=k.split(':').map(Number);
+  if(RECS[k])URL.revokeObjectURL(RECS[k].url);
+  const u=envelope(await decodeAB(await blob.arrayBuffer()));RECS[k]=Object.assign(u,{url:URL.createObjectURL(blob)});
+  if(!RCI[k]){const A=await loadAud(s);if(A){const buf=await fetch(A[a]).then(r=>r.arrayBuffer());RCI[k]=envelope(await decodeAB(buf))}}}
+function recDone(k){if(view==='rev'&&RV&&RV.list[RV.i]===k){RV.show=true;drawRV();playBoth(k)}else if(view==='su'&&curTab==='test'){TS.show[k]=true;drawTV();playBoth(k)}else recRedraw()}
+function recRedraw(){if(view==='rev'&&RV)drawRV();else if(view==='su'&&curTab==='test')drawTV()}
+const secs=x=>ar(x.toFixed(1))+' ث';
+function verdict(r,u){if(!r)return '';const q=u.dur/r.dur;
+  return q<.45?'⚠ تسجيلك أقصر بكثير من تلاوة القارئ: ربما سقطت كلمات أو انقطع التسجيل. استمع للمقارنة.':
+    q<.8?'قراءتك أسرع من القارئ: تأنَّ، وأعطِ المدود والغنّة حقّها.':q<=1.3?'✓ زمن قراءتك قريب من زمن القارئ.':'قراءتك أبطأ من القارئ. لا بأس أثناء الحفظ، ومع الوقت ستنساب.'}
+function cmpPanel(k){const u=RECS[k];if(!u)return '';const r=RCI[k];
+  return `<div class="cmpx" data-cmp="${k}"><div class="wrow"><span>القارئ</span><canvas data-wf="r" data-k="${k}" height="44"></canvas><b>${r?secs(r.dur):'—'}</b></div>
+   <div class="wrow"><span>أنت</span><canvas data-wf="u" data-k="${k}" height="44"></canvas><b>${secs(u.dur)}</b></div>
+   <p class="small" style="margin:6px 0">${verdict(r,u)}</p>
+   <div class="row"><button class="btn alt" data-act="pr" data-k="${k}">▶ القارئ</button><button class="btn alt" data-act="pu" data-k="${k}">▶ تسجيلي</button><button class="btn" data-act="pboth" data-k="${k}">▶ القارئ ثم أنا</button>${recBtn(k)}</div>
+   <p class="small" style="margin:6px 0 0">الموجتان على مقياس زمني واحد. تسجيلك يبقى على جهازك فقط، ولا يُرفع إلى أي مكان.</p></div>`}
+function drawWaves(){document.querySelectorAll('canvas[data-wf]').forEach(c=>{const k=c.dataset.k,u=RECS[k],r=RCI[k],d=c.dataset.wf==='u'?u:r;if(!d)return;
+  const T=Math.max(u?u.dur:0,r?r.dur:0)||1,dpr=window.devicePixelRatio||1,W=c.clientWidth||300,H=44;c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+  const w=W*(d.dur/T),n=d.peaks.length,bw=Math.max(1,w/n);g.fillStyle=c.dataset.wf==='u'?'#b97c4f':'#4f8f80';
+  for(let i=0;i<n;i++){const h=Math.max(2,d.peaks[i]*(H-6));g.fillRect(W-(i+1)*bw,(H-h)/2,Math.max(1,bw-.6),h)}})}
+function playUser(k,done){const u=RECS[k];if(!u)return;ua.src=u.url;ua.currentTime=0;ua.onended=()=>{if(done)done()};ua.play().catch(()=>{})}
+function playBoth(k){const [s,a]=k.split(':').map(Number);playQ([[s,a]],()=>setTimeout(()=>playUser(k),400))}
+window.addEventListener('resize',()=>drawWaves());
 
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
@@ -569,7 +623,7 @@ function rank(){
 
 /* ---------- ROUTING & EVENTS ---------- */
 const NAV=['home'];let skipHash=0;
-function show(r){const p=r.split(':');if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2}
+function show(r){if(REC)recStop();const p=r.split(':');if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2}
 function go(r){if(r==='contest'&&CT.tab)r='contest:'+CT.tab;if(NAV[NAV.length-1]===r){show(r);return}NAV.push(r);if(NAV.length>60)NAV.splice(1,1);skipHash++;try{location.hash=r.replace(/:/g,'-')}catch(e){skipHash--}show(r)}
 function back(){if(NAV.length<2){show('home');return}NAV.pop();const r=NAV[NAV.length-1];try{history.replaceState(null,'','#'+r.replace(/:/g,'-'))}catch(e){}show(r)}
 const fromHash=h=>{h=(h||'').replace(/^#/,'');if(!h)return 'home';const p=h.split('-');return p[0]==='su'?'su:'+p[1]+':'+(p[2]||'listen'):p[0]==='contest'?'contest'+(p[1]?':'+p[1]:''):p[0]==='mut'?'mut':p[0]==='today'?'today':p[0]==='rev'?'rev:'+(p[1]||'due'):'home'};
@@ -630,6 +684,10 @@ document.addEventListener('click',e=>{
   if(act==='back'){stopA();back()}
   if(act==='rvshow'){RV.show=true;drawRV();const [s1,a1]=RV.list[RV.i].split(':').map(Number);playQ([[s1,a1]])}
   if(act==='rvfl'){RV.fl=!RV.fl;drawRV()}
+  if(act==='rec')recStart(k);
+  if(act==='pr'){stopA();const [s1,a1]=k.split(':').map(Number);playQ([[s1,a1]])}
+  if(act==='pu'){stopA();playUser(k)}
+  if(act==='pboth'){stopA();playBoth(k)}
   if(act==='rate'){const r=+a.dataset.r,k1=RV.list[RV.i];if(S.r[k1])schedule(k1,r);else if(r===0)mistake(k1,'review');if(r===2)fixMistake(k1);RV.res[r]++;addPts([1,3,5][r],a);RV.i++;RV.show=false;RV.fl=false;stopA();drawRV()}
   if(act==='sabaq'){const v=nextNew();if(v){go('su:'+v.s+':rep');R.i=v.a-1;R.c=0;R.ph='one';drawRep(true)}}
   if(act==='toRace')go('contest:race');
