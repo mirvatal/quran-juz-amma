@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
-<script>try{var th=JSON.parse(localStorage.getItem("amma-hifz-v1")||"{}").theme;document.documentElement.dataset.theme=th==="dark"?"dark":"light"}catch(e){}</script>
+<script>try{var pc=(JSON.parse(localStorage.getItem("amma-profiles")||"{}").cur)||"main",ps=JSON.parse(localStorage.getItem(pc==="main"?"amma-hifz-v1":"amma-hifz-v1-"+pc)||"{}");document.documentElement.dataset.theme=ps.theme==="dark"?"dark":"light";if(ps.kid)document.documentElement.classList.add("kid")}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حفظ جزء عمّ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -229,6 +229,15 @@ body:has(.lsn) .pvbar,body:has(.onb) .pvbar{display:none}
 .letbox{background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:16px;padding:12px 16px;margin:12px 0;text-align:center}.letbox b{font-size:17px}.letbox p{margin:6px 0 0;line-height:1.9}
 .sharec{text-align:center;display:grid;gap:6px;justify-items:center;margin-top:10px}.sharec b{font-size:18px}.sharec p{margin:0;line-height:1.9}
 .minic{background:var(--card);border:1px dashed color-mix(in srgb,var(--mint) 55%,transparent);border-radius:16px;padding:12px 16px;margin:0 0 14px;display:grid;gap:4px;justify-items:start}.minic p{margin:0}
+.av{display:inline-grid;place-items:center;border-radius:50%;line-height:1;flex:none;box-shadow:inset 0 0 0 2px #0001}
+.chip.avc{padding:2px}
+.whogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;margin:18px 0}
+.who{font:inherit;display:grid;justify-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 8px;cursor:pointer;color:var(--ink)}.who.on{border-color:var(--mint)}.who b{font-size:17px}
+.icgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.icb{background:none;border:3px solid transparent;border-radius:50%;padding:4px;cursor:pointer;justify-self:center}.icb.on{border-color:var(--mint)}.icb:disabled{opacity:.25;cursor:not-allowed}
+.famlist{display:grid;gap:8px}.famrow{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:var(--ind2)}.famrow.on{outline:2px solid var(--mint)}.famrow .fn{flex:1;display:grid}
+.kid body{font-size:18px}.kid .q,.kid .lq{font-size:1.25em}.kid .btn{font-size:1.08em;padding-block:14px}.kid .small{font-size:15px}
+.kid .bnav{grid-template-columns:repeat(3,1fr)}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -252,7 +261,10 @@ const SU=D.su, MUT=D.mut, V=[];
 SU.forEach(s=>{s.g0=V.length;s.ayat.forEach((t,i)=>V.push({s:s.n,a:i+1,t,g:V.length}))});
 const sOf=n=>SU.find(s=>s.n===n), av=(s,a)=>V[sOf(s).g0+a-1], vsOf=n=>{const s=sOf(n);return V.slice(s.g0,s.g0+s.c)};
 const $=q=>document.querySelector(q), app=$('#app');
-const KEY='amma-hifz-v1';
+let PROF={cur:'main',list:[]};try{PROF=Object.assign(PROF,JSON.parse(localStorage.getItem('amma-profiles')||'{}'))}catch(e){}
+if(PROF.cur!=='main'&&!PROF.list.some(x=>x.id===PROF.cur))PROF.cur='main';
+const pkey=id=>id==='main'?'amma-hifz-v1':'amma-hifz-v1-'+id;
+const KEY=pkey(PROF.cur),SBK=PROF.cur==='main'?'amma-sb':'amma-sb-'+PROF.cur,PREVK=KEY+'-prev';
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign({pts:0,st:{},m:{},auto:1,rate:1,loop:1,ord:'up',name:'',att:{},made:[],ch:{},cur:''},S||{});
 const save=()=>{if(window.__wipe)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -305,7 +317,7 @@ const full=n=>{const s=sst(n);return s.rep&&s.game>=70&&s.test};
 const stars=n=>{const s=sst(n);return [s.rep,s.game>=70?1:0,s.test].map(x=>x?'★':'<span class=off>★</span>').join('')};
 async function copyText(t,btn){try{await navigator.clipboard.writeText(t);toast('تم النسخ ✓ — الصقه في الواتساب')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'تم النسخ ✓':'انسخ النص يدوياً من المربع')}}
 const isNew=()=>!S.pts&&!(S.str&&S.str.cur);
-function bar(){const tp=Math.min(GOAL,(S.days&&S.days[today()])||0);$('#bar').innerHTML=`<button class="chip back" id="backBtn" data-act="back" hidden aria-label="رجوع إلى الشاشة السابقة">→ رجوع</button><span class="brand">حفظ جزء عمّ</span><span class="sp"></span>${isNew()?'':`<button class="chip" data-go="me" aria-label="أيام متتالية">🔥 ${ar(S.str?S.str.cur:0)}</button><button class="chip" data-go="me" aria-label="أيام السماح">❄️ ${ar(S.str?S.str.fz:0)}</button><button class="chip" data-go="me" aria-label="هدف اليوم">🎯 ${ar(tp)}/${ar(GOAL)}</button>`}`;navPaint()}
+function bar(){const tp=Math.min(GOAL,(S.days&&S.days[today()])||0);$('#bar').innerHTML=`<button class="chip back" id="backBtn" data-act="back" hidden aria-label="رجوع إلى الشاشة السابقة">→ رجوع</button>${PROF.list.length>1?`<button class="chip avc" data-go="who" aria-label="تبديل الفرد">${avatar(PROF.cur,22)}</button>`:''}<span class="brand">حفظ جزء عمّ</span><span class="sp"></span>${isNew()?'':`<button class="chip" data-go="me" aria-label="أيام متتالية">🔥 ${ar(S.str?S.str.cur:0)}</button><button class="chip" data-go="me" aria-label="أيام السماح">❄️ ${ar(S.str?S.str.fz:0)}</button><button class="chip" data-go="me" aria-label="هدف اليوم">🎯 ${ar(tp)}/${ar(GOAL)}</button>`}`;navPaint()}
 
 /* ---------- HOME ---------- */
 function home(){learnPage();return;
@@ -314,7 +326,7 @@ function home(){learnPage();return;
   app.innerHTML=`<section class="hero band"><div class="wrap hgrid"><div>
     <h1>حفظ جزء عمّ</h1><p>٣٧ سورة و٥٦٤ آية. في كل سورة: استمع، ثم كرّر والكلمات تختفي، ثم العب، ثم سمّع غيباً. وفيه مسابقة جماعية تلعبها مع مجموعتك أو حلقتك.</p>
     <p class="small" style="color:#fff;opacity:.8">التلاوة: الشيخ سعد الغامدي · الرسم العثماني: مجمع الملك فهد</p>
-    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn hot big" data-go="today">📿 ورد اليوم</button><button class="btn alt" data-go="contest">🏆 المسابقة الجماعية</button><button class="btn alt" data-act="toRace">⚔️ تحدَّ صديقاً</button><button class="btn alt" data-go="honor">🏅 لوحة الشرف</button>${SU.every(x=>full(x.n))?`<button class="btn" data-act="cert" data-n="0">🎓 شهادة جزء عمّ</button>`:""}<button class="btn alt" data-go="mut">المتشابهات</button></div><div class="row" style="justify-content:flex-start;margin-top:10px" id="pwaRow"></div></div>
+    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn hot big" data-go="today">📿 ورد اليوم</button><button class="btn alt" data-go="contest">🏆 المسابقة الجماعية</button><button class="btn alt" data-act="toRace">⚔️ تحدَّ صديقاً</button>${S.kid?'':'<button class="btn alt" data-go="honor">🏅 لوحة الشرف</button>'}${SU.every(x=>full(x.n))?`<button class="btn" data-act="cert" data-n="0">🎓 شهادة جزء عمّ</button>`:""}<button class="btn alt" data-go="mut">المتشابهات</button></div><div class="row" style="justify-content:flex-start;margin-top:10px" id="pwaRow"></div></div>
     <div class="tcard">${streakCard(true)}<div class="stats"><div><b>${ar(mastered())}</b>آية من ٥٦٤</div><div><b>${ar(done)}</b>سورة من ٣٧ بثلاث نجوم</div></div>
     <div class="meter"><i style="width:${mastered()/564*100}%"></i></div><p class="small" style="color:#fff;opacity:.8;margin:8px 0 0">المستوى: ${lvl()} · ${ar(S.pts)} نقطة</p></div></div></section>
   <section class="band"><div class="wrap">
@@ -647,9 +659,9 @@ async function certShare(){const b=await certBlob(),f=new File([b],certFile(),{t
 
 /* ---------- LIVE (Supabase via REST, no library) ---------- */
 const SB={url:(()=>{try{return localStorage.getItem('amma-sburl')}catch(e){return null}})()||'https://hhsiyjqpwalnpdzvaowx.supabase.co',key:'sb_publishable_1HMkDIXYH0Ay3gbcU5XaZg_7-RSoy3A'};
-let SESS=null;try{SESS=JSON.parse(localStorage.getItem('amma-sb')||'null')}catch(e){}
+let SESS=null;try{SESS=JSON.parse(localStorage.getItem(SBK)||'null')}catch(e){}
 const LIVE={rows:{},owner:{},ok:null,timer:null,soon:null,hon:null};
-function sbStore(j){SESS={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),uid:j.user&&j.user.id};try{localStorage.setItem('amma-sb',JSON.stringify(SESS))}catch(e){}return SESS}
+function sbStore(j){SESS={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),uid:j.user&&j.user.id};try{localStorage.setItem(SBK,JSON.stringify(SESS))}catch(e){}return SESS}
 let AUTHP=null;
 function sbAuth(){if(SESS&&SESS.at&&SESS.exp>Date.now()/1000+60)return Promise.resolve(SESS);if(AUTHP)return AUTHP;
   const H={apikey:SB.key,'Content-Type':'application/json'};
@@ -844,6 +856,7 @@ function toMap(){NAV.length=1;NAV[0]='learn';try{history.replaceState(null,'','#
 function mePage(){view='me';clearTimeout(qTimer);R=null;stopA();
   const done=SU.filter(s=>sst(s.n).test),all=done.length===SU.length;
   app.innerHTML=`<section class="band"><div class="wrap" style="max-width:760px"><div class="shead"><span class="t">👤 حسابي</span><span class="small">المستوى: ${lvl()}</span></div>
+   ${famCard()}
    <div class="card">${streakCard(false)}${calendar()}<p class="small">كل يوم تجمع فيه ${ar(GOAL)} نقطة يُحسب يوم مداومة. وكل يومي مداومة تكسب يوم سماح ❄️ يُدّخر بلا حدّ، ويحمي سلسلتك تلقائياً إن فاتك يوم. ولا تُحذف نقاطك أبداً.</p></div>
    <div class="card"><h3>📊 إنجازك</h3><div class="stats2"><div><b>${ar(mastered())}</b><span>آية من ٥٦٤</span></div><div><b>${ar(done.length)}</b><span>سورة من ٣٧</span></div><div><b>★ ${ar(S.pts)}</b><span>نقطة</span></div></div><div class="meter" style="margin-top:10px"><i style="width:${mastered()/564*100}%"></i></div></div>
    <div class="card"><h3>🎓 شهاداتي</h3>${done.length?`<div class="row" style="justify-content:flex-start">${all?`<button class="btn hot" data-act="cert" data-n="0">🎓 جزء عمّ كاملاً</button>`:''}${done.map(s=>`<button class="btn alt" data-act="cert" data-n="${s.n}">${esc(s.name)}</button>`).join('')}</div>`:'<p class="small">أتمم أول سورة على الطريق (الدروس ثم التسميع) لتحصل على أول شهادة.</p>'}</div>
@@ -864,10 +877,10 @@ function mePage(){view='me';clearTimeout(qTimer);R=null;stopA();
 
 /* ---------- BOTTOM NAV ---------- */
 const TABS=[['learn','🗺️','التعلّم'],['today','🔁','المراجعة'],['contest:race','⚔️','التحديات'],['me','👤','حسابي']];
-function tabOf(v){return v==='learn'||v==='su'||v==='home'||v==='mushaf'?'learn':v==='today'||v==='rev'||v==='mut'?'today':v==='contest'||v==='honor'?'contest:race':v==='me'||v==='privacy'?'me':''}
+function tabOf(v){return v==='learn'||v==='su'||v==='home'||v==='mushaf'?'learn':v==='today'||v==='rev'||v==='mut'?'today':v==='contest'||v==='honor'?'contest:race':v==='me'||v==='privacy'||v==='prof'||v==='who'?'me':''}
 function navPaint(){const pb=document.getElementById('privOv');if(pb)pb.style.display=['learn','today','contest','me','honor'].includes(view)&&!document.querySelector('.onb')?'':'none';const nb=$('#bnav');if(!nb)return;const hide=view==='lesson';nb.hidden=hide;document.body.classList.toggle('nonav',hide);const cur=tabOf(view);
-  nb.innerHTML=TABS.map(t=>`<button class="${t[0]===cur?'on':''}" data-tab="${t[0]}" aria-label="${t[2]}"><i>${t[1]}</i><span>${t[2]}</span></button>`).join('');
-  const b=$('#backBtn');if(b)b.hidden=NAV.length<2||['learn','today','contest','me'].includes(view)&&!(view==='contest'&&CT.tab!=='race')}
+  nb.innerHTML=TABS.filter(t=>!(S.kid&&t[0].startsWith('contest'))).map(t=>`<button class="${t[0]===cur?'on':''}" data-tab="${t[0]}" aria-label="${t[2]}"><i>${t[1]}</i><span>${t[2]}</span></button>`).join('');
+  const b=$('#backBtn');if(b)b.hidden=NAV.length<2||['learn','today','contest','me','who'].includes(view)&&!(view==='contest'&&CT.tab!=='race')}
 new MutationObserver(()=>navPaint()).observe(app,{childList:true});
 
 /* ---------- FIRST-RUN PRIVACY NOTICE ---------- */
@@ -935,7 +948,7 @@ function remGoogle(){const t=remTime(),[h,m]=t.split(':').map(Number),d=new Date
   window.open(u,'_blank','noopener')}
 
 /* ---------- BACKUP ---------- */
-function bkCard(){const d=S.bk?Math.max(0,today()-S.bk):null;let prev=null;try{prev=localStorage.getItem('amma-hifz-prev')}catch(e){}
+function bkCard(){const d=S.bk?Math.max(0,today()-S.bk):null;let prev=null;try{prev=localStorage.getItem(PREVK)}catch(e){}
   return `<p class="small">تقدّمك محفوظ في هذا المتصفح فقط. احفظ نسخة في ملف لتنقل تقدّمك إلى هاتف جديد، أو لتسترجعه إن مُسحت بيانات المتصفح.</p>
    <div class="row" style="justify-content:flex-start"><button class="btn" data-act="bkout">💾 حفظ نسخة</button><button class="btn alt" data-act="bkin">📂 استعادة من ملف</button>${prev?'<button class="btn alt" data-act="bkundo">↩️ تراجع عن آخر استعادة</button>':''}</div>
    <input type="file" id="bkFile" accept=".json,application/json" hidden>
@@ -950,12 +963,12 @@ function bkApply(obj){const st=obj&&obj.app==='amma-hifz'?obj.data:obj;
   if(!st||typeof st!=='object'||typeof st.pts!=='number'||typeof st.m!=='object'){toast('هذا الملف ليس نسخة صالحة من التطبيق');return}
   const sum=x=>Object.keys(x.m||{}).length;
   if(!confirm(`استعادة هذه النسخة؟\n\nفي النسخة: النقاط ${ar(st.pts)}، والآيات المحفوظة ${ar(sum(st))}.\nعلى هذا الجهاز الآن: النقاط ${ar(S.pts)}، والآيات المحفوظة ${ar(sum(S))}.\n\nسيحلّ تقدّم النسخة محلّ التقدّم الحالي، ويمكنك التراجع بعدها.`))return;
-  try{localStorage.setItem('amma-hifz-prev',JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(Object.assign({},st,{privAck:S.privAck||st.privAck})))}catch(e){toast('تعذّرت الاستعادة');return}
+  try{localStorage.setItem(PREVK,JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(Object.assign({},st,{privAck:S.privAck||st.privAck})))}catch(e){toast('تعذّرت الاستعادة');return}
   location.hash='#me';location.reload()}
 function bkIn(){const inp=$('#bkFile');if(!inp)return;inp.value='';inp.onchange=()=>{const f=inp.files[0];if(!f)return;if(f.size>5e6){toast('الملف كبير جداً');return}
   const r=new FileReader();r.onload=()=>{let o=null;try{o=JSON.parse(r.result)}catch(e){}bkApply(o)};r.readAsText(f)};inp.click()}
-function bkUndo(){let p=null;try{p=localStorage.getItem('amma-hifz-prev')}catch(e){}if(!p)return;if(!confirm('الرجوع إلى التقدّم الذي كان قبل آخر استعادة؟'))return;
-  localStorage.setItem(KEY,p);localStorage.removeItem('amma-hifz-prev');location.hash='#me';location.reload()}
+function bkUndo(){let p=null;try{p=localStorage.getItem(PREVK)}catch(e){}if(!p)return;if(!confirm('الرجوع إلى التقدّم الذي كان قبل آخر استعادة؟'))return;
+  localStorage.setItem(KEY,p);localStorage.removeItem(PREVK);location.hash='#me';location.reload()}
 
 /* ---------- ONBOARDING ---------- */
 let OB={step:0,sel:new Set()};
@@ -992,6 +1005,51 @@ function miniList(){const due=dueList().sort((a,b)=>(S.mist[b]?1:0)-(S.mist[a]?1
   if(out.length<3){const pool=Object.keys(S.r).filter(k=>!out.includes(k));while(out.length<3&&pool.length)out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}return out}
 const needMini=()=>S.str.last!==today()&&Object.keys(S.r).length>0;
 const miniCard=()=>needMini()?`<div class="minic"><b>⚡ مشغول اليوم؟</b><p class="small">راجع ٣ آيات في دقيقة واحدة، فيُحسب يومك وتبقى سلسلتك. القليل الدائم خير من الكثير المنقطع.</p><button class="btn" data-go="rev:mini">دقيقة واحدة</button></div>`:'';
+
+/* ---------- FAMILY PROFILES ---------- */
+const ICONS={mom:['🧕','#e9d5ff','الأم'],dad:['🧔','#bfdbfe','الأب'],b1:['👦','#bae6fd','ابن'],b2:['👦','#bbf7d0','ابن'],b3:['👦','#fed7aa','ابن'],g1:['👧','#fbcfe8','بنت'],g2:['👧','#fde68a','بنت'],g3:['👧','#ddd6fe','بنت']};
+const isKidIc=ic=>/^[bg]\d$/.test(ic||'');
+const profOf=id=>PROF.list.find(x=>x.id===id);
+function avatar(id,sz=44){const pr=profOf(id),ic=pr&&ICONS[pr.ic];return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.62)}px;background:${ic?ic[1]:'var(--ind2)'}">${ic?ic[0]:'👤'}</span>`}
+function profData(id){if(id===PROF.cur)return S;try{return JSON.parse(localStorage.getItem(pkey(id))||'{}')}catch(e){return {}}}
+const profName=id=>{const d=profData(id);return (d.name||'').trim()};
+function profSave(){try{localStorage.setItem('amma-profiles',JSON.stringify(PROF))}catch(e){}}
+function profSwitch(id){if(!PROF.list.some(x=>x.id===id))return;PROF.cur=id;profSave();try{sessionStorage.setItem('amma-picked','1')}catch(e){}location.hash='#learn';location.reload()}
+let PF=null;
+function whoPage(){view='who';const L=PROF.list;app.innerHTML=`<section class="band"><div class="wrap onb"><h2>من يحفظ الآن؟</h2>
+  <div class="whogrid">${L.map(x=>{const d=profData(x.id),nm=(d.name||'').trim();return `<button class="who ${x.id===PROF.cur?'on':''}" data-act="pswitch" data-id="${x.id}">${avatar(x.id,76)}<b>${nm?esc(nm):'&nbsp;'}</b><span class="small">★ ${ar(d.pts||0)} · 🔥 ${ar(d.str?d.str.cur:0)}</span></button>`}).join('')}
+  ${L.length<8?`<button class="who add" data-go="prof:new">${'<span class="av" style="width:76px;height:76px;font-size:40px;background:var(--ind2)">➕</span>'}<b>إضافة</b><span class="small">&nbsp;</span></button>`:''}</div>
+  <p class="small">لكل فرد طريقه ونقاطه وسلسلته ومراجعته الخاصة على هذا الهاتف.</p></div></section>`}
+function profPage(id){view='prof';const isNewP=id==='new',first=!PROF.list.length;
+  if(isNewP&&first&&!PF)PF={step:'me',ic:null,name:S.name||'',kid:!!S.kid};
+  if(!PF)PF=isNewP?{step:'new',ic:null,name:'',kid:false}:{step:'edit',id,ic:(profOf(id)||{}).ic,name:profName(id),kid:!!profData(id).kid};
+  const used=new Set(PROF.list.filter(x=>x.id!==PF.id).map(x=>x.ic));
+  const title=PF.step==='me'?'أولاً: اختر أيقونتك أنت':PF.step==='new'?'فرد جديد':'تعديل الملف';
+  app.innerHTML=`<section class="band"><div class="wrap onb"><h2>${title}</h2>${PF.step==='me'?'<p class="small">تقدّمك الحالي سيبقى في ملفّك. بعدها نضيف فرداً جديداً.</p>':''}
+   <div class="icgrid">${Object.entries(ICONS).map(([k,v])=>`<button class="icb ${PF.ic===k?'on':''}" data-act="pic" data-ic="${k}" ${used.has(k)?'disabled':''} aria-label="${v[2]}" aria-pressed="${PF.ic===k}"><span class="av" style="width:62px;height:62px;font-size:38px;background:${v[1]}">${v[0]}</span></button>`).join('')}</div>
+   <label class="small" style="display:grid;gap:6px;text-align:start;margin:16px 0 8px">الاسم (اختياري)<input class="inp" id="pfName" maxlength="30" value="${esc(PF.name)}" placeholder="مثلاً: يوسف"></label>
+   <label class="small" style="display:flex;gap:8px;align-items:center;justify-content:flex-start"><input type="checkbox" id="pfKid" ${PF.kid?'checked':''}> وضع الطفل (خط أكبر وواجهة أبسط، وتختفي التحدّيات العامة)</label>
+   <div class="row" style="margin-top:16px"><button class="btn big hot" data-act="pfsave" ${PF.ic?'':'disabled'}>${PF.step==='me'?'التالي ←':PF.step==='new'?'إضافة ✓':'حفظ ✓'}</button><button class="btn alt" data-act="pfcancel">إلغاء</button></div>
+   ${PF.step==='edit'&&PF.id!=='main'&&PF.id!==PROF.cur?`<p style="margin-top:22px"><button class="lnk" style="color:var(--bad)" data-act="pfdel">🗑️ حذف هذا الملف وكل تقدّمه</button></p>`:''}
+   ${PF.step==='edit'&&PF.id===PROF.cur&&PF.id!=='main'?'<p class="small" style="margin-top:18px">لحذف هذا الملف انتقل أولاً إلى فرد آخر.</p>':''}
+  </div></section>`}
+function pfSaveNow(){PF.name=($('#pfName')||{value:PF.name}).value.trim().replace(/\s+/g,' ').slice(0,30);PF.kid=!!($('#pfKid')||{}).checked;if(!PF.ic)return;
+  if(PF.step==='me'){PROF.list.push({id:'main',ic:PF.ic});if(PROF.cur!=='main'){}S.name=PF.name;S.kid=PF.kid?1:0;save();profSave();PF={step:'new',ic:null,name:'',kid:false};profPage('new');window.scrollTo({top:0});return}
+  if(PF.step==='new'){const id='p'+Date.now().toString(36);PROF.list.push({id,ic:PF.ic});profSave();
+    try{localStorage.setItem(pkey(id),JSON.stringify({name:PF.name,kid:PF.kid?1:0,privAck:S.privAck||0,theme:S.theme,rate:S.rate,auto:S.auto}))}catch(e){}
+    PF=null;if(confirm('أُضيف الملف ✓ هل تنتقل إليه الآن ليبدأ الحفظ؟'))profSwitch(id);else go('me');return}
+  const pr=profOf(PF.id);if(pr)pr.ic=PF.ic;profSave();
+  if(PF.id===PROF.cur){S.name=PF.name;S.kid=PF.kid?1:0;save();document.documentElement.classList.toggle('kid',!!S.kid)}
+  else{const d=profData(PF.id);d.name=PF.name;d.kid=PF.kid?1:0;try{localStorage.setItem(pkey(PF.id),JSON.stringify(d))}catch(e){}}
+  PF=null;bar();go('me')}
+function pfDelete(){if(!PF||PF.step!=='edit'||PF.id==='main'||PF.id===PROF.cur)return;if(!confirm('حذف هذا الملف وكل تقدّمه نهائياً؟ لا يمكن التراجع.'))return;
+  const id=PF.id;PROF.list=PROF.list.filter(x=>x.id!==id);profSave();for(const k of [pkey(id),pkey(id)+'-prev','amma-sb-'+id])try{localStorage.removeItem(k)}catch(e){}
+  if(PROF.list.length===1&&PROF.list[0].id==='main'){}PF=null;bar();go('me')}
+function famCard(){const L=PROF.list;
+  if(!L.length)return `<div class="card"><h3>👨‍👩‍👧‍👦 العائلة</h3><p class="small">هل يحفظ معك أحد من أهل بيتك؟ أضِف لكل فرد ملفّه على هذا الهاتف: الأم والأب وحتى ستة أبناء وبنات. لكل واحد نقاطه وسلسلته وطريقه.</p><button class="btn" data-go="prof:new">➕ إضافة فرد</button></div>`;
+  return `<div class="card"><h3>👨‍👩‍👧‍👦 العائلة</h3><div class="famlist">${L.map(x=>{const d=profData(x.id),nm=(d.name||'').trim();return `<div class="famrow ${x.id===PROF.cur?'on':''}">${avatar(x.id,44)}<div class="fn"><b>${nm?esc(nm):(ICONS[x.ic]||['',''])[0]}</b><span class="small">★ ${ar(d.pts||0)} · 🔥 ${ar(d.str?d.str.cur:0)}${d.kid?' · وضع الطفل':''}</span></div>
+    ${x.id===PROF.cur?'<span class="badge">أنت الآن</span>':`<button class="btn alt" data-act="pswitch" data-id="${x.id}">انتقل</button>`}<button class="lnk" data-go="prof:${x.id}" aria-label="تعديل">✏️</button></div>`}).join('')}</div>
+    ${L.length<8?'<button class="btn alt" data-go="prof:new" style="margin-top:10px">➕ إضافة فرد</button>':''}</div>`}
 
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
@@ -1121,10 +1179,10 @@ function rank(){
 
 /* ---------- ROUTING & EVENTS ---------- */
 const NAV=['learn'];let skipHash=0;
-function show(r){if(REC)recStop();clearInterval(LIVE.timer);if(view==='lesson'&&!r.startsWith('lesson'))LS=null;const p=r.split(':');if(p[0]==='mushaf'){mushafPage(+p[1],+p[2]||0,+p[3]||0);window.scrollTo({top:0});return}if(p[0]==='learn'||p[0]==='home'){learnPage();window.scrollTo({top:0});return}if(p[0]==='me'){mePage();window.scrollTo({top:0});return}if(p[0]==='lesson'){lessonStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='privacy'){privacyPage();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2;return}if(p[0]==='join'){joinFromLink(p.slice(1).join(':'));window.scrollTo({top:0});return}if(p[0]==='honor'){honorPage();window.scrollTo({top:0});return}if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2}
+function show(r){if(REC)recStop();clearInterval(LIVE.timer);if(view==='lesson'&&!r.startsWith('lesson'))LS=null;const p=r.split(':');if(p[0]==='mushaf'){mushafPage(+p[1],+p[2]||0,+p[3]||0);window.scrollTo({top:0});return}if(p[0]==='who'){whoPage();window.scrollTo({top:0});return}if(p[0]==='prof'){if(!PF||PF.id!==p[1]&&!(p[1]==='new'&&PF.step!=='edit'))PF=null;profPage(p[1]);window.scrollTo({top:0});return}if(p[0]==='learn'||p[0]==='home'){learnPage();window.scrollTo({top:0});return}if(p[0]==='me'){mePage();window.scrollTo({top:0});return}if(p[0]==='lesson'){lessonStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='privacy'){privacyPage();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2;return}if(p[0]==='join'){joinFromLink(p.slice(1).join(':'));window.scrollTo({top:0});return}if(p[0]==='honor'){honorPage();window.scrollTo({top:0});return}if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2}
 function go(r){if(r==='contest'&&CT.tab)r='contest:'+CT.tab;if(NAV[NAV.length-1]===r){show(r);return}NAV.push(r);if(NAV.length>60)NAV.splice(1,1);skipHash++;try{location.hash=r.replace(/:/g,'-')}catch(e){skipHash--}show(r)}
 function back(){if(NAV.length<2){show('home');return}NAV.pop();const r=NAV[NAV.length-1];try{history.replaceState(null,'','#'+r.replace(/:/g,'-'))}catch(e){}show(r)}
-const fromHash=h=>{h=(h||'').replace(/^#/,'');if(!h)return 'home';const p=h.split('-');return p[0]==='su'?'su:'+p[1]+':'+(p[2]||'listen'):p[0]==='contest'?'contest'+(p[1]?':'+p[1]:''):p[0]==='mut'?'mut':p[0]==='join'?'join:'+p.slice(1).join('-'):p[0]==='honor'?'honor':p[0]==='privacy'?'privacy':p[0]==='mushaf'?'mushaf:'+p.slice(1).join(':'):p[0]==='learn'?'learn':p[0]==='me'?'me':p[0]==='lesson'?'lesson:'+p[1]+':'+p[2]:p[0]==='today'?'today':p[0]==='rev'?'rev:'+(p[1]||'due'):'home'};
+const fromHash=h=>{h=(h||'').replace(/^#/,'');if(!h)return 'home';const p=h.split('-');return p[0]==='su'?'su:'+p[1]+':'+(p[2]||'listen'):p[0]==='contest'?'contest'+(p[1]?':'+p[1]:''):p[0]==='mut'?'mut':p[0]==='join'?'join:'+p.slice(1).join('-'):p[0]==='honor'?'honor':p[0]==='privacy'?'privacy':p[0]==='mushaf'?'mushaf:'+p.slice(1).join(':'):p[0]==='learn'?'learn':p[0]==='me'?'me':p[0]==='who'?'who':p[0]==='prof'?'prof:'+(p[1]||'new'):p[0]==='lesson'?'lesson:'+p[1]+':'+p[2]:p[0]==='today'?'today':p[0]==='rev'?'rev:'+(p[1]||'due'):'home'};
 window.addEventListener('hashchange',()=>{if(skipHash>0){skipHash--;return}const r=fromHash(location.hash);if(NAV[NAV.length-2]===r)NAV.pop();else if(NAV[NAV.length-1]!==r)NAV.push(r);show(r)});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='loop'){S.loop=+t.value;save()}if(t.id==='rate'){S.rate=+t.value;au.playbackRate=S.rate;save()}if(t.id==='auto'){S.auto=t.checked?1:0;save()}
@@ -1194,6 +1252,11 @@ document.addEventListener('click',e=>{
   if(act==='onbback'){OB.step=0;onbPage()}
   if(act==='onbdone')onbFinish();
   if(act==='share')shareApp();
+  if(act==='pswitch')profSwitch(a.dataset.id);
+  if(act==='pic'){PF.name=($('#pfName')||{value:PF.name}).value;const was=PF.ic;PF.ic=a.dataset.ic;if(!was||isKidIc(was)!==isKidIc(PF.ic))PF.kid=isKidIc(PF.ic);else PF.kid=!!($('#pfKid')||{}).checked;profPage(PF.step==='edit'?PF.id:'new')}
+  if(act==='pfsave')pfSaveNow();
+  if(act==='pfcancel'){PF=null;go('me')}
+  if(act==='pfdel')pfDelete();
   if(act==='remics')remIcs();
   if(act==='bkout')bkOut();
   if(act==='bkin')bkIn();
@@ -1242,7 +1305,7 @@ document.addEventListener('click',e=>{
   if(act==='raceLeave'){if(a.dataset.sure){liveLeave(S.cur);delete S.ch[S.cur];S.cur=Object.keys(S.ch)[0]||'';save();contest('race')}else{a.dataset.sure=1;a.textContent='اضغط مرة أخرى للتأكيد'}}
 });
 document.addEventListener('keydown',e=>{if(view==='mushaf'&&!e.target.closest('input,textarea,select')){if(e.key==='ArrowLeft'){mushafTurn(1);return}if(e.key==='ArrowRight'){mushafTurn(-1);return}}if(view==='su'&&R&&$('[data-act="read"]')&&e.code==='Space'&&!e.target.closest('button,select,input,textarea')){e.preventDefault();repRead($('[data-act="read"]'))}});
-bar();{let r=fromHash(location.hash);if(r==='home')r='learn';NAV[0]='learn';if(r!=='learn')NAV.push(r);show(r)}
+bar();{let r=fromHash(location.hash);if(r==='home')r='learn';let picked=null;try{picked=sessionStorage.getItem('amma-picked')}catch(e){}if(PROF.list.length>1&&!picked&&!/^(join|lesson|prof|who)/.test(r)){try{sessionStorage.setItem('amma-picked','1')}catch(e){}r='who'}NAV[0]='learn';if(r!=='learn')NAV.push(r);show(r)}
 if(!S.privAck)setTimeout(()=>{if(view!=='privacy')privWelcome()},350);
 }
 </script>
