@@ -154,6 +154,8 @@ table.lb tr.top td{font-weight:800}
 .gcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:12px 0}
 .gc{background:var(--ind2);border-radius:16px;padding:12px 14px}.gc h4{margin:0 0 4px;font-size:17px}.gc .gl{margin:0 0 6px}.gc ul,.gc ol{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:15px}
 .gnote{margin:8px 0;font-size:15px;background:var(--mint2);border-radius:12px;padding:8px 12px}
+.foot{text-align:center;color:var(--mute);font-size:14px;margin:26px 0 0}.lnk{color:var(--mint);font-weight:700;text-decoration:underline;padding:0;min-height:0}
+.pv ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}.pv p{margin:6px 0}.pv h3{margin-bottom:8px}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -177,7 +179,7 @@ const $=q=>document.querySelector(q), app=$('#app');
 const KEY='amma-hifz-v1';
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign({pts:0,st:{},m:{},auto:1,rate:1,loop:1,ord:'up',name:'',att:{},made:[],ch:{},cur:''},S||{});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(window.__wipe)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const en=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
@@ -239,6 +241,7 @@ function home(){
     <h2 class="sec">السور <button class="btn alt" data-act="ord">${S.ord==='up'?'الترتيب: من الناس صعوداً ↑':'الترتيب: من النبأ نزولاً ↓'}</button></h2>
     <div class="grid">${list.map(s=>{const vs=vsOf(s.n),m=vs.filter(v=>S.m[key(v)]===1).length;
       return `<button class="su ${full(s.n)?'done':''}" data-go="su:${s.n}:listen"><span class="n">${esc(s.name)}</span><span class="r">${ar(s.n)} · ${ar(s.c)} آيات</span><span class="stars">${stars(s.n)}</span><span class="meter"><i style="width:${m/vs.length*100}%"></i></span></button>`}).join('')}</div>
+    <p class="foot"><button class="lnk" data-go="privacy">🔒 الخصوصية وبياناتك</button> · مجاني بلا إعلانات، صدقة جارية</p>
   </div></section>`;
 }
 
@@ -601,7 +604,7 @@ function honorTable(){if(HON.list===null)return '<p class="small">… جارٍ �
   return `<table class="lb"><thead><tr><th>#</th><th>الاسم</th><th>النقاط</th><th>أيام المداومة</th><th>الآيات</th></tr></thead><tbody>${HON.list.map((r,i)=>`<tr class="${r.id===uid?'top':''}"><td>${med[i]||ar(i+1)}</td><td>${esc(r.name)}${r.id===uid?' (أنت)':''}</td><td class="num">${ar(r.pts)}</td><td class="num">${ar(r.days)}</td><td class="num">${ar(r.mastered)}</td></tr>`).join('')}</tbody></table>`}
 function honorPage(){view='honor';clearTimeout(qTimer);R=null;stopA();HON.list=null;
   app.innerHTML=`<section class="band"><div class="wrap"><div class="shead"><span class="t">🏅 لوحة الشرف</span><span class="small">أعلى ٥٠ حافظاً ممن اختاروا الظهور فيها</span></div>
-   <div class="card"><h3>${S.honor?'✓ أنت مشارك في لوحة الشرف':'هل تريد الظهور في لوحة الشرف؟'}</h3><p class="small">يظهر اسمك المستعار ونقاطك وأيام مداومتك وعدد آياتك فقط. يمكنك الخروج في أي وقت.</p>
+   <div class="card"><h3>${S.honor?'✓ أنت مشارك في لوحة الشرف':'هل تريد الظهور في لوحة الشرف؟'}</h3><p class="small">يظهر اسمك المستعار ونقاطك وأيام مداومتك وعدد آياتك فقط. يمكنك الخروج في أي وقت. <button class="lnk" data-go="privacy">اقرأ صفحة الخصوصية</button></p>
     <form class="form" id="honF"><label>اسمك المستعار<input class="inp" id="honName" maxlength="30" value="${esc(S.name)}"></label>
     <div class="row" style="justify-content:flex-start">${S.honor?`<button class="btn" type="submit">حدّث بياناتي</button><button class="btn alt" type="button" data-act="honOut">اخرج من اللوحة</button>`:`<button class="btn hot big" type="submit">انضمّ إلى لوحة الشرف</button>`}</div></form></div>
    <div class="tabs"><button class="tab ${HON.by==='pts'?'on':''}" data-act="honBy" data-b="pts">الأكثر نقاطاً</button><button class="tab ${HON.by==='days'?'on':''}" data-act="honBy" data-b="days">الأكثر مداومة</button><button class="tab ${HON.by==='mastered'?'on':''}" data-act="honBy" data-b="mastered">الأكثر حفظاً</button></div>
@@ -628,6 +631,33 @@ function guideHTML(){return `<details class="guide" id="guide" ${S.guideSeen?'':
  <p class="gnote">💡 <b>إنشاء التحدي</b> يبدأ سباقاً جديداً، و<b>مشاركته</b> تعني إرسال رابطه ليدخل غيرك. لا تنشئ تحدّياً جديداً إن وصلتك دعوة، بل اضغط رابطها لتنضمّ إلى أصحابك. ويمكنك أن تشارك في أكثر من تحدٍّ في الوقت نفسه.</p>
  <p class="gnote">✅ يُحسب التقدّم من الآيات التي تضغط عليها «أتقنتها» بعد التسميع الغيبي، فكن أميناً مع نفسك.</p>
  <button class="btn alt" data-act="guideOk">فهمت ✓</button></details>`}
+
+/* ---------- PRIVACY ---------- */
+function privacyPage(){view='privacy';clearTimeout(qTimer);R=null;stopA();
+  const sec=(t,b)=>`<div class="card pv"><h3>${t}</h3>${b}</div>`;
+  app.innerHTML=`<section class="band"><div class="wrap" style="max-width:760px"><div class="shead"><span class="t">🔒 الخصوصية وبياناتك</span><span class="small">آخر تحديث: ديسمبر ٢٠٢٦</span></div>
+  ${sec('باختصار',`<ul><li>التطبيق <b>مجاني وبلا إعلانات</b>، ولا يبيع بياناتك ولا يشاركها مع أي جهة لأي غرض تجاري.</li><li><b>لا حسابات، ولا بريد إلكتروني، ولا رقم هاتف.</b></li><li>معظم بياناتك <b>تبقى على هاتفك فقط</b>.</li><li>ما يُرسَل إلى الخادم قليل، ولا يُرسَل إلا إذا <b>اخترت أنت</b> المشاركة في تحدٍّ أو في لوحة الشرف.</li></ul>`)}
+  ${sec('📱 ما يُحفظ على هاتفك فقط',`<ul><li>تقدّمك في الحفظ: الآيات التي أتقنتها، ومواعيد مراجعتها، ودفتر أخطائك.</li><li>نقاطك، وسلسلة أيامك، وأيام السماح.</li><li>اسمك المستعار وإعداداتك (السرعة، الوضع الليلي…).</li><li>ملفات التطبيق وصوت السور، ليعمل بلا إنترنت.</li></ul><p class="small">إذا مسحت بيانات المتصفح أو غيّرت هاتفك، تُحذف هذه البيانات ويبدأ التطبيق من جديد.</p>`)}
+  ${sec('🎙️ التسجيلات الصوتية',`<p>تسجيلات تسميعك <b>لا تغادر هاتفك أبداً</b>، ولا تُرفع إلى أي مكان، وتُمحى عند إغلاق الصفحة. ولا يُستخدم الميكروفون إلا حين تضغط بنفسك زر التسجيل، بعد أن يطلب المتصفح إذنك.</p>`)}
+  ${sec('☁️ ما يُرسَل إلى الخادم، ومتى',`<ul>
+    <li><b>عدّاد الزيارات:</b> مرة في اليوم يُضاف «١» إلى عدد زوار ذلك اليوم. لا يُسجَّل معه أي اسم أو معرّف.</li>
+    <li><b>إن انضممت إلى تحدٍّ:</b> يُنشأ لهاتفك رقم تعريف عشوائي (بلا أي معلومات عنك)، ويُرسَل اسمك المستعار، وعدد الآيات والسور التي أتقنتها في التحدي، ونقاطك فيه، ووقت آخر تحديث.</li>
+    <li><b>إن انضممت إلى لوحة الشرف:</b> اسمك المستعار، ونقاطك، وأيام مداومتك، وعدد آياتك المحفوظة.</li></ul>
+    <p class="small">تُحفظ هذه البيانات في قاعدة بيانات على خدمة Supabase.</p>`)}
+  ${sec('👀 من يرى ماذا',`<ul><li>المشاركون في التحدي نفسه يرون اسمك المستعار وتقدّمك فيه.</li><li>زوّار لوحة الشرف يرون من اختار الظهور فيها.</li><li>صاحب التطبيق يستطيع رؤية بيانات الخادم، لإدارة التطبيق وحذف الأسماء غير اللائقة.</li>
+    <li><b>للأمانة:</b> بيانات التحدّيات ولوحة الشرف ليست سرّية تقنياً، فقد يقرؤها شخص خبير بالبرمجة. لذلك <b>استعمل اسماً مستعاراً، ولا تكتب اسمك الكامل الحقيقي</b>.</li></ul>`)}
+  ${sec('🌐 خدمات خارجية يستعملها التطبيق',`<ul><li><b>GitHub Pages:</b> لاستضافة الموقع.</li><li><b>Supabase:</b> لقاعدة البيانات (التحدّيات، لوحة الشرف، عدّاد الزيارات).</li><li><b>Google Fonts:</b> لخط الواجهة.</li></ul><p class="small">كما في أي موقع على الإنترنت، قد تسجّل هذه الخدمات عنوان IP ونوع المتصفح في سجلاتها التقنية، وفق سياسات الخصوصية الخاصة بها.</p>`)}
+  ${sec('👧 الأطفال',`<p>التطبيق مناسب للأطفال، ونوصي الأهل بمرافقتهم عند الانضمام إلى التحدّيات أو لوحة الشرف، وباختيار اسم مستعار لا يدل على هويتهم.</p>`)}
+  ${sec('🗑️ احذف بياناتك بنفسك',`<p>من الخادم: يحذف ظهورك في كل التحدّيات وفي لوحة الشرف. ويبقى تقدّمك على هاتفك.</p><button class="btn alt" data-act="wipeServer">حذف بياناتي من الخادم</button>
+    <p style="margin-top:14px">من هذا الهاتف: يحذف كل تقدّمك ونقاطك وإعداداتك وملفات الصوت المحفوظة. <b>لا يمكن التراجع عنه.</b></p><button class="btn" style="background:var(--bad)" data-act="wipeLocal">حذف كل بياناتي من هذا الهاتف</button>`)}
+  ${sec('✉️ التواصل',`<p>لأي سؤال أو طلب يخص بياناتك: <a href="https://github.com/mirvatal/quran-juz-amma/issues" target="_blank" rel="noopener">صفحة الملاحظات على GitHub</a>.</p>`)}
+  </div></section>`}
+async function wipeServer(){if(!SESS||!SESS.uid){toast('لا توجد لك بيانات على الخادم');return}
+  try{const x=await sbAuth();if(!x)throw 0;await sb('challenge_progress?player=eq.'+x.uid,{method:'DELETE'});await sb('players?id=eq.'+x.uid,{method:'DELETE'});S.honor=0;save();toast('تم حذف بياناتك من الخادم ✓')}catch(e){toast('تعذّر الاتصال الآن، حاول لاحقاً')}}
+async function wipeLocal(){try{for(const k of Object.keys(localStorage))if(k.startsWith('amma-'))localStorage.removeItem(k)}catch(e){}
+  try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}
+  try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}}catch(e){}
+  location.hash='';location.reload()}
 
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
@@ -724,7 +754,7 @@ function raceBody(){
    <details class="card"><summary style="cursor:pointer;font-weight:700">بلا إنترنت؟ الطريقة اليدوية بالرسائل</summary>
     <p class="small">انسخ تقدّمك وأرسله في المحادثة:</p><pre class="msg">${esc(progressMsg(id))}</pre><button class="btn" data-act="copyProg">📋 نسخ تقدّمي</button>
     <p class="small" style="margin-top:14px">والصق هنا رسائل تقدّم المنافسين:</p><textarea class="inp" id="rpaste" placeholder="الصق رسائل التقدّم هنا"></textarea><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" data-act="raceImport">حدّث السباق</button></div></details>
-   <p class="small">التقدّم يُحسب من الآيات التي قيّمتها «أتقنتها» في التسميع الغيبي، فالأمر قائم على الأمانة. والنقاط هي ما كسبته منذ انضمامك للتحدي. يظهر للمشاركين اسمك المستعار وتقدّمك فقط.</p>`;
+   <p class="small">التقدّم يُحسب من الآيات التي قيّمتها «أتقنتها» في التسميع الغيبي، فالأمر قائم على الأمانة. والنقاط هي ما كسبته منذ انضمامك للتحدي. يظهر للمشاركين اسمك المستعار وتقدّمك فقط. <button class="lnk" data-go="privacy">الخصوصية</button></p>`;
 }
 function inviteText(p){return `🏆 مسابقة حفظ جزء عمّ\nالسور: ${rangeName(p.a,p.b)}\nعدد الأسئلة: ${p.n}\nالرمز: ${p.code}\n\nافتح التطبيق ← المسابقة الجماعية ← دخول مسابقة، والصق الرمز. ثم انسخ نتيجتك وأرسلها هنا 👇`}
 function contestResult(){
@@ -757,10 +787,10 @@ function rank(){
 
 /* ---------- ROUTING & EVENTS ---------- */
 const NAV=['home'];let skipHash=0;
-function show(r){if(REC)recStop();clearInterval(LIVE.timer);const p=r.split(':');if(p[0]==='join'){joinFromLink(p.slice(1).join(':'));window.scrollTo({top:0});return}if(p[0]==='honor'){honorPage();window.scrollTo({top:0});return}if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2}
+function show(r){if(REC)recStop();clearInterval(LIVE.timer);const p=r.split(':');if(p[0]==='privacy'){privacyPage();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2;return}if(p[0]==='join'){joinFromLink(p.slice(1).join(':'));window.scrollTo({top:0});return}if(p[0]==='honor'){honorPage();window.scrollTo({top:0});return}if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2}
 function go(r){if(r==='contest'&&CT.tab)r='contest:'+CT.tab;if(NAV[NAV.length-1]===r){show(r);return}NAV.push(r);if(NAV.length>60)NAV.splice(1,1);skipHash++;try{location.hash=r.replace(/:/g,'-')}catch(e){skipHash--}show(r)}
 function back(){if(NAV.length<2){show('home');return}NAV.pop();const r=NAV[NAV.length-1];try{history.replaceState(null,'','#'+r.replace(/:/g,'-'))}catch(e){}show(r)}
-const fromHash=h=>{h=(h||'').replace(/^#/,'');if(!h)return 'home';const p=h.split('-');return p[0]==='su'?'su:'+p[1]+':'+(p[2]||'listen'):p[0]==='contest'?'contest'+(p[1]?':'+p[1]:''):p[0]==='mut'?'mut':p[0]==='join'?'join:'+p.slice(1).join('-'):p[0]==='honor'?'honor':p[0]==='today'?'today':p[0]==='rev'?'rev:'+(p[1]||'due'):'home'};
+const fromHash=h=>{h=(h||'').replace(/^#/,'');if(!h)return 'home';const p=h.split('-');return p[0]==='su'?'su:'+p[1]+':'+(p[2]||'listen'):p[0]==='contest'?'contest'+(p[1]?':'+p[1]:''):p[0]==='mut'?'mut':p[0]==='join'?'join:'+p.slice(1).join('-'):p[0]==='honor'?'honor':p[0]==='privacy'?'privacy':p[0]==='today'?'today':p[0]==='rev'?'rev:'+(p[1]||'due'):'home'};
 window.addEventListener('hashchange',()=>{if(skipHash>0){skipHash--;return}const r=fromHash(location.hash);if(NAV[NAV.length-2]===r)NAV.pop();else if(NAV[NAV.length-1]!==r)NAV.push(r);show(r)});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='loop'){S.loop=+t.value;save()}if(t.id==='rate'){S.rate=+t.value;au.playbackRate=S.rate;save()}if(t.id==='auto'){S.auto=t.checked?1:0;save()}
@@ -820,6 +850,8 @@ document.addEventListener('click',e=>{
   if(act==='theme'){const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;S.theme=d;save();bar();const b=$('#backBtn');if(b)b.hidden=NAV.length<2;drawWaves()}
   if(act==='rvshow'){RV.show=true;drawRV();const [s1,a1]=RV.list[RV.i].split(':').map(Number);playQ([[s1,a1]])}
   if(act==='rvfl'){RV.fl=!RV.fl;drawRV()}
+  if(act==='wipeServer'){if(a.dataset.sure)wipeServer();else{a.dataset.sure=1;a.textContent='اضغط مرة أخرى للتأكيد'}}
+  if(act==='wipeLocal'){if(a.dataset.sure){window.__wipe=1;wipeLocal()}else{a.dataset.sure=1;a.textContent='متأكد؟ اضغط مرة أخرى للحذف النهائي'}}
   if(act==='guideOk'){S.guideSeen=1;save();const g=$('#guide');if(g)g.open=false;g&&g.scrollIntoView({block:'nearest'})}
   if(act==='honBy'){HON.by=a.dataset.b;honorPage()}
   if(act==='honOut'){S.honor=0;save();(async()=>{try{const x=await sbAuth();if(x)await sb('players?id=eq.'+x.uid,{method:'DELETE'})}catch(e){}toast('خرجت من لوحة الشرف');honorPage()})()}
