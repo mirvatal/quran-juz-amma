@@ -560,11 +560,11 @@ let AUTHP=null;
 function sbAuth(){if(SESS&&SESS.at&&SESS.exp>Date.now()/1000+60)return Promise.resolve(SESS);if(AUTHP)return AUTHP;
   const H={apikey:SB.key,'Content-Type':'application/json'};
   AUTHP=(async()=>{try{if(SESS&&SESS.rt){const r=await fetch(SB.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:H,body:JSON.stringify({refresh_token:SESS.rt})});if(r.ok)return sbStore(await r.json())}
-    const r=await fetch(SB.url+'/auth/v1/signup',{method:'POST',headers:H,body:JSON.stringify({data:{}})});if(!r.ok)throw new Error('auth '+r.status);return sbStore(await r.json())}catch(e){LIVE.ok=false;return null}finally{AUTHP=null}})();return AUTHP}
+    const r=await fetch(SB.url+'/auth/v1/signup',{method:'POST',headers:H,body:JSON.stringify({data:{}})});if(!r.ok){let t='';try{t=await r.text()}catch(_){}LIVE.err='auth '+r.status+' '+t.slice(0,160);throw new Error(LIVE.err)}LIVE.err='';return sbStore(await r.json())}catch(e){LIVE.ok=false;if(!LIVE.err)LIVE.err='net '+(e&&e.message||'');return null}finally{AUTHP=null}})();return AUTHP}
 async function sb(path,opt={}){const s=await sbAuth();if(!s)throw new Error('offline');
   let r;try{r=await fetch(SB.url+'/rest/v1/'+path,{method:opt.method||'GET',headers:Object.assign({apikey:SB.key,Authorization:'Bearer '+s.at,'Content-Type':'application/json'},opt.headers||{}),body:opt.body?JSON.stringify(opt.body):undefined})}catch(e){LIVE.ok=false;throw e}
   if(r.status===401&&!opt.retry){SESS.exp=0;return sb(path,Object.assign({},opt,{retry:1}))}
-  if(!r.ok&&!(opt.ok409&&r.status===409)){LIVE.ok=false;throw new Error(String(r.status))}LIVE.ok=true;const t=await r.text();return t?JSON.parse(t):null}
+  if(!r.ok&&!(opt.ok409&&r.status===409)){LIVE.ok=false;let t='';try{t=await r.text()}catch(_){}LIVE.err='db '+r.status+' '+path.split('?')[0]+' '+t.slice(0,160);throw new Error(LIVE.err)}LIVE.ok=true;const t=await r.text();return t?JSON.parse(t):null}
 // daily visit counter: once per device per day, no account, no personal data
 (()=>{const t=today();let last=null;try{last=localStorage.getItem('amma-hit')}catch(e){}if(String(last)===String(t))return;
   fetch(SB.url+'/rest/v1/rpc/hit',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:'{}'}).then(r=>{if(r.ok)try{localStorage.setItem('amma-hit',String(t))}catch(e){}}).catch(()=>{})})();
@@ -680,7 +680,8 @@ function raceTrack(id){const rows=raceRows(id),uid=SESS&&SESS.uid,own=uid&&LIVE.
     <div class="trk"><i style="width:${Math.max(2,pct)}%"><span>${ar(pct)}٪</span></i><em>🏁</em></div>
     <div class="small">${r.ok===false?'<span class="warn">⚠ لم يتحقّق: الرسالة معدّلة أو ناقصة</span>، ':''}${r.me?'محدَّث الآن':(r.live?'🟢 ':'')+'آخر تحديث '+esc(fmtT(r.t))}، السرعة ${ar(speed(r).toFixed(1))} آية/يوم، ${eta(r)}${own&&r.live?` <button class="btn alt" style="min-height:32px;padding:2px 10px;font-size:13px" data-act="kick" data-p="${esc(r.player)}">✕ إزالة</button>`:''}</div></div>`}).join('');
   return `${winner?`<p class="win">🏆 الفائز: ${esc(winner.name)}، أتقن الهدف كاملاً ${winner.me?'(أنت! ما شاء الله)':'في '+esc(fmtT(winner.done))}</p>`:''}<div class="race">${track}</div>${rows.length<2?'<p class="small">لا يوجد منافسون بعد: أرسل رابط التحدي لأصدقائك.</p>':''}`}
-function liveStatus(){return LIVE.ok===true?'🟢 متصل: الترتيب يتحدّث تلقائياً كل ٢٠ ثانية، وتقدّمك يُرسَل وحده.':LIVE.ok===false?'⚪ غير متصل الآن: استعمل الطريقة اليدوية في الأسفل، أو حاول لاحقاً.':'… جارٍ الاتصال'}
+function liveHint(){const e=LIVE.err||'';return /anonymous/i.test(e)?'السبب: «الدخول المجهول» غير مفعّل في Supabase. فعّل Allow anonymous sign-ins.':/auth 4/.test(e)?'السبب: رفض Supabase إنشاء الدخول.':/db 404|42P01|does not exist/.test(e)?'السبب: جداول قاعدة البيانات غير موجودة. شغّل ملف الإعداد في SQL Editor.':/db 40[13]|42501|row-level/.test(e)?'السبب: قواعد الحماية رفضت العملية.':/net/.test(e)?'السبب: لا يوجد اتصال بالإنترنت أو الخادم لا يستجيب.':''}
+function liveStatus(){return LIVE.ok===true?'🟢 متصل: الترتيب يتحدّث تلقائياً كل ٢٠ ثانية، وتقدّمك يُرسَل وحده.':LIVE.ok===false?'⚪ غير متصل. '+liveHint()+(LIVE.err?' [رمز: '+LIVE.err+']':''):'… جارٍ الاتصال'}
 function raceBody(){
   const ids=Object.keys(S.ch),opt=sel=>SU.map(s=>`<option value="${s.n}" ${s.n===sel?'selected':''}>${ar(s.n)} ${esc(s.name)}</option>`).join('');
   const forms=`<div class="card"><h3>ابدأ تحدّياً جديداً</h3><p class="small">اختر الهدف، ثم أرسل رابط التحدي لصديقك أو لمجموعتك. أول من يُتقن كل آيات الهدف (بتسميع غيبي) يفوز.</p>
