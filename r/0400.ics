@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//quran-juz-amma//reminder//AR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:amma-daily-0400@mirvatal.github.io
+DTSTAMP:20261205T000000Z
+DTSTART:20261201T040000
+DTEND:20261201T041500
+RRULE:FREQ=DAILY
+SUMMARY:🌙 وِرد حفظ جزء عمّ
+DESCRIPTION:دقائق مع القرآن: درس جديد أو مراجعة
+  اليوم. https://mirvatal.github.io/quran-juz-amma/#learn
+URL:https://mirvatal.github.io/quran-juz-amma/#learn
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:🌙 حان وقت وِرد الحفظ
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

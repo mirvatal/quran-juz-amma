@@ -213,6 +213,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}body.nonav{padding-
 .ml.mh{justify-content:center;border:2px solid color-mix(in srgb,var(--gold) 75%,transparent);border-radius:10px;background:color-mix(in srgb,var(--mint) 10%,transparent);font-size:.9em}
 .ml.mbsm{justify-content:center;font-size:.92em}
 .mband{padding-top:14px}
+.rem label{display:grid;gap:4px;max-width:220px;margin:8px 0}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -791,7 +792,7 @@ function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,
   if(st.t==='end'){const pct2=LS.qn?Math.round(LS.right/LS.qn*100):100,gained=S.pts-LS.pts0;
     body=`<div class="lend"><div class="score">🎉</div><div class="lt">أتممت الدرس!</div>
      <div class="stats2"><div><b>+${ar(gained)}</b><span>نقطة</span></div><div><b>${ar(pct2)}٪</b><span>دقّة الإجابات</span></div><div><b>🔥 ${ar(S.str.cur)}</b><span>أيام متتالية</span></div></div>
-     <p class="small">أُضيفت آيات هذا الدرس إلى مراجعتك المتباعدة، وستعود إليك غداً.</p></div>`;
+     <p class="small">أُضيفت آيات هذا الدرس إلى مراجعتك المتباعدة، وستعود إليك غداً.</p>${S.remSet?'':`<div class="card" style="text-align:start;margin-top:14px">${remCard(true)}</div>`}</div>`;
     foot=lfoot('',`<button class="btn big lgo" data-act="lfinish">متابعة</button>`)}
   app.innerHTML=`<div class="lsn"><div class="lhead"><button class="lx" data-act="lexit" aria-label="خروج من الدرس">✕</button><div class="lbar"><i style="width:${st.t==='end'?100:pct}%"></i></div></div><div class="lbody">${body}</div>${foot}</div>`;
   if(st.t==='learn'&&st.l===0&&!LS.peek&&S.auto)playQ([[st.v.s,st.v.a]]);
@@ -830,6 +831,7 @@ function mePage(){view='me';clearTimeout(qTimer);R=null;stopA();
      <label>بداية الطريق<select class="sel" id="meOrd"><option value="up" ${S.ord==='up'?'selected':''}>من سورة الناس</option><option value="down" ${S.ord!=='up'?'selected':''}>من سورة النبأ</option></select></label></div>
      <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="auto" ${S.auto?'checked':''}> تشغيل صوت الآية تلقائياً</label>
      <div class="row" style="justify-content:flex-start"><button class="btn" type="submit">حفظ</button><button class="btn alt" type="button" data-act="theme">${document.documentElement.dataset.theme==='dark'?'☀️ الوضع الفاتح':'🌙 الوضع الليلي'}</button></div></form></div>
+   <div class="card"><h3>⏰ تذكير يومي</h3>${remCard(false)}</div>
    <div class="card"><h3>📲 التطبيق على هاتفك</h3><div class="row" style="justify-content:flex-start" id="pwaRow"></div></div>
    <div class="card"><h3>المزيد</h3><div class="row" style="justify-content:flex-start"><button class="btn alt" data-go="honor">🏅 لوحة الشرف</button><button class="btn alt" data-go="mushaf:582">📄 المصحف (صفحات جزء عمّ)</button><button class="btn alt" data-go="mut">🧩 المتشابهات</button><button class="btn alt" data-go="privacy">🔒 الخصوصية وبياناتك</button></div>
     <p class="small" style="margin-top:12px">التلاوة: الشيخ سعد الغامدي · الرسم العثماني: مجمع الملك فهد · مجاني بلا إعلانات، صدقة جارية</p></div>
@@ -903,6 +905,19 @@ async function layoutPage(vs,mode){const box=$('#mlines');if(!box)return;try{awa
   if(MS.focus){const ws=box.querySelectorAll(`.w[data-k="${MS.focus}"]`);ws.forEach(e=>e.classList.add('focus'));if(ws[0])ws[0].scrollIntoView({block:'center'})}}
 function mushafReveal(k){const mode=S.mmode||'show';if(mode!=='show'){MS.rev[k]=1;document.querySelectorAll(`#mlines .w[data-k="${k}"]`).forEach(e=>{e.classList.remove('hw');e.textContent=e.dataset.t})}
   const [s,a]=k.split(':').map(Number);playQ([[s,a]])}
+
+/* ---------- DAILY REMINDER ---------- */
+function remCard(compact){const t=S.remT||'20:00',opts=[];for(let h=0;h<24;h++)for(const m of ['00','30']){const v=String(h).padStart(2,'0')+':'+m;opts.push(`<option value="${v}" ${v===t?'selected':''}>${ar((h%12||12)+':'+m)} ${h<12?'صباحاً':'مساءً'}</option>`)}
+  return `<div class="rem">${compact?'<b>⏰ ذكّرني كل يوم</b>':''}<label class="small">وقت التذكير<select class="sel" id="remT">${opts.join('')}</select></label>
+   <div class="row" style="justify-content:flex-start"><button class="btn" data-act="remics">📅 أضِف إلى تقويم الهاتف</button><button class="btn alt" data-act="remg">تقويم Google</button></div>
+   <p class="small">يُضاف موعد يومي متكرّر إلى تقويمك، فينبّهك هاتفك في الوقت الذي تختاره، حتى والموقع مغلق. يبقى التذكير في تقويمك أنت، ولا يُرسل الموقع أي شيء. ولإيقافه احذف الموعد من التقويم.</p></div>`}
+function remTime(){const el=$('#remT');const t=el?el.value:(S.remT||'20:00');S.remT=t;S.remSet=1;save();return t}
+function remIcs(){const t=remTime().replace(':','');const a=document.createElement('a');a.href='r/'+t+'.ics';a.download='wird-juz-amma.ics';document.body.appendChild(a);a.click();a.remove();toast('افتح الملف ثم اختر «إضافة» في التقويم')}
+function remGoogle(){const t=remTime(),[h,m]=t.split(':').map(Number),d=new Date();d.setDate(d.getDate()+(d.getHours()*60+d.getMinutes()>=h*60+m?1:0));
+  const f=(dt,hh,mm)=>dt.getFullYear()+String(dt.getMonth()+1).padStart(2,'0')+String(dt.getDate()).padStart(2,'0')+'T'+String(hh).padStart(2,'0')+String(mm).padStart(2,'0')+'00';
+  const e=new Date(d.getTime());const em=m+15;let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){}
+  const u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('🌙 وِرد حفظ جزء عمّ')+'&details='+encodeURIComponent('دقائق مع القرآن: درس جديد أو مراجعة اليوم.\n'+'https://'+SITE+'/#learn')+'&dates='+f(d,h,m)+'/'+f(e,h+Math.floor(em/60),em%60)+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+(tz?'&ctz='+encodeURIComponent(tz):'');
+  window.open(u,'_blank','noopener')}
 
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
@@ -1099,6 +1114,8 @@ document.addEventListener('click',e=>{
   if(act==='theme'){const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;S.theme=d;save();bar();const b=$('#backBtn');if(b)b.hidden=NAV.length<2;drawWaves()}
   if(act==='rvshow'){RV.show=true;drawRV();const [s1,a1]=RV.list[RV.i].split(':').map(Number);playQ([[s1,a1]])}
   if(act==='rvfl'){RV.fl=!RV.fl;drawRV()}
+  if(act==='remics')remIcs();
+  if(act==='remg')remGoogle();
   if(act==='mpg')mushafTurn(+a.dataset.d);
   if(act==='mmode'){S.mmode=a.dataset.m;save();mushafPage(MS.p)}
   if(act==='mplay'){const vs=V.filter(v=>MPG[v.g][0]===MS.p);playQ(vs.flatMap(v=>v.a===1?[[v.s,0],[v.s,1]]:[[v.s,v.a]]))}
