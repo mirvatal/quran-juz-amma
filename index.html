@@ -149,6 +149,11 @@ table.lb tr.top td{font-weight:800}
 .ovl{position:fixed;inset:0;z-index:70;background:rgba(20,35,33,.55);display:grid;place-items:center;padding:14px;animation:fadein .25s}
 .modal{background:var(--card);border-radius:22px;padding:18px;width:min(520px,100%);max-height:94vh;overflow:auto;display:grid;gap:12px;box-shadow:0 20px 60px #0004}
 .modal h3{margin:0;font-size:20px}.cprev img{width:100%;border-radius:12px;box-shadow:var(--shadow);display:block;min-height:120px;background:var(--ind2)}
+.guide{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.guide summary{cursor:pointer;font-weight:800;font-size:17px;padding:6px 0;color:var(--ind)}:root[data-theme=dark] .guide summary{color:var(--mint)}
+.gcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:12px 0}
+.gc{background:var(--ind2);border-radius:16px;padding:12px 14px}.gc h4{margin:0 0 4px;font-size:17px}.gc .gl{margin:0 0 6px}.gc ul,.gc ol{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:15px}
+.gnote{margin:8px 0;font-size:15px;background:var(--mint2);border-radius:12px;padding:8px 12px}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -602,6 +607,28 @@ function honorPage(){view='honor';clearTimeout(qTimer);R=null;stopA();HON.list=n
    <div class="tabs"><button class="tab ${HON.by==='pts'?'on':''}" data-act="honBy" data-b="pts">الأكثر نقاطاً</button><button class="tab ${HON.by==='days'?'on':''}" data-act="honBy" data-b="days">الأكثر مداومة</button><button class="tab ${HON.by==='mastered'?'on':''}" data-act="honBy" data-b="mastered">الأكثر حفظاً</button></div>
    <div class="card" id="honList">${honorTable()}</div></div></section>`;honorLoad()}
 
+/* ---------- GUIDE ---------- */
+function guideHTML(){return `<details class="guide" id="guide" ${S.guideSeen?'':'open'}><summary>❓ ما الفرق بين التحدّي والمسابقة؟ وكيف أشارك؟</summary>
+ <div class="gcols">
+  <div class="gc"><h4>⚔️ تحدّي الحفظ</h4><p class="gl">سباق طويل: <b>من يحفظ السور أولاً؟</b></p>
+   <ul><li>يستمر أياماً أو أسابيع حتى يُتمّ أحدكم الهدف.</li><li>يُحسب من الآيات التي تحفظها فعلاً وتسمّعها غيباً.</li><li>الترتيب <b>يتحدّث تلقائياً</b> أمام الجميع.</li></ul></div>
+  <div class="gc"><h4>🏆 المسابقة</h4><p class="gl">اختبار سريع: <b>من يجيب أفضل وأسرع؟</b></p>
+   <ul><li>جولة واحدة من ٥ إلى ٢٠ سؤالاً، تنتهي في دقائق.</li><li>الجميع يحصلون على الأسئلة نفسها.</li><li>كل مشارك يرسل نتيجته في المجموعة، والمشرف يرتّبها في «لوحة النتائج».</li></ul></div>
+ </div>
+ <div class="gcols">
+  <div class="gc"><h4>✨ إنشاء تحدٍّ: إن كنت أنت صاحب الفكرة</h4><ol>
+   <li>اضغط «⚔️ تحدّي الحفظ»، واختر السور التي ستتسابقون في حفظها، واكتب اسمك.</li>
+   <li>اضغط «أنشئ التحدي»، فتصبح <b>مشرفه</b>: تستطيع إزالة أي اسم غير لائق.</li>
+   <li>اضغط «📋 نسخ الدعوة» وأرسلها في الواتساب لمن تريد.</li></ol></div>
+  <div class="gc"><h4>🤝 الانضمام إلى تحدٍّ: إن وصلتك دعوة</h4><ol>
+   <li>اضغط الرابط الذي في رسالة الدعوة.</li>
+   <li>اكتب اسمك (اسم مستعار يكفي)، واضغط «انضمّ».</li>
+   <li>احفظ كالمعتاد من «ورد اليوم»، وتقدّمك يظهر للجميع وحده.</li></ol></div>
+ </div>
+ <p class="gnote">💡 <b>إنشاء التحدي</b> يبدأ سباقاً جديداً، و<b>مشاركته</b> تعني إرسال رابطه ليدخل غيرك. لا تنشئ تحدّياً جديداً إن وصلتك دعوة، بل اضغط رابطها لتنضمّ إلى أصحابك. ويمكنك أن تشارك في أكثر من تحدٍّ في الوقت نفسه.</p>
+ <p class="gnote">✅ يُحسب التقدّم من الآيات التي تضغط عليها «أتقنتها» بعد التسميع الغيبي، فكن أميناً مع نفسك.</p>
+ <button class="btn alt" data-act="guideOk">فهمت ✓</button></details>`}
+
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
   view='mut';clearTimeout(qTimer);R=null;stopA();
@@ -639,7 +666,7 @@ function contest(tab){
     <textarea class="inp" id="paste" placeholder="الصق رسائل النتائج هنا">${esc(CT.paste)}</textarea><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn hot" data-act="rank">رتّب النتائج</button><button class="btn alt" data-act="clearPaste">مسح</button></div></div><div id="lbOut"></div>`;
   if(CT.tab==='race')body=raceBody();
   if(CT.tab==='practice')body=`<div class="card"><h3>تدرّب وحدك</h3><form class="form" id="pracF"><div class="two"><label>من سورة<select class="sel" id="pa">${opt(CT.pa||105)}</select></label><label>إلى سورة<select class="sel" id="pb2">${opt(CT.pb||114)}</select></label></div><button class="btn big" type="submit">ابدأ ١٠ أسئلة</button></form></div>`;
-  app.innerHTML=`<section class="band"><div class="wrap"><div class="shead"><span class="t">المسابقة الجماعية</span><span class="small">بلا حسابات: رمز واحد، نفس الأسئلة للجميع، والنتائج عبر الواتساب</span></div>
+  app.innerHTML=`<section class="band"><div class="wrap"><div class="shead"><span class="t">التحدّيات والمسابقات</span><span class="small">احفظ مع أصدقائك وعائلتك وحلقتك</span></div>${guideHTML()}
    <div class="tabs">${T.map(t=>`<button class="tab ${t[0]===CT.tab?'on':''}" data-ct="${t[0]}">${t[1]}</button>`).join('')}</div><div id="pane">${body}</div></div></section>`;
   if(CT.tab==='board'&&CT.paste)rank();
   if(CT.tab==='race')liveStart();
@@ -793,6 +820,7 @@ document.addEventListener('click',e=>{
   if(act==='theme'){const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;S.theme=d;save();bar();const b=$('#backBtn');if(b)b.hidden=NAV.length<2;drawWaves()}
   if(act==='rvshow'){RV.show=true;drawRV();const [s1,a1]=RV.list[RV.i].split(':').map(Number);playQ([[s1,a1]])}
   if(act==='rvfl'){RV.fl=!RV.fl;drawRV()}
+  if(act==='guideOk'){S.guideSeen=1;save();const g=$('#guide');if(g)g.open=false;g&&g.scrollIntoView({block:'nearest'})}
   if(act==='honBy'){HON.by=a.dataset.b;honorPage()}
   if(act==='honOut'){S.honor=0;save();(async()=>{try{const x=await sbAuth();if(x)await sb('players?id=eq.'+x.uid,{method:'DELETE'})}catch(e){}toast('خرجت من لوحة الشرف');honorPage()})()}
   if(act==='kick'){if(a.dataset.sure){const pl=a.dataset.p,id=S.cur;sb(`challenge_progress?code=eq.${encodeURIComponent(id)}&player=eq.${encodeURIComponent(pl)}`,{method:'DELETE'}).then(()=>liveFetch(id)).then(()=>liveRepaint(id)).catch(()=>toast('تعذّرت الإزالة'))}else{a.dataset.sure=1;a.textContent='تأكيد الإزالة؟'}}
