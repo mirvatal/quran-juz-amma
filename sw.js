@@ -1,4 +1,4 @@
-const C='amma-v23',CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
+const C='amma-v24',CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
  'f/tajawal-arabic-400-normal.woff2','f/tajawal-arabic-500-normal.woff2','f/tajawal-arabic-700-normal.woff2','f/tajawal-arabic-800-normal.woff2',
  'f/tajawal-latin-400-normal.woff2','f/tajawal-latin-500-normal.woff2','f/tajawal-latin-700-normal.woff2','f/tajawal-latin-800-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)));self.skipWaiting()});

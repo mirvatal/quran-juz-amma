@@ -283,6 +283,8 @@ body::before{opacity:1;background:radial-gradient(50vmax 40vmax at 95% 0%,color-
 .garden{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow);display:grid;gap:4px;margin-bottom:4px}
 .garden b{font-size:15px}.trees{font-size:18px;line-height:1.5;letter-spacing:1px;word-break:break-all}.trees i{font-style:normal;color:var(--line);font-size:18px}
 .lend .score{line-height:1}
+:root[data-theme=dark] .masc [fill="#5B3FD6"]{fill:#9D87FF}:root[data-theme=dark] .masc [fill="#7C5CF0"]{fill:#C2B4FF}:root[data-theme=dark] .masc circle[stroke]{stroke:#C2B4FF}:root[data-theme=dark] .masc .glow{fill:#FFE27A}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .masc [fill="#5B3FD6"]{fill:#9D87FF}:root:not([data-theme=light]) .masc [fill="#7C5CF0"]{fill:#C2B4FF}}
 .fmsg.frow{display:flex;gap:10px;align-items:center}
 .opt.ok{background:color-mix(in srgb,var(--ok) 18%,transparent)}
 .who.on,.famrow.on{border-color:var(--ind);outline-color:var(--ind)}
