@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
+<script>try{var th=JSON.parse(localStorage.getItem("amma-hifz-v1")||"{}").theme;document.documentElement.dataset.theme=th==="dark"?"dark":"light"}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حفظ جزء عمّ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -27,9 +28,9 @@
    COLOUR and TYPE: deep indigo field, mint support, coral spark; KFGQPC Hafs for ayat, Tajawal for UI
    LAYOUT: sticky bar, hero with progress + contest call, surah grid, surah view in 4 steps, contest hall in 4 tabs */
 :root{color-scheme:light dark;--patop:.4;
---bg:light-dark(#f2f6f4,#0f1b1a);--ink:light-dark(#20393a,#e4eeeb);--mute:light-dark(#5e7572,#9fb5b0);
---ind:light-dark(#3f6e6a,#1c3431);--ind2:light-dark(#e5eeea,#1a2b29);--mint:#4f8f80;--mint2:light-dark(#e1eee8,#163029);
---coral:#b97c4f;--gold:#cfa75a;--line:light-dark(#d6e2dd,#26403c);--card:light-dark(#fbfdfc,#132422);--ok:#4f9a74;--bad:#b86b63;
+--bg:light-dark(#f2f6f4,#15221f);--ink:light-dark(#20393a,#eef5f2);--mute:light-dark(#5e7572,#b3c7c2);
+--ind:light-dark(#3f6e6a,#1c3431);--ind2:light-dark(#e5eeea,#2a403c);--mint:#4f8f80;--mint2:light-dark(#e1eee8,#1f3b34);
+--coral:#b97c4f;--gold:#cfa75a;--line:light-dark(#d6e2dd,#4a6863);--card:light-dark(#fbfdfc,#1d302c);--ok:#4f9a74;--bad:#b86b63;
 --shadow:0 1px 2px rgba(31,58,56,.05),0 10px 28px rgba(47,93,98,.07)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--patop:.16}}:root[data-theme=dark]{--patop:.16}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -72,7 +73,7 @@ h2.sec{font-size:22px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:10px;align
 .shead{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:14px}
 .shead .n{font-family:JQuran,serif;font-size:clamp(34px,5vw,46px);line-height:1.4}.shead .t{font-size:clamp(28px,4.5vw,40px);font-weight:800;line-height:1.15}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
-.tab{min-height:44px;padding:8px 16px;border-radius:12px;background:var(--ind2);font-weight:700}.tab.on{background:var(--ind);color:#fff}
+.tab{min-height:44px;padding:8px 16px;border-radius:12px;background:var(--ind2);font-weight:700}.tab.on{background:var(--ind);color:#fff}:root[data-theme=dark] .tab.on{background:var(--mint)}
 .tip{background:var(--mint2);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:15px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .vlist{display:grid;gap:8px}
@@ -92,11 +93,11 @@ h2.sec{font-size:22px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:10px;align
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
 .small{font-size:14px;color:var(--mute)}
 .opts{display:grid;gap:10px;margin-top:14px}
-.opt{background:var(--ind2);border:2px solid transparent;border-radius:16px;padding:8px 16px;min-height:56px;font-family:JQuran,serif;font-size:clamp(22px,3.2vw,28px);line-height:2}
+.opt{background:var(--ind2);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:8px 16px;min-height:56px;font-family:JQuran,serif;font-size:clamp(22px,3.2vw,28px);line-height:2}
 .opt.ui{font-family:Tajawal,sans-serif;font-size:20px;font-weight:700}
 .opt:hover{border-color:var(--mint)}.opt.ok{background:#4f9a7433;border-color:var(--ok)}.opt.no{background:#b86b6326;border-color:var(--bad)}
 .tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
-.tile{background:var(--ind2);border-radius:12px;padding:4px 14px;min-height:48px;font-family:JQuran,serif;font-size:clamp(21px,3vw,26px);line-height:1.9}
+.tile{background:var(--ind2);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:4px 14px;min-height:48px;font-family:JQuran,serif;font-size:clamp(21px,3vw,26px);line-height:1.9}
 .tile.used{opacity:.25;pointer-events:none}
 .built{min-height:70px;border:2px dashed var(--line);border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
 .built .tile{background:var(--mint2)}
@@ -214,7 +215,7 @@ const mastered=()=>V.filter(v=>S.m[key(v)]===1).length;
 const full=n=>{const s=sst(n);return s.rep&&s.game>=70&&s.test};
 const stars=n=>{const s=sst(n);return [s.rep,s.game>=70?1:0,s.test].map(x=>x?'★':'<span class=off>★</span>').join('')};
 async function copyText(t,btn){try{await navigator.clipboard.writeText(t);toast('تم النسخ ✓ — الصقه في الواتساب')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'تم النسخ ✓':'انسخ النص يدوياً من المربع')}}
-function bar(){$('#bar').innerHTML=`<button class="chip back" id="backBtn" data-act="back" ${NAV.length<2?'hidden':''} aria-label="رجوع إلى الشاشة السابقة">→ رجوع</button><button class="chip" data-go="home">⌂ الرئيسية</button><button class="chip" data-go="today">📿 ورد اليوم</button><button class="chip" data-go="today" aria-label="أيام متتالية">🔥 ${ar(S.str?S.str.cur:0)}</button><button class="chip" data-go="contest">🏆 المسابقة</button><button class="chip" data-go="mut">المتشابهات</button><span class="sp"></span><span class="chip">★ <b>${ar(S.pts)}</b></span><span class="chip">${lvl()}</span>`}
+function bar(){$('#bar').innerHTML=`<button class="chip back" id="backBtn" data-act="back" ${NAV.length<2?'hidden':''} aria-label="رجوع إلى الشاشة السابقة">→ رجوع</button><button class="chip" data-go="home">⌂ الرئيسية</button><button class="chip" data-act="theme" aria-label="تبديل الوضع الليلي">${document.documentElement.dataset.theme==="dark"?"☀️ فاتح":"🌙 ليلي"}</button><button class="chip" data-go="today">📿 ورد اليوم</button><button class="chip" data-go="today" aria-label="أيام متتالية">🔥 ${ar(S.str?S.str.cur:0)}</button><button class="chip" data-go="contest">🏆 المسابقة</button><button class="chip" data-go="mut">المتشابهات</button><span class="sp"></span><span class="chip">★ <b>${ar(S.pts)}</b></span><span class="chip">${lvl()}</span>`}
 
 /* ---------- HOME ---------- */
 function home(){
@@ -682,6 +683,7 @@ document.addEventListener('click',e=>{
   if(act==='clearPaste'){CT.paste='';CT.pick=null;contest('board')}
   if(act==='copyRank')copyText(CT.rankTxt,a);
   if(act==='back'){stopA();back()}
+  if(act==='theme'){const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;S.theme=d;save();bar();const b=$('#backBtn');if(b)b.hidden=NAV.length<2;drawWaves()}
   if(act==='rvshow'){RV.show=true;drawRV();const [s1,a1]=RV.list[RV.i].split(':').map(Number);playQ([[s1,a1]])}
   if(act==='rvfl'){RV.fl=!RV.fl;drawRV()}
   if(act==='rec')recStart(k);
