@@ -239,6 +239,14 @@ body:has(.lsn) .pvbar,body:has(.onb) .pvbar{display:none}
 .kid body{font-size:18px}.kid .q,.kid .lq{font-size:1.25em}.kid .btn{font-size:1.08em;padding-block:14px}.kid .small{font-size:15px}
 .kid .bnav{grid-template-columns:repeat(3,1fr)}
 .rl{display:grid;gap:4px;margin:8px 0}.rprev{background:var(--ind2);border-radius:12px;padding:8px 12px;font-weight:700;margin:8px 0}
+.accs{display:grid;gap:10px;margin:14px 0}
+.acc{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.acc>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;min-height:64px}.acc>summary::-webkit-details-marker{display:none}
+.acc .ai{font-size:24px;width:40px;height:40px;display:grid;place-items:center;background:var(--ind2);border-radius:12px;flex:none}
+.acc .at{flex:1;display:grid;gap:2px}.acc .at b{font-size:16px}.acc .ac{font-size:24px;color:var(--mute);transition:transform .2s}.acc[open] .ac{transform:rotate(-90deg)}
+.acc .ab{padding:0 16px 16px;border-top:1px solid var(--line);padding-top:12px}
+.stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 0}.stats4 div{background:var(--ind2);border-radius:14px;padding:10px 4px;display:grid;text-align:center}.stats4 b{font-size:18px}.stats4 span{font-size:12px;color:var(--mute)}
+.inl{margin-top:12px}.inl>summary{cursor:pointer;font-weight:700;color:var(--mint);padding:6px 0}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -854,24 +862,33 @@ function nodeTap(t,n,i){const nodes=pathNodes(),x=nodes.find(y=>y.t===t&&y.n===n
 
 function toMap(){NAV.length=1;NAV[0]='learn';try{history.replaceState(null,'','#learn')}catch(e){}show('learn')}
 /* ---------- ME ---------- */
+const MEO={};
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.me)MEO[d.dataset.me]=d.open},true);
+const acc=(id,ic,t,sum,body)=>`<details class="acc" data-me="${id}" ${MEO[id]?'open':''}><summary><span class="ai">${ic}</span><span class="at"><b>${t}</b><span class="small">${sum}</span></span><span class="ac" aria-hidden="true">‹</span></summary><div class="ab">${body}</div></details>`;
+function remSum(){if(S.remP&&S.remP.until>today()&&(S.remMode||'prayer')==='prayer')return 'بعد صلاة '+PRN[S.remP.p]+' ✓';if(S.remSet&&S.remMode==='fixed'&&S.remT){const [h,m]=S.remT.split(':').map(Number);return ar((h%12||12)+':'+String(m).padStart(2,'0'))+' '+(h<12?'صباحاً':'مساءً')+' ✓'}return S.remSet?'مضاف إلى تقويمك ✓':'غير مفعّل بعد'}
 function mePage(){view='me';clearTimeout(qTimer);R=null;stopA();
-  const done=SU.filter(s=>sst(s.n).test),all=done.length===SU.length;
-  app.innerHTML=`<section class="band"><div class="wrap" style="max-width:760px"><div class="shead"><span class="t">👤 حسابي</span><span class="small">المستوى: ${lvl()}</span></div>
-   ${famCard()}
-   <div class="card">${streakCard(false)}${calendar()}<p class="small">كل يوم تجمع فيه ${ar(GOAL)} نقطة يُحسب يوم مداومة. وكل يومي مداومة تكسب يوم سماح ❄️ يُدّخر بلا حدّ، ويحمي سلسلتك تلقائياً إن فاتك يوم. ولا تُحذف نقاطك أبداً.</p></div>
-   <div class="card"><h3>📊 إنجازك</h3><div class="stats2"><div><b>${ar(mastered())}</b><span>آية من ٥٦٤</span></div><div><b>${ar(done.length)}</b><span>سورة من ٣٧</span></div><div><b>★ ${ar(S.pts)}</b><span>نقطة</span></div></div><div class="meter" style="margin-top:10px"><i style="width:${mastered()/564*100}%"></i></div></div>
-   <div class="card"><h3>🎓 شهاداتي</h3>${done.length?`<div class="row" style="justify-content:flex-start">${all?`<button class="btn hot" data-act="cert" data-n="0">🎓 جزء عمّ كاملاً</button>`:''}${done.map(s=>`<button class="btn alt" data-act="cert" data-n="${s.n}">${esc(s.name)}</button>`).join('')}</div>`:'<p class="small">أتمم أول سورة على الطريق (الدروس ثم التسميع) لتحصل على أول شهادة.</p>'}</div>
-   <div class="card"><h3>⚙️ الإعدادات</h3><form class="form" id="meF" style="max-width:none">
+  const done=SU.filter(s=>sst(s.n).test),all=done.length===SU.length,fam=PROF.list.length,nm=(S.name||'').trim();
+  const d=S.bk?Math.max(0,today()-S.bk):null;
+  app.innerHTML=`<section class="band"><div class="wrap" style="max-width:760px"><div class="shead">${fam?avatar(PROF.cur,40):''}<span class="t">${fam&&nm?esc(nm):'👤 حسابي'}</span><span class="small">المستوى: ${lvl()}</span></div>
+   <div class="card">${streakCard(false)}
+    <div class="stats4"><div><b>${ar(mastered())}</b><span>آية من ٥٦٤</span></div><div><b>${ar(done.length)}</b><span>سورة من ٣٧</span></div><div><b>★ ${ar(S.pts)}</b><span>نقطة</span></div><div><b>📿 ${nf(ltToday())}</b><span>حرفاً اليوم</span></div></div>
+    <div class="meter" style="margin-top:10px"><i style="width:${mastered()/564*100}%"></i></div>
+    <details class="inl"><summary>📅 تقويم المداومة وأيام السماح</summary>${calendar()}<p class="small">كل يوم تجمع فيه ${ar(GOAL)} نقطة (أو تراجع ٣ آيات في دقيقة) يُحسب يوم مداومة. وكل يومي مداومة تكسب يوم سماح ❄️ يُدّخر بلا حدّ، ويحمي سلسلتك تلقائياً إن فاتك يوم. ولا تُحذف نقاطك أبداً.</p></details></div>
+   <div class="accs">
+   ${acc('fam','👨‍👩‍👧‍👦','العائلة',fam?(fam===2?'فردان':ar(fam)+' '+(fam<=10?'أفراد':'فرداً'))+' على هذا الهاتف':'أضِف أهل بيتك، لكلٍّ تقدّمه',famCard().replace(/^<div class="card"><h3>[^<]*<\/h3>/,'').replace(/<\/div>$/,''))}
+   ${acc('cert','🎓','شهاداتي',done.length?(done.length===1?'شهادة واحدة':done.length===2?'شهادتان':ar(done.length)+' '+(done.length<=10?'شهادات':'شهادة')):'لا شهادات بعد',`${done.length?`<div class="row" style="justify-content:flex-start">${all?`<button class="btn hot" data-act="cert" data-n="0">🎓 جزء عمّ كاملاً</button>`:''}${done.map(s=>`<button class="btn alt" data-act="cert" data-n="${s.n}">${esc(s.name)}</button>`).join('')}</div>`:'<p class="small">أتمم أول سورة على الطريق (الدروس ثم التسميع) لتحصل على أول شهادة.</p>'}`)}
+   ${acc('rem','⏰','تذكير يومي',remSum(),remCard(false))}
+   ${acc('let','📿','حروف القرآن التي قرأتها','المجموع: '+nf(S.ltAll||0),`<div class="stats2" style="grid-template-columns:1fr 1fr"><div><b>${nf(ltToday())}</b><span>اليوم</span></div><div><b>${nf(S.ltAll||0)}</b><span>منذ بدأت</span></div></div><p class="small">${HAD1}</p><p class="small" style="opacity:.8">العدد تقريبي: تُحسب حروف كل آية تحفظها في درس أو تسمّعها أو تراجعها.</p>`)}
+   ${acc('bk','💾','نسخة احتياطية',d===null?'لم تحفظ نسخة بعد':d===0?'آخر نسخة: اليوم ✓':'آخر نسخة: قبل '+ar(d)+' '+(d===1?'يوم':d===2?'يومين':d<=10?'أيام':'يوماً'),bkCard())}
+   ${acc('set','⚙️','الإعدادات','الاسم، والتلاوة، والوضع الليلي',`<form class="form" id="meF" style="max-width:none">
      <label>اسمك المستعار (للتحدّيات والشهادات)<input class="inp" id="meName" maxlength="30" value="${esc(S.name)}"></label>
      <div class="two"><label>سرعة التلاوة<select class="sel" id="rate">${[.75,1,1.25].map(k=>`<option value="${k}" ${k===S.rate?'selected':''}>${k===1?'عادية':k<1?'أبطأ':'أسرع'}</option>`).join('')}</select></label>
      <label>بداية الطريق<select class="sel" id="meOrd"><option value="up" ${S.ord==='up'?'selected':''}>من سورة الناس</option><option value="down" ${S.ord!=='up'?'selected':''}>من سورة النبأ</option></select></label></div>
      <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="auto" ${S.auto?'checked':''}> تشغيل صوت الآية تلقائياً</label>
-     <div class="row" style="justify-content:flex-start"><button class="btn" type="submit">حفظ</button><button class="btn alt" type="button" data-act="theme">${document.documentElement.dataset.theme==='dark'?'☀️ الوضع الفاتح':'🌙 الوضع الليلي'}</button></div></form></div>
-   <div class="card"><h3>📿 حروف القرآن التي قرأتها</h3><div class="stats2" style="grid-template-columns:1fr 1fr"><div><b>${nf(ltToday())}</b><span>اليوم</span></div><div><b>${nf(S.ltAll||0)}</b><span>منذ بدأت</span></div></div><p class="small">${HAD1}</p><p class="small" style="opacity:.8">العدد تقريبي: تُحسب حروف كل آية تحفظها في درس أو تسمّعها أو تراجعها.</p></div>
+     <div class="row" style="justify-content:flex-start"><button class="btn" type="submit">حفظ</button><button class="btn alt" type="button" data-act="theme">${document.documentElement.dataset.theme==='dark'?'☀️ الوضع الفاتح':'🌙 الوضع الليلي'}</button></div></form>`)}
+   ${acc('app','📲','التطبيق على هاتفك','التثبيت والعمل بلا إنترنت','<div class="row" style="justify-content:flex-start" id="pwaRow"></div>')}
+   </div>
    <div class="card">${shareCard()}</div>
-   <div class="card"><h3>💾 نسخة احتياطية</h3>${bkCard()}</div>
-   <div class="card"><h3>⏰ تذكير يومي</h3>${remCard(false)}</div>
-   <div class="card"><h3>📲 التطبيق على هاتفك</h3><div class="row" style="justify-content:flex-start" id="pwaRow"></div></div>
    <div class="card"><h3>المزيد</h3><div class="row" style="justify-content:flex-start"><button class="btn alt" data-go="honor">🏅 لوحة الشرف</button><button class="btn alt" data-go="mushaf:582">📄 المصحف (صفحات جزء عمّ)</button><button class="btn alt" data-go="mut">🧩 المتشابهات</button><button class="btn alt" data-go="privacy">🔒 الخصوصية وبياناتك</button></div>
     <p class="small" style="margin-top:12px">التلاوة: الشيخ سعد الغامدي · الرسم العثماني: مجمع الملك فهد · مجاني بلا إعلانات، صدقة جارية</p></div>
   </div></section>`}
