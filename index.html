@@ -249,6 +249,11 @@ body:has(.lsn) .pvbar,body:has(.onb) .pvbar{display:none}
 .inl{margin-top:12px}.inl>summary{cursor:pointer;font-weight:700;color:var(--mint);padding:6px 0}
 .opt.lng{font-size:clamp(19px,2.6vw,23px);line-height:1.9;text-align:start}
 .tile.lng{flex-basis:100%;font-size:clamp(19px,2.6vw,23px);text-align:start}
+.ordb{min-height:3.2em;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;padding:10px;border:2px dashed var(--line);border-radius:16px}
+.ordb .caret{width:3px;height:1.6em;background:var(--ind);border-radius:2px;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
+.tile.ok{background:color-mix(in srgb,var(--ok) 22%,var(--card));border-color:var(--ok)}
+.tile.hint{outline:3px solid var(--gold);animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.07)}}
+.tile.shake{animation:shk .35s;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -531,7 +536,7 @@ function finishRound(){
 
 /* ---------- TEST ---------- */
 function drawTest(n){TS={n,show:{},fl:{},ok:{}};
-  $('#pane').innerHTML=`<div class="tip">🎤 <b>تسميع السورة:</b> سمّع كل آية بصوتك دون نظر، ثم اضغط «تحقّق» لتسمع القارئ وترى النص، وقيّم نفسك بصدق. حين تُتقن كل الآيات في هذه الجلسة تنال الكأس 🏆 والشهادة.</div><div class="tv" id="tv"></div><div class="row" style="margin-top:14px" id="tres"></div>`;drawTV()}
+  $('#pane').innerHTML=`<div class="tip">🎤 <b>تسميع السورة:</b> سمّع كل آية بصوتك دون نظر، ثم اضغط «تحقّق» لتسمع القارئ وترى النص، وقيّم نفسك بصدق. بعد أن تُتقن كل الآيات، رتّب كلمات السورة لتثبت حفظك، فتنال الكأس 🏆 والشهادة.</div><div class="tv" id="tv"></div><div class="row" style="margin-top:14px" id="tres"></div>`;drawTV()}
 function drawTV(){
   const vs=vsOf(TS.n);
   $('#tv').innerHTML=vs.map(v=>{const k=key(v),st=TS.ok[k];return `<div class="vc ${st===1?'good':st===0?'redo':''}" data-k="${k}"><span class="small">${ar(v.a)}</span>
@@ -539,7 +544,7 @@ function drawTV(){
     <div class="acts"><button class="btn alt" data-act="fl" data-k="${k}">الحرف الأول</button><button class="btn alt" data-act="show" data-k="${k}">🔊 تحقّق</button><button class="btn" style="background:var(--ok)" data-act="good" data-k="${k}">✓ أتقنتها</button><button class="btn" style="background:var(--bad)" data-act="redo" data-k="${k}">↻ أخطأت</button>${recBtn(k)}</div>${cmpPanel(k)}</div>`}).join('');
   drawWaves();
   const all=vs.every(v=>TS.ok[key(v)]===1),bad=vs.filter(v=>TS.ok[key(v)]===0);
-  $('#tres').innerHTML=all?`<button class="btn big hot" data-act="finishTest">استلم النجمة الثالثة ★</button>`:bad.length?`<span class="small">أخطأت في ${ar(bad.length)}: كرّرها ثم أعد تقييمها</span><button class="btn alt" data-act="redoBad">كرّر الآية ${ar(bad[0].a)}</button>`:'';
+  $('#tres').innerHTML=all?`<div class="tip" style="width:100%">أحسنت! بقيت خطوة أخيرة لإثبات الحفظ: رتّب كلمات السورة آيةً آية من ذاكرتك.</div><button class="btn big hot" data-act="ordStart">🧩 الخطوة الأخيرة: رتّب كلمات السورة</button>`:bad.length?`<span class="small">أخطأت في ${ar(bad.length)}: كرّرها ثم أعد تقييمها</span><button class="btn alt" data-act="redoBad">كرّر الآية ${ar(bad[0].a)}</button>`:'';
 }
 
 /* ---------- DAYS · STREAK · FREEZES ---------- */
@@ -833,9 +838,18 @@ async function wipeLocal(){try{for(const k of Object.keys(localStorage))if(k.sta
 
 /* ---------- PATH (Duolingo-style) ---------- */
 S.L=S.L||{};
+/* lesson groups follow meaning: ayat of one scene/argument stay together */
+const SEG={"78": [1, 6, 12, 17, 21, 31, 37], "79": [1, 6, 15, 20, 27, 34, 42], "80": [1, 11, 17, 24, 33], "81": [1, 15, 22], "82": [1, 6, 13], "83": [1, 7, 14, 18, 22, 29], "84": [1, 6, 10, 16, 20], "85": [1, 10, 17], "86": [1, 5, 11], "87": [1, 6, 14], "88": [1, 8, 17, 21], "89": [1, 6, 15, 21, 27], "90": [1, 5, 11], "91": [1, 11], "92": [1, 5, 12], "93": [1, 6], "96": [1, 6, 15], "98": [1, 6]};
+const CHC={};
+function chunks(n){if(CHC[n])return CHC[n];const vs=vsOf(n),st=SEG[n]||[1];return CHC[n]=st.map((a,i)=>vs.filter(v=>v.a>=a&&v.a<(st[i+1]||1e9)))}
 const LSZ=6;
-function chunks(n){const vs=vsOf(n),c=vs.length,k=Math.max(1,Math.ceil(c/LSZ)),out=[];let i=0;for(let j=0;j<k;j++){const sz=Math.floor(c/k)+(j<c%k?1:0);out.push(vs.slice(i,i+sz));i+=sz}return out}
+function chunksV1(n){const vs=vsOf(n),c=vs.length,k=Math.max(1,Math.ceil(c/LSZ)),out=[];let i=0;for(let j=0;j<k;j++){const sz=Math.floor(c/k)+(j<c%k?1:0);out.push(vs.slice(i,i+sz));i+=sz}return out}
 const lkey=(n,i)=>n+':'+i;
+function migrateChunks(){if((S.chv||1)>=2)return;const had=Object.keys(S.L||{}).length;const cov=new Set();
+  for(const su of SU){chunksV1(su.n).forEach((c,i)=>{if(S.L[lkey(su.n,i)])c.forEach(v=>cov.add(key(v)))})}
+  const L={};for(const su of SU){chunks(su.n).forEach((c,i)=>{if(c.every(v=>cov.has(key(v))))L[lkey(su.n,i)]=1})}
+  S.L=L;S.chv=2;if(had)save()}
+migrateChunks();
 function lessonDone(n,i){if(S.L[lkey(n,i)])return true;const ch=chunks(n)[i];return ch.every(v=>S.m[key(v)]===1)||!!sst(n).rep}
 const testDone=n=>!!sst(n).test||!!sst(n).known;
 function pathOrder(){return S.ord==='up'?SU.slice().reverse():SU.slice()}
@@ -1255,6 +1269,32 @@ function todNow(){const now=new Date(),h=now.getHours()+now.getMinutes()/60;let 
 function todApply(){document.documentElement.dataset.tod=todNow()}
 todApply();setInterval(todApply,6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)todApply()});
 
+/* ---------- FINAL PROOF: ORDER THE WORDS OF THE WHOLE SURAH ---------- */
+function ordStart(){stopA();TS.o={i:0,mis:0,tot:0,bad:{},hint:-1};ordDraw();window.scrollTo({top:0})}
+function ordDraw(){const O=TS.o,vs=vsOf(TS.n);if(O.i>=vs.length){ordEnd();return}
+  const v=vs[O.i],w=words(v);if(!O.tiles){O.tiles=shuffle(w.map((t,x)=>({t,x})));O.pos=0;O.used={};O.hint=-1}
+  const prev=O.i?vs[O.i-1]:null,pct=Math.round(O.i/vs.length*100);
+  $('#pane').innerHTML=`<div class="ordp"><div class="meter"><i style="width:${pct}%"></i></div>
+   <div class="row" style="justify-content:space-between;margin:8px 0"><b>🧩 رتّب كلمات الآية ${ar(v.a)} من ${ar(vs.length)}</b><span class="small">أخطاء: ${ar(O.mis)}</span></div>
+   ${prev?`<div class="q" style="opacity:.55;font-size:.8em">${esc(clean(prev.t))} <span class="small">(${ar(prev.a)})</span></div>`:(v.a===1&&TS.n!==9?`<div class="small" style="text-align:center">سورة ${esc(sOf(TS.n).name)}: ابدأ من أول آية</div>`:'')}
+   <div class="built ordb">${w.slice(0,O.pos).map(t=>`<span class="tile">${esc(t)}</span>`).join('')}<span class="caret"></span></div>
+   <div class="tiles">${O.tiles.map((t,j)=>O.used[j]?'':`<button class="tile ${O.hint===j?'hint':''}" data-act="otile" data-j="${j}">${esc(t.t)}</button>`).join('')}</div>
+   <div class="row"><button class="btn alt" data-act="ohint">💡 تلميح (يُحسب خطأً)</button></div></div>`}
+function ordTap(j,el){const O=TS.o,vs=vsOf(TS.n),v=vs[O.i],w=words(v),t=O.tiles[j];if(!t||O.used[j])return;
+  if(t.t===w[O.pos]){O.used[j]=1;O.pos++;O.hint=-1;sfx('tap');
+    if(O.pos>=w.length){O.tot+=w.length;sfx('ok');playQ([[v.s,v.a]]);O.i++;O.tiles=null;setTimeout(()=>{if(TS.o===O&&view==='su')ordDraw()},650);ordDrawDone(w)}else ordDraw()}
+  else{O.mis++;O.bad[key(v)]=1;buzz(false);if(el){el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400)}const m=document.querySelector('.ordp .small');if(m)m.textContent='أخطاء: '+ar(O.mis)}}
+function ordDrawDone(w){const b=document.querySelector('.ordb');if(b)b.innerHTML=w.map(t=>`<span class="tile ok">${esc(t)}</span>`).join('');const ts=document.querySelector('.ordp .tiles');if(ts)ts.innerHTML=''}
+function ordHint(){const O=TS.o,v=vsOf(TS.n)[O.i],w=words(v);const j=O.tiles.findIndex((t,x)=>!O.used[x]&&t.t===w[O.pos]);if(j<0)return;O.hint=j;O.mis++;O.bad[key(v)]=1;ordDraw()}
+function ordEnd(){const O=TS.o,acc=O.tot?Math.max(0,Math.round((1-O.mis/O.tot)*100)):100,pass=acc>=90,bad=Object.keys(O.bad);
+  bad.forEach(k=>mistake(k,'test'));
+  $('#pane').innerHTML=`<div class="stage" style="text-align:center"><div class="score">${pass?mascot(96,'happy'):mascot(84,'sad')}</div>
+   <h3 style="margin:6px 0">${pass?'ما شاء الله! أثبتّ حفظك للسورة':'قريب جداً! تحتاج مراجعة قليلة'}</h3>
+   <p>دقّة الترتيب: <b>${ar(acc)}٪</b>${O.mis?' · الأخطاء: '+ar(O.mis):''}</p>
+   ${bad.length?`<p class="small">${pass?'أُضيفت':'أُضيفت إلى دفتر الأخطاء'} الآيات التي أخطأت فيها: ${bad.map(k=>ar(+k.split(':')[1])).join('، ')}${pass?' إلى دفتر الأخطاء لتراجعها.':''}</p>`:''}
+   ${pass?`<button class="btn big hot" data-act="finishTest">🏆 استلم الكأس والشهادة</button>`:`<p class="small">تحتاج ٩٠٪ أو أكثر. راجع الآيات التي أخطأت فيها ثم أعد المحاولة.</p><div class="row" style="justify-content:center"><button class="btn big hot" data-act="ordStart">↻ أعد الترتيب</button><button class="btn alt" data-go="su:${TS.n}:test">ارجع إلى التسميع</button></div>`}</div>`;
+  if(pass)confetti()}
+
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
   view='mut';clearTimeout(qTimer);R=null;stopA();
@@ -1456,6 +1496,9 @@ document.addEventListener('click',e=>{
   if(act==='onbback'){OB.step=0;onbPage()}
   if(act==='onbdone')onbFinish();
   if(act==='share')shareApp();
+  if(act==='ordStart')ordStart();
+  if(act==='otile')ordTap(+a.dataset.j,a);
+  if(act==='ohint')ordHint();
   if(act==='bdgok'){const o=document.getElementById('bdgOv');if(o)o.remove();if(BQ.length)setTimeout(badgePop,250)}
   if(act==='pswitch')profSwitch(a.dataset.id);
   if(act==='pic'){PF.name=($('#pfName')||{value:PF.name}).value;const was=PF.ic;PF.ic=a.dataset.ic;if(!was||isKidIc(was)!==isKidIc(PF.ic))PF.kid=isKidIc(PF.ic);else PF.kid=!!($('#pfKid')||{}).checked;profPage(PF.step==='edit'?PF.id:'new')}
