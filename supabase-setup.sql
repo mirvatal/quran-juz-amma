@@ -97,3 +97,21 @@ grant select, insert, update, delete on public.challenge_progress to authenticat
 grant select, insert, delete on public.challenges to authenticated;
 grant select, insert, update, delete on public.players to authenticated;
 grant select on public.challenge_progress, public.challenges, public.players to anon;
+
+-- ٧) عدّادات استخدام مجهولة (أرقام يومية مجمّعة فقط، بلا أي معرّف)
+create table if not exists public.stats (
+  day  date not null,
+  kind text not null,
+  n    bigint not null default 0,
+  primary key (day, kind)
+);
+alter table public.stats enable row level security;
+create or replace function public.bump(k text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if k not in ('new','install','start','active','lesson','surah','juz') then return; end if;
+  insert into stats(day, kind, n) values (current_date, k, 1)
+  on conflict (day, kind) do update set n = stats.n + 1;
+end $$;
+revoke all on function public.bump(text) from public;
+grant execute on function public.bump(text) to anon, authenticated;

@@ -373,7 +373,7 @@ const reps=(v,k)=>Array.from({length:k},()=>[v.s,v.a]);
 
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),400)},2200)}
 function confetti(quiet){if(!quiet)sfx('yay');for(let i=0;i<14;i++){const s=document.createElement('span');s.className='fx';s.textContent=pick(['🌸','🌼','✨','🏮','🌙','⭐','🌷']);s.style.left=Math.random()*100+'vw';s.style.top='0';s.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2400)}}
-function addPts(p,el){S.pts+=p;{const h=new Date().getHours();if(h>=3&&h<7)S.fajrW=1}setTimeout(checkBadges,300);trackDay(p);save();bar();liveSoon();if(el&&el.getBoundingClientRect){const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='plus';s.textContent='+'+ar(p);s.style.left=(r.left+r.width/2)+'px';s.style.top=r.top+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
+function addPts(p,el){S.pts+=p;statsActive();{const h=new Date().getHours();if(h>=3&&h<7)S.fajrW=1}setTimeout(checkBadges,300);trackDay(p);save();bar();liveSoon();if(el&&el.getBoundingClientRect){const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='plus';s.textContent='+'+ar(p);s.style.left=(r.left+r.width/2)+'px';s.style.top=r.top+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
 const mastered=()=>V.filter(v=>S.m[key(v)]===1).length;
 const full=n=>{const s=sst(n);return s.rep&&s.game>=70&&s.test};
 const stars=n=>{const s=sst(n);return [s.rep,s.game>=70?1:0,s.test].map(x=>x?'★':'<span class=off>★</span>').join('')};
@@ -736,7 +736,16 @@ async function sb(path,opt={}){const s=await sbAuth();if(!s)throw new Error('off
 // daily visit counter: once per device per day, no account, no personal data
 function sendHit(){const t=today();let last=null;try{last=localStorage.getItem('amma-hit')}catch(e){}if(String(last)===String(t))return;
   fetch(SB.url+'/rest/v1/rpc/hit',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:'{}'}).then(r=>{if(r.ok)try{localStorage.setItem('amma-hit',String(t))}catch(e){}}).catch(()=>{})}
-if(S.privAck)sendHit();
+/* anonymous usage counters: only a +1 per kind per day, no ids */
+function bump(k){if(!S.privAck)return Promise.resolve(false);return fetch(SB.url+'/rest/v1/rpc/bump',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({k})}).then(r=>r.ok).catch(()=>false)}
+function onceDev(k){let o={};try{o=JSON.parse(localStorage.getItem('amma-once')||'{}')}catch(e){}if(o[k])return;bump(k).then(ok=>{if(!ok)return;try{const o2=JSON.parse(localStorage.getItem('amma-once')||'{}');o2[k]=1;localStorage.setItem('amma-once',JSON.stringify(o2))}catch(e){}})}
+function onceProf(k){S.cnt=S.cnt||{};if(S.cnt[k])return;bump(k).then(ok=>{if(ok){S.cnt[k]=1;save()}})}
+function statsCheck(){if(!S.privAck)return;onceDev('new');
+  let sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}if(sa)onceDev('install');
+  if(Object.keys(S.L||{}).length)onceProf('start');if(SU.every(x=>sst(x.n).test))onceProf('juz')}
+function statsActive(){if(!S.privAck)return;const t=String(today());let l=null;try{l=localStorage.getItem('amma-act')}catch(e){}if(l===t)return;bump('active').then(ok=>{if(ok)try{localStorage.setItem('amma-act',t)}catch(e){}})}
+window.addEventListener('appinstalled',()=>onceDev('install'));
+if(S.privAck){sendHit();setTimeout(statsCheck,1500)}
 async function liveJoin(id){if(!parseRace(id))return;try{await sb('challenges',{method:'POST',headers:{Prefer:'return=minimal'},body:{code:id},ok409:true});await liveSync(id);await liveFetch(id);liveRepaint(id)}catch(e){liveRepaint(id)}}
 async function liveSync(id){if(!S.ch[id]||!S.name)return;const s=await sbAuth();if(!s)return;const q=myProg(id);
   await sb('challenge_progress?on_conflict=code,player',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
@@ -802,6 +811,7 @@ function privacyPage(){view='privacy';clearTimeout(qTimer);R=null;stopA();
   ${sec('🎙️ التسجيلات الصوتية',`<p>تسجيلات تسميعك <b>لا تغادر هاتفك أبداً</b>، ولا تُرفع إلى أي مكان، وتُمحى عند إغلاق الصفحة. ولا يُستخدم الميكروفون إلا حين تضغط بنفسك زر التسجيل، بعد أن يطلب المتصفح إذنك.</p>`)}
   ${sec('☁️ ما يُرسَل إلى الخادم، ومتى',`<ul>
     <li><b>عدّاد الزيارات:</b> مرة في اليوم يُضاف «١» إلى عدد زوار ذلك اليوم. لا يُسجَّل معه أي اسم أو معرّف.</li>
+    <li><b>عدّادات الاستخدام:</b> يُضاف «١» إلى عدد عام عند: أول زيارة للجهاز، وتثبيت التطبيق، وبدء الحفظ، وإكمال درس أو سورة، ويوم فيه تقدّم. هي أرقام مجمّعة لكل يوم فقط، بلا اسم ولا معرّف ولا تفاصيل عمّا حفظته، وتساعدنا على معرفة هل التطبيق مفيد.</li>
     <li><b>إن انضممت إلى تحدٍّ:</b> يُنشأ لهاتفك رقم تعريف عشوائي (بلا أي معلومات عنك)، ويُرسَل اسمك المستعار، وعدد الآيات والسور التي أتقنتها في التحدي، ونقاطك فيه، ووقت آخر تحديث.</li>
     <li><b>إن انضممت إلى لوحة الشرف:</b> اسمك المستعار، ونقاطك، وأيام مداومتك، وعدد آياتك المحفوظة.</li></ul>
     <p class="small">تُحفظ هذه البيانات في قاعدة بيانات على خدمة Supabase.</p>`)}
@@ -907,7 +917,7 @@ function lcheck(){const q=LS.steps[LS.k].q;let ok;
   else{const b=q.built||[];if(b.length<q.items.length){toast('رتّب كل القطع أولاً');return}ok=b.map(x=>q.items[x]).join(q.sep||' ')===q.target}
   LS.checked=true;LS.lastOk=ok;buzz(ok);if(ok){LS.right++;addPts(10)}else if(q.v)mistake(key(q.v),'game');drawLesson();if(!ok&&q.v)playQ([[q.v.s,q.v.a]])}
 function lessonComplete(){const k=lkey(LS.n,LS.i);const first=!S.L[k];S.L[k]=1;addLetters(LS.c.map(key));LS.c.forEach(v=>{S.m[key(v)]=1;enroll(key(v))});
-  if(LS.qn&&LS.right===LS.qn)S.perf=1;if(first)addPts(20);if(LS.qn&&LS.right===LS.qn)addPts(10);
+  if(LS.qn&&LS.right===LS.qn)S.perf=1;if(first){bump('lesson');setTimeout(statsCheck,500)}if(first)addPts(20);if(LS.qn&&LS.right===LS.qn)addPts(10);
   if(chunks(LS.n).every((_,i)=>lessonDone(LS.n,i))){const s=sst(LS.n);s.rep=1;s.game=Math.max(s.game,100)}
   save();LS.steps.push({t:'end'});LS.k=LS.steps.length-1;drawLesson();confetti()}
 function nodeTap(t,n,i){const nodes=pathNodes(),x=nodes.find(y=>y.t===t&&y.n===n&&(t==='T'||y.i===i));if(!x)return;
@@ -961,7 +971,7 @@ new MutationObserver(()=>navPaint()).observe(app,{childList:true});
 function privWelcome(){if(S.privAck||document.getElementById('privOv'))return;const ov=document.createElement('div');ov.className='pvbar';ov.id='privOv';ov.setAttribute('role','region');ov.setAttribute('aria-label','الخصوصية');
   ov.innerHTML=`<span>🌿 <b>مجاني، بلا حسابات ولا إعلانات.</b> تقدّمك يبقى على هاتفك.</span><span class="pvb"><button class="btn" data-act="privOk">حسناً</button><button class="lnk" data-act="privMore">التفاصيل</button></span>`;
   document.body.appendChild(ov)}
-function privAccept(){S.privAck=1;save();const o=document.getElementById('privOv');if(o)o.remove();sendHit()}
+function privAccept(){S.privAck=1;save();const o=document.getElementById('privOv');if(o)o.remove();sendHit();statsCheck()}
 
 /* ---------- MUSHAF PAGE VIEW ---------- */
 const MP0=582,MP1=604;
@@ -1428,7 +1438,7 @@ document.addEventListener('click',e=>{
   if(act==='good'){if(S.m[k]!==1)addPts(6,a);S.m[k]=1;if(TS.ok)TS.ok[k]=1;enroll(k);TS.show[k]=false;save();drawTV()}
   if(act==='redo'){if(TS.ok)TS.ok[k]=0;mistake(k,'test');TS.show[k]=false;save();drawTV()}
   if(act==='redoBad'){const vs=vsOf(TS.n),i=vs.findIndex(v=>S.m[key(v)]===0);surah(TS.n,'rep');R.i=i;R.c=0;R.ph='one';drawRep(true)}
-  if(act==='finishTest'){const s=sst(TS.n);addLetters(vsOf(TS.n).map(key));chunks(TS.n).forEach((_,i)=>S.L[lkey(TS.n,i)]=1);s.rep=1;s.game=Math.max(s.game,100);if(!s.test){s.test=1;addPts(35)}save();confetti();const n=TS.n;
+  if(act==='finishTest'){const s=sst(TS.n);addLetters(vsOf(TS.n).map(key));chunks(TS.n).forEach((_,i)=>S.L[lkey(TS.n,i)]=1);s.rep=1;s.game=Math.max(s.game,100);if(!s.test){s.test=1;bump('surah');setTimeout(statsCheck,500);addPts(35)}save();confetti();const n=TS.n;
     $('#pane').innerHTML=`<div class="stage"><div class="score">🏆</div><div class="lab">سورة ${esc(sOf(n).name)} محفوظة غيباً!</div><p>نلت كأس هذه الوحدة. سمّعها مع السور التي قبلها مرة واحدة، فهذا الربط يثبّت الحفظ.</p><div class="row"><button class="btn big hot" data-act="toMap">🗺️ تابع الطريق</button><button class="btn alt" data-act="cert" data-n="${n}">🎓 الشهادة</button></div>${letBox()}${shareCard()}</div>`;window.scrollTo({top:0});if(SU.every(x=>testDone(x.n)))setTimeout(()=>certOpen(0),900)}
   if(act==='copyInvite')copyText(inviteText(parseCode(CT.made)),a);
   if(act==='board')go('contest:board');
