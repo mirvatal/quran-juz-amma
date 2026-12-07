@@ -254,6 +254,12 @@ body:has(.lsn) .pvbar,body:has(.onb) .pvbar{display:none}
 .tile.ok{background:color-mix(in srgb,var(--ok) 22%,var(--card));border-color:var(--ok)}
 .tile.hint{outline:3px solid var(--gold);animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.07)}}
 .tile.shake{animation:shk .35s;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.backbig{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px 6px 14px;border-radius:999px;border:0;background:#fff;color:#3C2A99;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 3px 0 rgba(20,10,60,.25);max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.backbig .ba{font-size:20px;line-height:1}.backbig .bl{overflow:hidden;text-overflow:ellipsis}.backbig:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,10,60,.25)}
+.backbig[hidden]{display:none}
+#bar.hasback .chip:not(.avc){display:none}
+.lx{font-size:26px!important;min-width:48px!important;min-height:48px!important;border-radius:50%;background:var(--ind2)!important;color:var(--ink)!important}
+.ohint{text-align:center;font-weight:700;color:var(--ind);background:var(--ind2);border-radius:12px;padding:8px 12px;margin:4px 0 8px}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -384,7 +390,7 @@ const full=n=>{const s=sst(n);return s.rep&&s.game>=70&&s.test};
 const stars=n=>{const s=sst(n);return [s.rep,s.game>=70?1:0,s.test].map(x=>x?'★':'<span class=off>★</span>').join('')};
 async function copyText(t,btn){try{await navigator.clipboard.writeText(t);toast('تم النسخ ✓ — الصقه في الواتساب')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'تم النسخ ✓':'انسخ النص يدوياً من المربع')}}
 const isNew=()=>!S.pts&&!(S.str&&S.str.cur);
-function bar(){const tp=Math.min(GOAL,(S.days&&S.days[today()])||0);$('#bar').innerHTML=`<button class="chip back" id="backBtn" data-act="back" hidden aria-label="رجوع إلى الشاشة السابقة">→ رجوع</button>${PROF.list.length>1?`<button class="chip avc" data-go="who" aria-label="تبديل الفرد">${avatar(PROF.cur,22)}</button>`:''}<span class="brand">حفظ جزء عمّ</span><span class="sp"></span>${isNew()?'':`<button class="chip" data-go="me" aria-label="أيام متتالية">🔥 ${ar(S.str?S.str.cur:0)}</button><button class="chip" data-go="me" aria-label="أيام السماح">❄️ ${ar(S.str?S.str.fz:0)}</button><button class="chip" data-go="me" aria-label="هدف اليوم">🎯 ${ar(tp)}/${ar(GOAL)}</button>`}`;navPaint()}
+function bar(){const tp=Math.min(GOAL,(S.days&&S.days[today()])||0);$('#bar').innerHTML=`<button class="backbig" id="backBtn" data-act="back" hidden><span class="ba" aria-hidden="true">→</span><span class="bl">رجوع</span></button>${PROF.list.length>1?`<button class="chip avc" data-go="who" aria-label="تبديل الفرد">${avatar(PROF.cur,22)}</button>`:''}<span class="brand">حفظ جزء عمّ</span><span class="sp"></span>${isNew()?'':`<button class="chip" data-go="me" aria-label="أيام متتالية">🔥 ${ar(S.str?S.str.cur:0)}</button><button class="chip" data-go="me" aria-label="أيام السماح">❄️ ${ar(S.str?S.str.fz:0)}</button><button class="chip" data-go="me" aria-label="هدف اليوم">🎯 ${ar(tp)}/${ar(GOAL)}</button>`}`;navPaint()}
 
 /* ---------- HOME ---------- */
 function home(){learnPage();return;
@@ -414,7 +420,7 @@ function surah(n,tab){
    <div class="shead"><span class="n">سورة ${esc(s.name)}</span><div class="small">${ar(s.c)} آيات · <span class="stars">${stars(n)}</span></div><button class="btn alt" data-go="mushaf:${MPG[s.g0][0]}:${n}:1">📄 في المصحف</button>${full(n)?`<button class="btn alt" data-act="cert" data-n="${n}">🎓 الشهادة</button>`:''}</div>
    <div class="tabs">${T.map(t=>`<button class="tab ${t[0]===tab?'on':''}" data-go="su:${n}:${t[0]}">${t[1]}</button>`).join('')}</div>
    <div id="pane"></div>
-   <div class="row" style="margin-top:22px;justify-content:space-between" ${tab==='test'?'hidden':''}>${prev?`<button class="btn alt" data-go="su:${prev.n}:listen">→ ${esc(prev.name)}</button>`:'<span></span>'}${next?`<button class="btn alt" data-go="su:${next.n}:listen">${esc(next.name)} ←</button>`:'<span></span>'}</div>
+   <div class="row" style="margin-top:22px;justify-content:center"><button class="btn big alt" data-act="toUnit" data-n="${n}">🗺️ رجوع إلى طريق الحفظ</button></div>
   </div></section>`;
   const P=$('#pane');
   if(tab==='listen'){P.innerHTML=`<div class="tip">استمع للسورة مرتين وعيناك على الآيات، ثم استمع لكل آية ٣ مرات ورددها مع القارئ.</div>
@@ -978,7 +984,7 @@ const TABS=[['learn','🗺️','التعلّم'],['today','🔁','المراجع
 function tabOf(v){return v==='learn'||v==='su'||v==='home'||v==='mushaf'?'learn':v==='today'||v==='rev'||v==='mut'?'today':v==='contest'||v==='honor'?'contest:race':v==='me'||v==='privacy'||v==='prof'||v==='who'?'me':''}
 function navPaint(){const pb=document.getElementById('privOv');if(pb)pb.style.display=['learn','today','contest','me','honor'].includes(view)&&!document.querySelector('.onb')?'':'none';const nb=$('#bnav');if(!nb)return;const hide=view==='lesson';nb.hidden=hide;document.body.classList.toggle('nonav',hide);const cur=tabOf(view);
   nb.innerHTML=TABS.filter(t=>!(S.kid&&t[0].startsWith('contest'))).map(t=>`<button class="${t[0]===cur?'on':''}" data-tab="${t[0]}" aria-label="${t[2]}"><i>${t[1]}</i><span>${t[2]}</span></button>`).join('');
-  const b=$('#backBtn');if(b)b.hidden=NAV.length<2||['learn','today','contest','me','who'].includes(view)&&!(view==='contest'&&CT.tab!=='race')}
+  backPaint()}
 new MutationObserver(()=>navPaint()).observe(app,{childList:true});
 
 /* ---------- FIRST-RUN PRIVACY NOTICE ---------- */
@@ -1272,25 +1278,30 @@ todApply();setInterval(todApply,6e5);document.addEventListener('visibilitychange
 /* ---------- FINAL PROOF: ORDER THE WORDS OF THE WHOLE SURAH ---------- */
 function ordStart(){stopA();TS.o={i:0,mis:0,tot:0,bad:{},hint:-1};ordDraw();window.scrollTo({top:0})}
 function ordDraw(){const O=TS.o,vs=vsOf(TS.n);if(O.i>=vs.length){ordEnd();return}
-  const v=vs[O.i],w=words(v);if(!O.tiles){O.tiles=shuffle(w.map((t,x)=>({t,x})));O.pos=0;O.used={};O.hint=-1}
+  const v=vs[O.i],w=words(v);if(!O.tiles){O.tiles=shuffle(w.map((t,x)=>({t,x})));O.pos=0;O.used={};O.hint=-1;O.hl=0;O.wr=0}
+  const fl=(w[O.pos]||'').replace(/[ً-ٰٟۖ-ۭـ]/g,'').replace(/^ٱ/,'ا')[0]||'',showL=O.pos<w.length&&(O.hl>=1||O.wr>=2);
   const prev=O.i?vs[O.i-1]:null,pct=Math.round(O.i/vs.length*100);
   $('#pane').innerHTML=`<div class="ordp"><div class="meter"><i style="width:${pct}%"></i></div>
-   <div class="row" style="justify-content:space-between;margin:8px 0"><b>🧩 رتّب كلمات الآية ${ar(v.a)} من ${ar(vs.length)}</b><span class="small">أخطاء: ${ar(O.mis)}</span></div>
+   <div class="row" style="justify-content:space-between;margin:8px 0"><b>🧩 رتّب كلمات الآية ${ar(v.a)} من ${ar(vs.length)}</b><span class="small" id="omis">أخطاء: ${misTxt(O.mis)}</span></div>
    ${prev?`<div class="q" style="opacity:.55;font-size:.8em">${esc(clean(prev.t))} <span class="small">(${ar(prev.a)})</span></div>`:(v.a===1&&TS.n!==9?`<div class="small" style="text-align:center">سورة ${esc(sOf(TS.n).name)}: ابدأ من أول آية</div>`:'')}
    <div class="built ordb">${w.slice(0,O.pos).map(t=>`<span class="tile">${esc(t)}</span>`).join('')}<span class="caret"></span></div>
    <div class="tiles">${O.tiles.map((t,j)=>O.used[j]?'':`<button class="tile ${O.hint===j?'hint':''}" data-act="otile" data-j="${j}">${esc(t.t)}</button>`).join('')}</div>
-   <div class="row"><button class="btn alt" data-act="ohint">💡 تلميح (يُحسب خطأً)</button></div></div>`}
+   ${showL?`<p class="ohint">💡 الكلمة التالية تبدأ بحرف «${esc(fl)}»</p>`:''}
+   <div class="row"><button class="btn alt" data-act="ohint">${O.hl>=1?'💡 أرني الكلمة (نصف خطأ)':'💡 تلميح: أول حرف (نصف خطأ)'}</button></div></div>`}
+const misTxt=m=>ar(String(Math.round(m*10)/10).replace('.','٫'));
 function ordTap(j,el){const O=TS.o,vs=vsOf(TS.n),v=vs[O.i],w=words(v),t=O.tiles[j];if(!t||O.used[j])return;
-  if(t.t===w[O.pos]){O.used[j]=1;O.pos++;O.hint=-1;sfx('tap');
+  if(t.t===w[O.pos]){O.used[j]=1;O.pos++;O.hint=-1;O.hl=0;O.wr=0;sfx('tap');
     if(O.pos>=w.length){O.tot+=w.length;sfx('ok');playQ([[v.s,v.a]]);O.i++;O.tiles=null;setTimeout(()=>{if(TS.o===O&&view==='su')ordDraw()},650);ordDrawDone(w)}else ordDraw()}
-  else{O.mis++;O.bad[key(v)]=1;buzz(false);if(el){el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400)}const m=document.querySelector('.ordp .small');if(m)m.textContent='أخطاء: '+ar(O.mis)}}
+  else{O.mis++;O.wr++;O.bad[key(v)]=1;buzz(false);if(O.wr===2){ordDraw();return}if(el){el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400)}const m=document.getElementById('omis');if(m)m.textContent='أخطاء: '+misTxt(O.mis)}}
 function ordDrawDone(w){const b=document.querySelector('.ordb');if(b)b.innerHTML=w.map(t=>`<span class="tile ok">${esc(t)}</span>`).join('');const ts=document.querySelector('.ordp .tiles');if(ts)ts.innerHTML=''}
-function ordHint(){const O=TS.o,v=vsOf(TS.n)[O.i],w=words(v);const j=O.tiles.findIndex((t,x)=>!O.used[x]&&t.t===w[O.pos]);if(j<0)return;O.hint=j;O.mis++;O.bad[key(v)]=1;ordDraw()}
+function ordHint(){const O=TS.o,v=vsOf(TS.n)[O.i],w=words(v);if(O.hint>=0)return;O.mis+=.5;O.bad[key(v)]=1;
+  if(O.hl<1){O.hl=1;ordDraw();return}
+  const j=O.tiles.findIndex((t,x)=>!O.used[x]&&t.t===w[O.pos]);if(j<0)return;O.hl=2;O.hint=j;ordDraw()}
 function ordEnd(){const O=TS.o,acc=O.tot?Math.max(0,Math.round((1-O.mis/O.tot)*100)):100,pass=acc>=90,bad=Object.keys(O.bad);
   bad.forEach(k=>mistake(k,'test'));
   $('#pane').innerHTML=`<div class="stage" style="text-align:center"><div class="score">${pass?mascot(96,'happy'):mascot(84,'sad')}</div>
    <h3 style="margin:6px 0">${pass?'ما شاء الله! أثبتّ حفظك للسورة':'قريب جداً! تحتاج مراجعة قليلة'}</h3>
-   <p>دقّة الترتيب: <b>${ar(acc)}٪</b>${O.mis?' · الأخطاء: '+ar(O.mis):''}</p>
+   <p>دقّة الترتيب: <b>${ar(acc)}٪</b>${O.mis?' · الأخطاء: '+misTxt(O.mis):''}</p>
    ${bad.length?`<p class="small">${pass?'أُضيفت':'أُضيفت إلى دفتر الأخطاء'} الآيات التي أخطأت فيها: ${bad.map(k=>ar(+k.split(':')[1])).join('، ')}${pass?' إلى دفتر الأخطاء لتراجعها.':''}</p>`:''}
    ${pass?`<button class="btn big hot" data-act="finishTest">🏆 استلم الكأس والشهادة</button>`:`<p class="small">تحتاج ٩٠٪ أو أكثر. راجع الآيات التي أخطأت فيها ثم أعد المحاولة.</p><div class="row" style="justify-content:center"><button class="btn big hot" data-act="ordStart">↻ أعد الترتيب</button><button class="btn alt" data-go="su:${TS.n}:test">ارجع إلى التسميع</button></div>`}</div>`;
   if(pass)confetti()}
@@ -1423,9 +1434,19 @@ function rank(){
 
 /* ---------- ROUTING & EVENTS ---------- */
 const NAV=['learn'];let skipHash=0;
-function show(r){if(REC)recStop();clearInterval(LIVE.timer);if(view==='lesson'&&!r.startsWith('lesson'))LS=null;const p=r.split(':');if(p[0]==='mushaf'){mushafPage(+p[1],+p[2]||0,+p[3]||0);window.scrollTo({top:0});return}if(p[0]==='who'){whoPage();window.scrollTo({top:0});return}if(p[0]==='prof'){if(!PF||PF.id!==p[1]&&!(p[1]==='new'&&PF.step!=='edit'))PF=null;profPage(p[1]);window.scrollTo({top:0});return}if(p[0]==='learn'||p[0]==='home'){learnPage();window.scrollTo({top:0});return}if(p[0]==='me'){mePage();window.scrollTo({top:0});return}if(p[0]==='lesson'){lessonStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='privacy'){privacyPage();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2;return}if(p[0]==='join'){joinFromLink(p.slice(1).join(':'));window.scrollTo({top:0});return}if(p[0]==='honor'){honorPage();window.scrollTo({top:0});return}if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});const b=$('#backBtn');if(b)b.hidden=NAV.length<2}
-function go(r){if(r==='contest'&&CT.tab)r='contest:'+CT.tab;if(NAV[NAV.length-1]===r){show(r);return}NAV.push(r);if(NAV.length>60)NAV.splice(1,1);skipHash++;try{location.hash=r.replace(/:/g,'-')}catch(e){skipHash--}show(r)}
-function back(){if(NAV.length<2){show('home');return}NAV.pop();const r=NAV[NAV.length-1];try{history.replaceState(null,'','#'+r.replace(/:/g,'-'))}catch(e){}show(r)}
+function show(r){if(REC)recStop();clearInterval(LIVE.timer);if(view==='lesson'&&!r.startsWith('lesson'))LS=null;const p=r.split(':');if(p[0]==='mushaf'){mushafPage(+p[1],+p[2]||0,+p[3]||0);window.scrollTo({top:0});return}if(p[0]==='who'){whoPage();window.scrollTo({top:0});return}if(p[0]==='prof'){if(!PF||PF.id!==p[1]&&!(p[1]==='new'&&PF.step!=='edit'))PF=null;profPage(p[1]);window.scrollTo({top:0});return}if(p[0]==='learn'||p[0]==='home'){learnPage();window.scrollTo({top:0});return}if(p[0]==='me'){mePage();window.scrollTo({top:0});return}if(p[0]==='lesson'){lessonStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='privacy'){privacyPage();window.scrollTo({top:0});backPaint();return}if(p[0]==='join'){joinFromLink(p.slice(1).join(':'));window.scrollTo({top:0});return}if(p[0]==='honor'){honorPage();window.scrollTo({top:0});return}if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});backPaint()}
+const secOf=r=>{const p=String(r).split(':');return p[0]==='su'?'su:'+p[1]:p[0]==='lesson'?'lesson':p[0]};
+function go(r){if(r==='contest'&&CT.tab)r='contest:'+CT.tab;if(NAV[NAV.length-1]===r){show(r);return}
+  if(NAV.length>1&&secOf(NAV[NAV.length-1])===secOf(r)){NAV[NAV.length-1]=r;try{history.replaceState(null,'','#'+r.replace(/:/g,'-'))}catch(e){}show(r);return}
+  NAV.push(r);if(NAV.length>60)NAV.splice(1,1);skipHash++;try{location.hash=r.replace(/:/g,'-')}catch(e){skipHash--}show(r)}
+function backPaint(){const b=document.getElementById('backBtn');if(!b)return;const root=['learn','home','today','me','who','lesson'].includes(view)||(view==='contest'&&(!CT.tab||CT.tab==='race'));
+  b.hidden=root;const bar=document.getElementById('bar');if(bar)bar.classList.toggle('hasback',!root);if(!root){const l=b.querySelector('.bl');if(l)l.textContent='رجوع إلى '+backLabel()}}
+const UP={su:'learn',lesson:'learn',rev:'today',mut:'today'};
+function backTarget(){const sec=secOf(NAV[NAV.length-1]||view).split(':')[0];if(UP[sec])return UP[sec];if(NAV.length>=2)return NAV[NAV.length-2];return tabOf(view)}
+const SECN={learn:'طريق الحفظ',home:'طريق الحفظ',today:'المراجعة',rev:'المراجعة',contest:'التحدّيات',me:'حسابي',mushaf:'المصحف',mut:'المتشابهات',privacy:'الخصوصية',honor:'لوحة الشرف',who:'اختيار الفرد',prof:'العائلة'};
+function backLabel(){const r=backTarget(),p=String(r).split(':');if(p[0]==='su'&&sOf(+p[1]))return 'سورة '+sOf(+p[1]).name;return SECN[p[0]]||'الخلف'}
+function back(){const cur=String(NAV[NAV.length-1]||''),sec=cur.split(':')[0];if(UP[sec]){const t=UP[sec];NAV.length=1;NAV[0]=t;try{history.replaceState(null,'','#'+t)}catch(e){}show(t);if(sec==='su'){const n=+cur.split(':')[1];setTimeout(()=>{const u=document.getElementById('u'+n);if(u)u.scrollIntoView({block:'start',behavior:'smooth'})},80)}return}
+  if(NAV.length<2){const t=tabOf(view);NAV.length=1;NAV[0]=t;try{history.replaceState(null,'','#'+t.replace(/:/g,'-'))}catch(e){}show(t);return}NAV.pop();const r=NAV[NAV.length-1];try{history.replaceState(null,'','#'+r.replace(/:/g,'-'))}catch(e){}show(r)}
 const fromHash=h=>{h=(h||'').replace(/^#/,'');if(!h)return 'home';const p=h.split('-');return p[0]==='su'?'su:'+p[1]+':'+(p[2]||'listen'):p[0]==='contest'?'contest'+(p[1]?':'+p[1]:''):p[0]==='mut'?'mut':p[0]==='join'?'join:'+p.slice(1).join('-'):p[0]==='honor'?'honor':p[0]==='privacy'?'privacy':p[0]==='mushaf'?'mushaf:'+p.slice(1).join(':'):p[0]==='learn'?'learn':p[0]==='me'?'me':p[0]==='who'?'who':p[0]==='prof'?'prof:'+(p[1]||'new'):p[0]==='lesson'?'lesson:'+p[1]+':'+p[2]:p[0]==='today'?'today':p[0]==='rev'?'rev:'+(p[1]||'due'):'home'};
 window.addEventListener('hashchange',()=>{if(skipHash>0){skipHash--;return}const r=fromHash(location.hash);if(NAV[NAV.length-2]===r)NAV.pop();else if(NAV[NAV.length-1]!==r)NAV.push(r);show(r)});
 document.addEventListener('change',e=>{const t=e.target;
@@ -1487,7 +1508,7 @@ document.addEventListener('click',e=>{
   if(act==='clearPaste'){CT.paste='';CT.pick=null;contest('board')}
   if(act==='copyRank')copyText(CT.rankTxt,a);
   if(act==='back'){stopA();back()}
-  if(act==='theme'){const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;S.theme=d;save();bar();const b=$('#backBtn');if(b)b.hidden=NAV.length<2;drawWaves()}
+  if(act==='theme'){const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;S.theme=d;save();bar();backPaint();drawWaves()}
   if(act==='rvshow'){RV.show=true;drawRV();const [s1,a1]=RV.list[RV.i].split(':').map(Number);playQ([[s1,a1]])}
   if(act==='rvfl'){RV.fl=!RV.fl;drawRV()}
   if(act==='onb'){const v=a.dataset.v;if(v==='none'){S.onb=1;save();learnPage()}else{OB.step=1;if(v==='all')SU.forEach(x=>OB.sel.add(x.n));onbPage();window.scrollTo({top:0})}}
@@ -1531,6 +1552,7 @@ document.addEventListener('click',e=>{
   if(act==='lexit'){if(LS&&LS.k>0&&LS.steps[LS.k].t!=='end'&&!a.dataset.sure){a.dataset.sure=1;a.textContent='خروج؟';setTimeout(()=>{if(a.isConnected){delete a.dataset.sure;a.textContent='✕'}},2500);return}stopA();LS=null;toMap()}
   if(act==='lfinish'){stopA();LS=null;toMap()}
   if(act==='toMap')toMap();
+  if(act==='toUnit'){const n=+a.dataset.n;toMap();setTimeout(()=>{const u=document.getElementById('u'+n);if(u)u.scrollIntoView({block:'start',behavior:'smooth'})},80)}
   if(act==='wipeServer'){if(a.dataset.sure)wipeServer();else{a.dataset.sure=1;a.textContent='اضغط مرة أخرى للتأكيد'}}
   if(act==='wipeLocal'){if(a.dataset.sure){window.__wipe=1;wipeLocal()}else{a.dataset.sure=1;a.textContent='متأكد؟ اضغط مرة أخرى للحذف النهائي'}}
   if(act==='guideOk'){S.guideSeen=1;save();const g=$('#guide');if(g)g.open=false;g&&g.scrollIntoView({block:'nearest'})}
