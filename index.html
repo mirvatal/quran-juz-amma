@@ -858,12 +858,12 @@ function migrateChunks(){if((S.chv||1)>=2)return;const had=Object.keys(S.L||{}).
   const L={};for(const su of SU){chunks(su.n).forEach((c,i)=>{if(c.every(v=>cov.has(key(v))))L[lkey(su.n,i)]=1})}
   S.L=L;S.chv=2;if(had)save()}
 migrateChunks();
-function markPairs(){S.RV=S.RV||{};pathNodes().filter(x=>x.t==='R'&&!x.done&&x.pair.every(n=>testDone(n))).forEach(x=>S.RV[x.rk]=1)}
+function markPairs(){S.RL=S.RL||{};const nodes=pathNodes();nodes.forEach((x,j)=>{if(x.t==='C'&&!x.done){const nx=nodes[j+1];if(nx&&nx.done)S.RL[x.rk]=1}});S.RV=S.RV||{};pathNodes().filter(x=>x.t==='R'&&!x.done&&x.pair.every(n=>testDone(n))).forEach(x=>S.RV[x.rk]=1)}
 
 function lessonDone(n,i){if(S.L[lkey(n,i)])return true;const ch=chunks(n)[i];return ch.every(v=>S.m[key(v)]===1)||!!sst(n).rep}
 const testDone=n=>!!sst(n).test||!!sst(n).known;
 function pathOrder(){return S.ord==='up'?SU.slice().reverse():SU.slice()}
-function pathNodes(){const out=[];let prevN=null,cnt=0;S.RV=S.RV||{};for(const s of pathOrder()){const ch=chunks(s.n);ch.forEach((c,i)=>out.push({t:'L',n:s.n,i,done:lessonDone(s.n,i),c}));out.push({t:'T',n:s.n,done:testDone(s.n)});cnt++;
+function pathNodes(){const out=[];let prevN=null,cnt=0;S.RV=S.RV||{};for(const s of pathOrder()){const ch=chunks(s.n);S.RL=S.RL||{};ch.forEach((c,i)=>{out.push({t:'L',n:s.n,i,done:lessonDone(s.n,i),c});if(i%2===1&&i<ch.length-1){const k=s.n+':'+i;out.push({t:'C',n:s.n,i,rk:k,done:!!S.RL[k]||testDone(s.n)})}});out.push({t:'T',n:s.n,done:testDone(s.n)});cnt++;
     if(cnt%2===0&&prevN){const k=prevN+'-'+s.n;out.push({t:'R',n:s.n,pair:[prevN,s.n],rk:k,done:!!S.RV[k]})}prevN=s.n}
   let prevDone=true;for(const x of out){x.open=x.done||prevDone;prevDone=x.done}return out}
 function curNode(nodes){return nodes.find(x=>!x.done&&x.open)}
@@ -874,10 +874,10 @@ function learnPage(){view='learn';clearTimeout(qTimer);R=null;stopA();if(!S.onb)
         <div class="ua">${sst(x.n).test?`<button class="ubtn" data-act="cert" data-n="${x.n}">🎓 الشهادة</button>`:''}<button class="ubtn" data-go="su:${x.n}:listen" aria-label="تصفّح السورة">📖</button></div>
         ${locked&&!started?`<button class="lnk jump" data-go="su:${x.n}:test">تحفظها مسبقاً؟ سمّعها لتتخطّاها</button>`:''}${sst(x.n).known&&!sst(x.n).test?`<button class="lnk jump" data-go="su:${x.n}:test">تحفظها ✓ سمّعها لتحصل على شهادتها</button>`:''}</div>`}
     const isCur=cur===x,cls=x.done?'done':isCur?'cur':x.open?'open':'lock',dx=X[k%X.length];k++;
-    const icon=x.t==='T'?'🎤':x.t==='R'?(x.done?'✓':x.open?'🔁':'🔒'):x.done?'✓':isCur?'▶':x.open?'▶':'🔒';
-    const label=x.t==='T'?'تسميع السورة':x.t==='R'?'مراجعة تراكمية: '+sOf(x.pair[0]).name+' و'+sOf(x.pair[1]).name:'الآيات '+ar(x.c[0].a)+'–'+ar(x.c[x.c.length-1].a);
-    html+=`<div class="nwrap" style="transform:translateX(${dx}px);--uc:${uc}">${isCur?`<div class="bubrow">${mascot(64,'wave')}<div class="bub"><b>${x.t==='T'?'سمّع السورة كاملة':x.t==='R'?'راجع سورتي '+esc(sOf(x.pair[0]).name)+' و'+esc(sOf(x.pair[1]).name)+' معاً':'ابدأ: '+label}</b><span>${esc(cheer())}</span></div></div>`:''}
-      <button class="node ${cls} ${x.t==='T'?'tnode':''} ${x.t==='R'?'rnode':''}" data-act="node" data-t="${x.t}" data-n="${x.n}" data-i="${x.i??''}" aria-label="${label}">${icon}</button>${isCur?'':`<span class="nlab">${label}</span>`}</div>`;
+    const icon=x.t==='T'?'🎤':(x.t==='R'||x.t==='C')?(x.done?'✓':x.open?'🔁':'🔒'):x.done?'✓':isCur?'▶':x.open?'▶':'🔒';
+    const label=x.t==='T'?'تسميع السورة':x.t==='C'?'مراجعة: الآيات '+ar(chunks(x.n)[x.i-1][0].a)+'–'+ar(chunks(x.n)[x.i].slice(-1)[0].a):x.t==='R'?'مراجعة تراكمية: '+sOf(x.pair[0]).name+' و'+sOf(x.pair[1]).name:'الآيات '+ar(x.c[0].a)+'–'+ar(x.c[x.c.length-1].a);
+    html+=`<div class="nwrap" style="transform:translateX(${dx}px);--uc:${uc}">${isCur?`<div class="bubrow">${mascot(64,'wave')}<div class="bub"><b>${x.t==='T'?'سمّع السورة كاملة':x.t==='C'?'راجع الدرسين الأخيرين معاً قبل أن تكمل':x.t==='R'?'راجع سورتي '+esc(sOf(x.pair[0]).name)+' و'+esc(sOf(x.pair[1]).name)+' معاً':'ابدأ: '+label}</b><span>${esc(cheer())}</span></div></div>`:''}
+      <button class="node ${cls} ${x.t==='T'?'tnode':''} ${x.t==='R'||x.t==='C'?'rnode':''}" data-act="node" data-t="${x.t}" data-n="${x.n}" data-i="${x.i??''}" aria-label="${label}">${icon}</button>${isCur?'':`<span class="nlab">${label}</span>`}</div>`;
     if(x.t==='T'){html+=`<div class="nwrap" style="transform:translateX(${X[k%X.length]}px)"><div class="trophy ${x.done?'won':''}">🏆</div></div>`;k++}
     if(x.t==='T'&&false){html+=`<div class="nwrap" style="transform:translateX(${X[k%X.length]}px)"><div class="trophy ${x.done?'won':''}">🏆</div></div>`;k++}}
   const all=SU.every(s=>testDone(s.n));
@@ -903,18 +903,22 @@ function lessonStart(n,i){const c=chunks(n)[i];if(!c)return;view='lesson';clearT
   LS={n,i,c,steps,k:0,right:0,qn:qs.length,pts0:S.pts,sel:null,checked:false,peek:false,show:false};drawLesson()}
 function lRequeue(q){const c=Object.assign({},q,{built:[]});if(c.k==='ord')c.order=shuffle(c.items.map((_,x)=>x));else if(c.k==='mc'){const right=c.opts[c.ans],o=shuffle(c.opts.slice());c.opts=o;c.ans=o.indexOf(right)}
   let at=LS.steps.findIndex((x,j)=>j>LS.k&&(x.t==='recite'||x.t==='end'));if(at<0)at=LS.steps.length;LS.steps.splice(at,0,{t:'q',q:c,retry:1});LS.toFix=(LS.toFix||0)+1}
-function cumStart(a,b){if(!sOf(a)||!sOf(b))return toMap();view='lesson';clearTimeout(qTimer);R=null;stopA();loadAud(a);loadAud(b);
-  const pair=[...vsOf(a),...vsOf(b)],old=V.filter(v=>v.s!==a&&v.s!==b&&testDone(v.s)),qs=[],types=['after','next','blank','ow','after','ov','first','next','blank','after'];
+function clStart(n,i){const ch=chunks(n);if(!sOf(n)||!ch[i]||i<1)return toMap();const main=[...ch[i-1],...ch[i]],old=ch.slice(0,i-1).flat();cumStart(n,n,{main,old,cl:[n,i]})}
+function cumStart(a,b,o){if(!sOf(a)||!sOf(b))return toMap();view='lesson';clearTimeout(qTimer);R=null;stopA();loadAud(a);if(b!==a)loadAud(b);
+  const pair=o?o.main:[...vsOf(a),...vsOf(b)],old=o?o.old:V.filter(v=>v.s!==a&&v.s!==b&&testDone(v.s)),qs=[],types=['after','next','blank','ow','after','ov','first','next','blank','after'];
   for(let j=0,tries=0;qs.length<10&&tries<120;tries++,j++){const ty=types[j%types.length];const useOld=old.length&&qs.length%4===3;
-    let pool=useOld?old:pair;if(ty==='first')pool=V.filter(v=>v.s===a||v.s===b||testDone(v.s));if(ty==='ov'){const su=pick([a,b]);pool=vsOf(su)}if(ty==='after')pool=pool.filter(v=>V[v.g+1]&&V[v.g+1].s===v.s);if(!pool.length)continue;
+    let pool=useOld?old:pair;if(ty==='first'){if(o)continue;pool=V.filter(v=>v.s===a||v.s===b||testDone(v.s))}if(ty==='ov'){if(o){if(pair.length<4)continue;pool=pair}else{const su=pick([a,b]);pool=vsOf(su)}}if(ty==='after')pool=pool.filter(v=>V[v.g+1]&&V[v.g+1].s===v.s);if(!pool.length)continue;
     const q=GEN[ty](pool);if(q){if(q.k==='ord'&&!q.order)q.order=shuffle(q.items.map((_,x)=>x));qs.push(q)}}
   const steps=[{t:'intro'}];qs.forEach(q=>steps.push({t:'q',q}));
-  LS={cum:[a,b],n:b,i:-1,c:pair,steps,k:0,right:0,qn:qs.length,pts0:S.pts,sel:null,checked:false,peek:false,show:false};drawLesson()}
-function cumComplete(){S.RV=S.RV||{};const k=LS.cum[0]+'-'+LS.cum[1],first=!S.RV[k];S.RV[k]=1;if(first)addPts(25);if(LS.qn&&LS.right===LS.qn)addPts(10);save();LS.steps.push({t:'end'});LS.k=LS.steps.length-1;drawLesson();confetti()}
+  LS={cum:[a,b],cl:o?o.cl:null,n:b,i:-1,c:pair,steps,k:0,right:0,qn:qs.length,pts0:S.pts,sel:null,checked:false,peek:false,show:false};drawLesson()}
+function cumComplete(){let first;if(LS.cl){S.RL=S.RL||{};const k=LS.cl.join(':');first=!S.RL[k];S.RL[k]=1}else{S.RV=S.RV||{};const k=LS.cum[0]+'-'+LS.cum[1];first=!S.RV[k];S.RV[k]=1}if(first)addPts(25);if(LS.qn&&LS.right===LS.qn)addPts(10);save();LS.steps.push({t:'end'});LS.k=LS.steps.length-1;drawLesson();confetti()}
 function lfoot(cls,html){return `<div class="lfoot ${cls||''}">${html}</div>`}
 function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,s=sOf(LS.n),pct=Math.round(LS.k/tot*100);
   let body='',foot='';
-  if(st.t==='intro'&&LS.cum){const A=sOf(LS.cum[0]),B=sOf(LS.cum[1]);
+  if(st.t==='intro'&&LS.cl){const c=LS.c;
+    body=`<div class="lend"><div class="score">${mascot(90,'wave')}</div><div class="lt">🔁 مراجعة الدرسين معاً</div><p>سورة <b>${esc(s.name)}</b>: ثبّت الآيات ${ar(c[0].a)}–${ar(c[c.length-1].a)} متصلةً قبل أن تكمل${LS.cl[1]>1?'، مع أسئلة من بداية السورة':''}.</p><p class="small">${ar(LS.qn)} أسئلة. الخطأ يعود إليك في النهاية حتى تصحّحه.</p></div>`;
+    foot=lfoot('',`<button class="btn big lgo" data-act="lnext">ابدأ</button>`)}
+  else if(st.t==='intro'&&LS.cum){const A=sOf(LS.cum[0]),B=sOf(LS.cum[1]);
     body=`<div class="lend"><div class="score">${mascot(90,'wave')}</div><div class="lt">🔁 مراجعة تراكمية</div><p>قبل أن تكمل الطريق، ثبّت سورتي <b>${esc(A.name)}</b> و<b>${esc(B.name)}</b> معاً${V.some(v=>v.s!==A.n&&v.s!==B.n&&testDone(v.s))?'، مع أسئلة من سورك السابقة':''}.</p><p class="small">${ar(LS.qn)} أسئلة متنوّعة. الخطأ يعود إليك في النهاية حتى تصحّحه.</p></div>`;
     foot=lfoot('',`<button class="btn big lgo" data-act="lnext">ابدأ</button>`)}
   else if(st.t==='intro'){const a=LS.c[0].a,b=LS.c[LS.c.length-1].a;
@@ -936,9 +940,9 @@ function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,
      <div class="q lq ${LS.show?'peek':''}" style="text-align:justify">${LS.c.map(v=>mask(v,3,LS.show)).join(' ')}</div>`;
     foot=LS.show?lfoot('',`<button class="btn alt" data-act="lagain">↻ أعد التسميع</button><button class="btn big lgo" data-act="lnext">سمّعته صحيحاً ✓</button>`):lfoot('',`<button class="btn big lgo" data-act="lshow">🔊 تحقّق</button>`)}
   if(st.t==='end'){const pct2=LS.qn?Math.round(LS.right/LS.qn*100):100,gained=S.pts-LS.pts0;
-    body=`<div class="lend"><div class="score">${mascot(96,'happy')}</div><div class="lt">${LS.cum?'أتممت المراجعة التراكمية!':'أتممت الدرس!'}</div>${LS.fixed?`<p class="small">صحّحت ${ar(LS.fixed)} ${LS.fixed===1?'خطأً':LS.fixed===2?'خطأين':'أخطاء'} قبل الإنهاء 💪</p>`:''}
+    body=`<div class="lend"><div class="score">${mascot(96,'happy')}</div><div class="lt">${LS.cl?'أتممت مراجعة الدرسين!':LS.cum?'أتممت المراجعة التراكمية!':'أتممت الدرس!'}</div>${LS.fixed?`<p class="small">صحّحت ${ar(LS.fixed)} ${LS.fixed===1?'خطأً':LS.fixed===2?'خطأين':'أخطاء'} قبل الإنهاء 💪</p>`:''}
      <div class="stats2"><div><b>+${ar(gained)}</b><span>نقطة</span></div><div><b>${ar(pct2)}٪</b><span>دقّة الإجابات</span></div><div><b>🔥 ${ar(S.str.cur)}</b><span>أيام متتالية</span></div></div>
-     ${letBox()}<p class="small">${LS.cum?'السورتان صارتا أثبت في ذاكرتك. تابع الطريق!':'أُضيفت آيات هذا الدرس إلى مراجعتك المتباعدة، وستعود إليك غداً.'}</p>${S.remSet?'':`<div class="card" style="text-align:start;margin-top:14px">${remCard(true)}</div>`}</div>`;
+     ${letBox()}<p class="small">${LS.cl?'الآيات صارت متصلة في ذاكرتك. تابع الطريق!':LS.cum?'السورتان صارتا أثبت في ذاكرتك. تابع الطريق!':'أُضيفت آيات هذا الدرس إلى مراجعتك المتباعدة، وستعود إليك غداً.'}</p>${S.remSet?'':`<div class="card" style="text-align:start;margin-top:14px">${remCard(true)}</div>`}</div>`;
     foot=lfoot('',`<button class="btn big lgo" data-act="lfinish">متابعة</button>`)}
   app.innerHTML=`<div class="lsn"><div class="lhead"><button class="lx" data-act="lexit" aria-label="خروج من الدرس">✕</button><div class="lbar"><i style="width:${st.t==='end'?100:pct}%"></i></div></div><div class="lbody">${body}</div>${foot}</div>`;
   if(st.t==='learn'&&st.l===0&&!LS.peek&&S.auto)playQ([[st.v.s,st.v.a]]);
@@ -959,9 +963,9 @@ function lessonComplete(){const k=lkey(LS.n,LS.i);const first=!S.L[k];S.L[k]=1;a
   if(LS.qn&&LS.right===LS.qn)S.perf=1;if(first){bump('lesson');setTimeout(statsCheck,500)}if(first)addPts(20);if(LS.qn&&LS.right===LS.qn)addPts(10);
   if(chunks(LS.n).every((_,i)=>lessonDone(LS.n,i))){const s=sst(LS.n);s.rep=1;s.game=Math.max(s.game,100)}
   save();LS.steps.push({t:'end'});LS.k=LS.steps.length-1;drawLesson();confetti()}
-function nodeTap(t,n,i){const nodes=pathNodes(),x=nodes.find(y=>y.t===t&&y.n===n&&(t!=='L'||y.i===i));if(!x)return;
+function nodeTap(t,n,i){const nodes=pathNodes(),x=nodes.find(y=>y.t===t&&y.n===n&&((t!=='L'&&t!=='C')||y.i===i));if(!x)return;
   if(!x.open){toast('أكمل الدرس السابق أولاً 🔒');return}
-  if(t==='T')go('su:'+n+':test');else if(t==='R')go('cum:'+x.pair[0]+':'+x.pair[1]);else go('lesson:'+n+':'+i)}
+  if(t==='T')go('su:'+n+':test');else if(t==='C')go('cl:'+n+':'+x.i);else if(t==='R')go('cum:'+x.pair[0]+':'+x.pair[1]);else go('lesson:'+n+':'+i)}
 
 function toMap(){NAV.length=1;NAV[0]='learn';try{history.replaceState(null,'','#learn')}catch(e){}show('learn')}
 /* ---------- ME ---------- */
@@ -1456,20 +1460,20 @@ function rank(){
 
 /* ---------- ROUTING & EVENTS ---------- */
 const NAV=['learn'];let skipHash=0;
-function show(r){if(REC)recStop();clearInterval(LIVE.timer);if(view==='lesson'&&!r.startsWith('lesson'))LS=null;const p=r.split(':');if(p[0]==='mushaf'){mushafPage(+p[1],+p[2]||0,+p[3]||0);window.scrollTo({top:0});return}if(p[0]==='who'){whoPage();window.scrollTo({top:0});return}if(p[0]==='prof'){if(!PF||PF.id!==p[1]&&!(p[1]==='new'&&PF.step!=='edit'))PF=null;profPage(p[1]);window.scrollTo({top:0});return}if(p[0]==='learn'||p[0]==='home'){learnPage();window.scrollTo({top:0});return}if(p[0]==='me'){mePage();window.scrollTo({top:0});return}if(p[0]==='lesson'){lessonStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='cum'){cumStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='privacy'){privacyPage();window.scrollTo({top:0});backPaint();return}if(p[0]==='join'){joinFromLink(p.slice(1).join(':'));window.scrollTo({top:0});return}if(p[0]==='honor'){honorPage();window.scrollTo({top:0});return}if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});backPaint()}
+function show(r){if(REC)recStop();clearInterval(LIVE.timer);if(view==='lesson'&&!r.startsWith('lesson'))LS=null;const p=r.split(':');if(p[0]==='mushaf'){mushafPage(+p[1],+p[2]||0,+p[3]||0);window.scrollTo({top:0});return}if(p[0]==='who'){whoPage();window.scrollTo({top:0});return}if(p[0]==='prof'){if(!PF||PF.id!==p[1]&&!(p[1]==='new'&&PF.step!=='edit'))PF=null;profPage(p[1]);window.scrollTo({top:0});return}if(p[0]==='learn'||p[0]==='home'){learnPage();window.scrollTo({top:0});return}if(p[0]==='me'){mePage();window.scrollTo({top:0});return}if(p[0]==='lesson'){lessonStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='cum'){cumStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='cl'){clStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='privacy'){privacyPage();window.scrollTo({top:0});backPaint();return}if(p[0]==='join'){joinFromLink(p.slice(1).join(':'));window.scrollTo({top:0});return}if(p[0]==='honor'){honorPage();window.scrollTo({top:0});return}if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});backPaint()}
 const secOf=r=>{const p=String(r).split(':');return p[0]==='su'?'su:'+p[1]:p[0]==='lesson'?'lesson':p[0]};
 function go(r){if(r==='contest'&&CT.tab)r='contest:'+CT.tab;if(NAV[NAV.length-1]===r){show(r);return}
   if(NAV.length>1&&secOf(NAV[NAV.length-1])===secOf(r)){NAV[NAV.length-1]=r;try{history.replaceState(null,'','#'+r.replace(/:/g,'-'))}catch(e){}show(r);return}
   NAV.push(r);if(NAV.length>60)NAV.splice(1,1);skipHash++;try{location.hash=r.replace(/:/g,'-')}catch(e){skipHash--}show(r)}
 function backPaint(){const b=document.getElementById('backBtn');if(!b)return;const root=['learn','home','today','me','who','lesson'].includes(view)||(view==='contest'&&(!CT.tab||CT.tab==='race'));
   b.hidden=root;const bar=document.getElementById('bar');if(bar)bar.classList.toggle('hasback',!root);if(!root){const l=b.querySelector('.bl');if(l)l.textContent='رجوع إلى '+backLabel()}}
-const UP={su:'learn',lesson:'learn',cum:'learn',rev:'today',mut:'today'};
+const UP={su:'learn',lesson:'learn',cum:'learn',cl:'learn',rev:'today',mut:'today'};
 function backTarget(){const sec=secOf(NAV[NAV.length-1]||view).split(':')[0];if(UP[sec])return UP[sec];if(NAV.length>=2)return NAV[NAV.length-2];return tabOf(view)}
 const SECN={learn:'طريق الحفظ',home:'طريق الحفظ',today:'المراجعة',rev:'المراجعة',contest:'التحدّيات',me:'حسابي',mushaf:'المصحف',mut:'المتشابهات',privacy:'الخصوصية',honor:'لوحة الشرف',who:'اختيار الفرد',prof:'العائلة'};
 function backLabel(){const r=backTarget(),p=String(r).split(':');if(p[0]==='su'&&sOf(+p[1]))return 'سورة '+sOf(+p[1]).name;return SECN[p[0]]||'الخلف'}
 function back(){const cur=String(NAV[NAV.length-1]||''),sec=cur.split(':')[0];if(UP[sec]){const t=UP[sec];NAV.length=1;NAV[0]=t;try{history.replaceState(null,'','#'+t)}catch(e){}show(t);if(sec==='su'){const n=+cur.split(':')[1];setTimeout(()=>{const u=document.getElementById('u'+n);if(u)u.scrollIntoView({block:'start',behavior:'smooth'})},80)}return}
   if(NAV.length<2){const t=tabOf(view);NAV.length=1;NAV[0]=t;try{history.replaceState(null,'','#'+t.replace(/:/g,'-'))}catch(e){}show(t);return}NAV.pop();const r=NAV[NAV.length-1];try{history.replaceState(null,'','#'+r.replace(/:/g,'-'))}catch(e){}show(r)}
-const fromHash=h=>{h=(h||'').replace(/^#/,'');if(!h)return 'home';const p=h.split('-');return p[0]==='su'?'su:'+p[1]+':'+(p[2]||'listen'):p[0]==='contest'?'contest'+(p[1]?':'+p[1]:''):p[0]==='mut'?'mut':p[0]==='join'?'join:'+p.slice(1).join('-'):p[0]==='honor'?'honor':p[0]==='privacy'?'privacy':p[0]==='mushaf'?'mushaf:'+p.slice(1).join(':'):p[0]==='learn'?'learn':p[0]==='me'?'me':p[0]==='who'?'who':p[0]==='prof'?'prof:'+(p[1]||'new'):p[0]==='lesson'?'lesson:'+p[1]+':'+p[2]:p[0]==='cum'?'cum:'+p[1]+':'+p[2]:p[0]==='today'?'today':p[0]==='rev'?'rev:'+(p[1]||'due'):'home'};
+const fromHash=h=>{h=(h||'').replace(/^#/,'');if(!h)return 'home';const p=h.split('-');return p[0]==='su'?'su:'+p[1]+':'+(p[2]||'listen'):p[0]==='contest'?'contest'+(p[1]?':'+p[1]:''):p[0]==='mut'?'mut':p[0]==='join'?'join:'+p.slice(1).join('-'):p[0]==='honor'?'honor':p[0]==='privacy'?'privacy':p[0]==='mushaf'?'mushaf:'+p.slice(1).join(':'):p[0]==='learn'?'learn':p[0]==='me'?'me':p[0]==='who'?'who':p[0]==='prof'?'prof:'+(p[1]||'new'):p[0]==='lesson'?'lesson:'+p[1]+':'+p[2]:p[0]==='cum'?'cum:'+p[1]+':'+p[2]:p[0]==='cl'?'cl:'+p[1]+':'+p[2]:p[0]==='today'?'today':p[0]==='rev'?'rev:'+(p[1]||'due'):'home'};
 window.addEventListener('hashchange',()=>{if(skipHash>0){skipHash--;return}const r=fromHash(location.hash);if(NAV[NAV.length-2]===r)NAV.pop();else if(NAV[NAV.length-1]!==r)NAV.push(r);show(r)});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='loop'){S.loop=+t.value;save()}if(t.id==='rate'){S.rate=+t.value;au.playbackRate=S.rate;save()}if(t.id==='auto'){S.auto=t.checked?1:0;save()}if(t.id==='snd'){S.snd=t.checked?1:0;save();sfx('ok')}
@@ -1601,7 +1605,7 @@ document.addEventListener('click',e=>{
   if(act==='raceLeave'){if(a.dataset.sure){liveLeave(S.cur);delete S.ch[S.cur];S.cur=Object.keys(S.ch)[0]||'';save();contest('race')}else{a.dataset.sure=1;a.textContent='اضغط مرة أخرى للتأكيد'}}
 });
 document.addEventListener('keydown',e=>{if(view==='mushaf'&&!e.target.closest('input,textarea,select')){if(e.key==='ArrowLeft'){mushafTurn(1);return}if(e.key==='ArrowRight'){mushafTurn(-1);return}}if(view==='su'&&R&&$('[data-act="read"]')&&e.code==='Space'&&!e.target.closest('button,select,input,textarea')){e.preventDefault();repRead($('[data-act="read"]'))}});
-if(!S.rvMig){try{markPairs();S.rvMig=1;if(Object.keys(S.L||{}).length)save()}catch(e){console.warn(e)}}
+if(!S.rvMig||!S.rlMig){try{markPairs();S.rvMig=1;S.rlMig=1;if(Object.keys(S.L||{}).length)save()}catch(e){console.warn(e)}}
 if(!S.bdg)checkBadges();
 bar();{let r=fromHash(location.hash);if(r==='home')r='learn';let picked=null;try{picked=sessionStorage.getItem('amma-picked')}catch(e){}if(PROF.list.length>1&&!picked&&!/^(join|lesson|prof|who)/.test(r)){try{sessionStorage.setItem('amma-picked','1')}catch(e){}r='who'}NAV[0]='learn';if(r!=='learn')NAV.push(r);show(r)}
 if(!S.privAck)setTimeout(()=>{if(view!=='privacy')privWelcome()},350);
