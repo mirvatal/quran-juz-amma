@@ -263,6 +263,7 @@ body:has(.lsn) .pvbar,body:has(.onb) .pvbar{display:none}
 .fixtag{display:inline-block;background:color-mix(in srgb,var(--coral) 16%,var(--card));color:#B4472B;border:1px solid color-mix(in srgb,var(--coral) 45%,transparent);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;margin-bottom:8px}
 .node.rnode{background:var(--card);border:4px solid var(--uc,var(--ind));color:var(--uc,var(--ind));font-size:26px}.node.rnode.done{background:var(--uc,var(--ind));color:#fff}.node.rnode.cur{background:var(--uc,var(--ind));color:#fff}
 body:has(.lsn)::before{background:linear-gradient(var(--ind2),var(--bg) 320px)!important}
+.ordrules ul{line-height:2;padding-inline-start:20px;margin:10px 0 16px}.ordrules h3{margin:6px 0}
 .ordcount{display:flex;justify-content:center;gap:10px;margin:8px 0 2px}.ordcount span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--ind2);color:var(--mute)}.ordcount span.cur{background:var(--card);border:3px solid var(--ind);color:var(--ind)}.ordcount span.on{background:var(--ok);color:#fff}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
@@ -1314,12 +1315,23 @@ function todApply(){document.documentElement.dataset.tod=todNow()}
 todApply();setInterval(todApply,6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)todApply()});
 
 /* ---------- FINAL PROOF: ORDER THE WORDS OF THE WHOLE SURAH ---------- */
-function ordStart(){stopA();TS.o={i:0,mis:0,tot:0,bad:{},hint:-1,fix:null};ordDraw();window.scrollTo({top:0})}
+const HINTS_MAX=2,LOCK_MIN=15;
+function ordLockLeft(){const l=(S.tlock||{})[TS.n]||0;return Math.max(0,Math.ceil((l-Date.now())/60000))}
+function ordStart(){stopA();TS.o=null;const left=ordLockLeft();
+  if(left){$('#pane').innerHTML=`<div class="stage" style="text-align:center"><div class="score">${mascot(84,'sad')}</div><h3>⏳ استرح قليلاً وراجع السورة</h3><p>لم تنجح محاولتان متتاليتان. لتثبت حفظك حقاً، راجع السورة ثم عد بعد <b>${ar(left)} ${left===1?'دقيقة':left===2?'دقيقتين':left<=10?'دقائق':'دقيقة'}</b>.</p><div class="row" style="justify-content:center"><button class="btn big hot" data-go="su:${TS.n}:listen">🎧 استمع إلى السورة</button><button class="btn alt" data-go="rev:mist">📕 دفتر الأخطاء</button></div></div>`;return}
+  $('#pane').innerHTML=`<div class="stage ordrules"><div class="score">${mascot(80,'wave')}</div><h3 style="text-align:center">🧩 الاختبار الأخير: رتّب كلمات السورة كاملة</h3>
+   <ul><li>رتّب كلمات كل آية من ذاكرتك، آيةً آية حتى آخر السورة.</li><li>تحتاج دقّة <b>٩٠٪</b> أو أكثر، ثم تصحّح الآيات التي أخطأت فيها دون أي خطأ.</li><li>لديك <b>تلميحان فقط</b> في الاختبار كله.</li><li>⚠️ إن غادرت هذه الشاشة أو التطبيق أثناء الاختبار، تُلغى المحاولة.</li><li>بعد محاولتين لم تنجحا، تستريح ${ar(LOCK_MIN)} دقيقة لتراجع السورة.</li></ul>
+   <div class="row" style="justify-content:center"><button class="btn big hot" data-act="ordGo">ابدأ الاختبار</button></div></div>`;window.scrollTo({top:0})}
+function ordGo(){if(ordLockLeft())return ordStart();stopA();TS.o={i:0,mis:0,tot:0,bad:{},hint:-1,fix:null,hints:HINTS_MAX,live:1,n:TS.n};ordDraw();window.scrollTo({top:0})}
+function ordFailed(n){S.tf=S.tf||{};S.tlock=S.tlock||{};const f=S.tf[n]||{c:0};f.c++;if(f.c>=2){S.tlock[n]=Date.now()+LOCK_MIN*60000;f.c=0}S.tf[n]=f;save()}
+function ordAbort(why){const O=TS.o;if(!O||!O.live)return;O.live=0;const n=O.n;TS.o=null;ordFailed(n);
+  if(why==='hidden'&&view==='su'){$('#pane').innerHTML=`<div class="stage" style="text-align:center"><div class="score">${mascot(84,'sad')}</div><h3>⚠️ أُلغيت المحاولة</h3><p>غادرت التطبيق أثناء الاختبار، لذلك أُلغيت هذه المحاولة. ابدأ من جديد، وابقَ في الشاشة حتى تنتهي.</p><button class="btn big hot" data-act="ordStart">↻ ابدأ من جديد</button></div>`}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&TS&&TS.o&&TS.o.live)ordAbort('hidden')});
 const ordIdx=O=>O.fix?O.fix[0]:O.i;
 function ordFix(){const O=TS.o,vs=vsOf(TS.n);O.fix=vs.map((v,j)=>O.bad[key(v)]?j:-1).filter(j=>j>=0);O.fixTot=O.fix.length;O.tiles=null;O.err=0;ordDraw();window.scrollTo({top:0})}
 function ordDraw(){const O=TS.o,vs=vsOf(TS.n);if(O.fix?!O.fix.length:O.i>=vs.length){ordEnd();return}
   const v=vs[ordIdx(O)],w=words(v);if(!O.tiles){O.tiles=shuffle(w.map((t,x)=>({t,x})));O.pos=0;O.used={};O.hint=-1;O.hl=0;O.wr=0}
-  const fl=(w[O.pos]||'').replace(/[ً-ٰٟۖ-ۭـ]/g,'').replace(/^ٱ/,'ا')[0]||'',showL=O.pos<w.length&&(O.hl>=1||O.wr>=2);
+  const fl=(w[O.pos]||'').replace(/[ً-ٰٟۖ-ۭـ]/g,'').replace(/^ٱ/,'ا')[0]||'',showL=O.pos<w.length&&O.hl>=1;
   const I=ordIdx(O),prev=I?vs[I-1]:null,pct=O.fix?Math.round((O.fixTot-O.fix.length)/O.fixTot*100):Math.round(O.i/vs.length*100);
   $('#pane').innerHTML=`<div class="ordp"><div class="meter"><i style="width:${pct}%"></i></div>
    <div class="row" style="justify-content:space-between;margin:8px 0"><b>${O.fix?'🔁 صحّح الآية '+ar(v.a)+' (بقي '+ar(O.fix.length)+')':'🧩 رتّب كلمات الآية '+ar(v.a)+' من '+ar(vs.length)}</b><span class="small" id="omis">أخطاء: ${misTxt(O.mis)}</span></div>
@@ -1327,17 +1339,18 @@ function ordDraw(){const O=TS.o,vs=vsOf(TS.n);if(O.fix?!O.fix.length:O.i>=vs.len
    <div class="built ordb">${w.slice(0,O.pos).map(t=>`<span class="tile">${esc(t)}</span>`).join('')}<span class="caret"></span></div>
    <div class="tiles">${O.tiles.map((t,j)=>O.used[j]?'':`<button class="tile ${O.hint===j?'hint':''}" data-act="otile" data-j="${j}">${esc(t.t)}</button>`).join('')}</div>
    ${showL?`<p class="ohint">💡 الكلمة التالية تبدأ بحرف «${esc(fl)}»</p>`:''}
-   <div class="row"><button class="btn alt" data-act="ohint">${O.hl>=1?'💡 أرني الكلمة (نصف خطأ)':'💡 تلميح: أول حرف (نصف خطأ)'}</button></div></div>`}
+   ${!O.fix&&O.hints>0&&O.hint<0?`<div class="row"><button class="btn alt" data-act="ohint">${O.hl>=1?'💡 أرني الكلمة':'💡 تلميح: أول حرف'} (بقي ${ar(O.hints)})</button></div>`:`<p class="small" style="text-align:center">${O.fix?'التصحيح بلا تلميحات.':'انتهت التلميحات.'}</p>`}</div>`}
 const misTxt=m=>ar(String(Math.round(m*10)/10).replace('.','٫'));
-function ordTap(j,el){const O=TS.o,vs=vsOf(TS.n),v=vs[ordIdx(O)],w=words(v),t=O.tiles[j];if(!t||O.used[j])return;
+function ordTap(j,el){if(!TS.o||!TS.o.live)return;const O=TS.o,vs=vsOf(TS.n),v=vs[ordIdx(O)],w=words(v),t=O.tiles[j];if(!t||O.used[j])return;
   if(t.t===w[O.pos]){O.used[j]=1;O.pos++;O.hint=-1;O.hl=0;O.wr=0;sfx('tap');
     if(O.pos>=w.length){sfx('ok');playQ([[v.s,v.a]]);if(O.fix){const j0=O.fix.shift();if(O.err)O.fix.push(j0);O.err=0}else{O.tot+=w.length;O.i++}O.tiles=null;setTimeout(()=>{if(TS.o===O&&view==='su')ordDraw()},650);ordDrawDone(w)}else ordDraw()}
-  else{if(O.fix)O.err=1;else{O.mis++;O.bad[key(v)]=1}O.wr++;buzz(false);if(O.wr===2){ordDraw();return}if(el){el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400)}const m=document.getElementById('omis');if(m)m.textContent='أخطاء: '+misTxt(O.mis)}}
+  else{if(O.fix)O.err=1;else{O.mis++;O.bad[key(v)]=1}O.wr++;buzz(false);if(el){el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400)}const m=document.getElementById('omis');if(m)m.textContent='أخطاء: '+misTxt(O.mis)}}
 function ordDrawDone(w){const b=document.querySelector('.ordb');if(b)b.innerHTML=w.map(t=>`<span class="tile ok">${esc(t)}</span>`).join('');const ts=document.querySelector('.ordp .tiles');if(ts)ts.innerHTML=''}
-function ordHint(){const O=TS.o,v=vsOf(TS.n)[ordIdx(O)],w=words(v);if(O.hint>=0)return;if(O.fix)O.err=1;else{O.mis+=.5;O.bad[key(v)]=1}
+function ordHint(){const O=TS.o,v=vsOf(TS.n)[ordIdx(O)],w=words(v);if(!O||O.hint>=0||O.fix||O.hints<=0)return;O.hints--;if(O.fix)O.err=1;else{O.mis+=.5;O.bad[key(v)]=1}
   if(O.hl<1){O.hl=1;ordDraw();return}
   const j=O.tiles.findIndex((t,x)=>!O.used[x]&&t.t===w[O.pos]);if(j<0)return;O.hl=2;O.hint=j;ordDraw()}
 function ordEnd(){const O=TS.o;if(O.fix){ordEndFixed();return}const acc=O.tot?Math.max(0,Math.round((1-O.mis/O.tot)*100)):100,pass=acc>=90,bad=Object.keys(O.bad);
+  if(!pass){O.live=0;ordFailed(O.n)}else if(!bad.length){O.live=0;O.passed=1}
   bad.forEach(k=>mistake(k,'test'));
   $('#pane').innerHTML=`<div class="stage" style="text-align:center"><div class="score">${pass?mascot(96,'happy'):mascot(84,'sad')}</div>
    <h3 style="margin:6px 0">${pass&&bad.length?'أحسنت! اجتزت الترتيب':pass?'ما شاء الله! أثبتّ حفظك للسورة':'قريب جداً! تحتاج مراجعة قليلة'}</h3>
@@ -1345,7 +1358,7 @@ function ordEnd(){const O=TS.o;if(O.fix){ordEndFixed();return}const acc=O.tot?Ma
    ${bad.length?`<p class="small">${pass?'أُضيفت':'أُضيفت إلى دفتر الأخطاء'} الآيات التي أخطأت فيها: ${bad.map(k=>ar(+k.split(':')[1])).join('، ')}${pass?' إلى دفتر الأخطاء لتراجعها.':''}</p>`:''}
    ${pass&&bad.length?`<p><b>بقيت خطوة:</b> صحّح الآيات التي أخطأت فيها دون أخطاء، ثم تستلم الكأس.</p><button class="btn big hot" data-act="ordFix">🔁 صحّح الأخطاء (${ar(bad.length)})</button>`:pass?`<button class="btn big hot" data-act="finishTest">🏆 استلم الكأس والشهادة</button>`:`<p class="small">تحتاج ٩٠٪ أو أكثر. راجع الآيات التي أخطأت فيها ثم أعد المحاولة.</p><div class="row" style="justify-content:center"><button class="btn big hot" data-act="ordStart">↻ أعد الترتيب</button><button class="btn alt" data-go="su:${TS.n}:test">ارجع إلى التسميع</button></div>`}</div>`;
   if(pass&&!bad.length)confetti()}
-function ordEndFixed(){$('#pane').innerHTML=`<div class="stage" style="text-align:center"><div class="score">${mascot(96,'happy')}</div><h3 style="margin:6px 0">صحّحت كل أخطائك، ما شاء الله!</h3><p>الآن أثبتّ حفظك للسورة كاملة.</p><button class="btn big hot" data-act="finishTest">🏆 استلم الكأس والشهادة</button></div>`;confetti()}
+function ordEndFixed(){const O=TS.o;if(O){O.live=0;O.passed=1}$('#pane').innerHTML=`<div class="stage" style="text-align:center"><div class="score">${mascot(96,'happy')}</div><h3 style="margin:6px 0">صحّحت كل أخطائك، ما شاء الله!</h3><p>الآن أثبتّ حفظك للسورة كاملة.</p><button class="btn big hot" data-act="finishTest">🏆 استلم الكأس والشهادة</button></div>`;confetti()}
 
 /* ---------- MUTASHABIHAT ---------- */
 function mut(){
@@ -1475,7 +1488,7 @@ function rank(){
 
 /* ---------- ROUTING & EVENTS ---------- */
 const NAV=['learn'];let skipHash=0;
-function show(r){if(REC)recStop();clearInterval(LIVE.timer);if(view==='lesson'&&!r.startsWith('lesson'))LS=null;const p=r.split(':');if(p[0]==='mushaf'){mushafPage(+p[1],+p[2]||0,+p[3]||0);window.scrollTo({top:0});return}if(p[0]==='who'){whoPage();window.scrollTo({top:0});return}if(p[0]==='prof'){if(!PF||PF.id!==p[1]&&!(p[1]==='new'&&PF.step!=='edit'))PF=null;profPage(p[1]);window.scrollTo({top:0});return}if(p[0]==='learn'||p[0]==='home'){learnPage();window.scrollTo({top:0});return}if(p[0]==='me'){mePage();window.scrollTo({top:0});return}if(p[0]==='lesson'){lessonStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='cum'){cumStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='cl'){clStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='privacy'){privacyPage();window.scrollTo({top:0});backPaint();return}if(p[0]==='join'){joinFromLink(p.slice(1).join(':'));window.scrollTo({top:0});return}if(p[0]==='honor'){honorPage();window.scrollTo({top:0});return}if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});backPaint()}
+function show(r){if(TS&&TS.o&&TS.o.live&&r!=='su:'+TS.o.n+':test')ordAbort('nav');if(REC)recStop();clearInterval(LIVE.timer);if(view==='lesson'&&!r.startsWith('lesson'))LS=null;const p=r.split(':');if(p[0]==='mushaf'){mushafPage(+p[1],+p[2]||0,+p[3]||0);window.scrollTo({top:0});return}if(p[0]==='who'){whoPage();window.scrollTo({top:0});return}if(p[0]==='prof'){if(!PF||PF.id!==p[1]&&!(p[1]==='new'&&PF.step!=='edit'))PF=null;profPage(p[1]);window.scrollTo({top:0});return}if(p[0]==='learn'||p[0]==='home'){learnPage();window.scrollTo({top:0});return}if(p[0]==='me'){mePage();window.scrollTo({top:0});return}if(p[0]==='lesson'){lessonStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='cum'){cumStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='cl'){clStart(+p[1],+p[2]);window.scrollTo({top:0});return}if(p[0]==='privacy'){privacyPage();window.scrollTo({top:0});backPaint();return}if(p[0]==='join'){joinFromLink(p.slice(1).join(':'));window.scrollTo({top:0});return}if(p[0]==='honor'){honorPage();window.scrollTo({top:0});return}if(p[0]==='today')todayPage();else if(p[0]==='rev')review(p[1]||'due');else if(p[0]==='su'&&sOf(+p[1]))surah(+p[1],p[2]||'listen');else if(p[0]==='mut')mut();else if(p[0]==='contest')contest(p[1]||undefined);else home();window.scrollTo({top:0});backPaint()}
 const secOf=r=>{const p=String(r).split(':');return p[0]==='su'?'su:'+p[1]:p[0]==='lesson'?'lesson':p[0]};
 function go(r){if(r==='contest'&&CT.tab)r='contest:'+CT.tab;if(NAV[NAV.length-1]===r){show(r);return}
   if(NAV.length>1&&secOf(NAV[NAV.length-1])===secOf(r)){NAV[NAV.length-1]=r;try{history.replaceState(null,'','#'+r.replace(/:/g,'-'))}catch(e){}show(r);return}
@@ -1540,7 +1553,7 @@ document.addEventListener('click',e=>{
   if(act==='good'){if(S.m[k]!==1)addPts(6,a);S.m[k]=1;if(TS.ok)TS.ok[k]=1;enroll(k);TS.show[k]=false;save();drawTV()}
   if(act==='redo'){if(TS.ok)TS.ok[k]=0;mistake(k,'test');TS.show[k]=false;save();drawTV()}
   if(act==='redoBad'){const vs=vsOf(TS.n),i=vs.findIndex(v=>S.m[key(v)]===0);surah(TS.n,'rep');R.i=i;R.c=0;R.ph='one';drawRep(true)}
-  if(act==='finishTest'){const s=sst(TS.n);addLetters(vsOf(TS.n).map(key));chunks(TS.n).forEach((_,i)=>S.L[lkey(TS.n,i)]=1);s.rep=1;s.game=Math.max(s.game,100);if(!s.test){s.test=1;bump('surah');setTimeout(statsCheck,500);addPts(35)}save();confetti();const n=TS.n;
+  if(act==='finishTest'){if(!TS.o||!TS.o.passed||TS.o.n!==TS.n)return;S.tf=S.tf||{};S.tf[TS.n]={c:0};const s=sst(TS.n);addLetters(vsOf(TS.n).map(key));chunks(TS.n).forEach((_,i)=>S.L[lkey(TS.n,i)]=1);s.rep=1;s.game=Math.max(s.game,100);if(!s.test){s.test=1;bump('surah');setTimeout(statsCheck,500);addPts(35)}save();confetti();const n=TS.n;
     $('#pane').innerHTML=`<div class="stage"><div class="score">🏆</div><div class="lab">سورة ${esc(sOf(n).name)} محفوظة غيباً!</div><p>نلت كأس هذه الوحدة. سمّعها مع السور التي قبلها مرة واحدة، فهذا الربط يثبّت الحفظ.</p><div class="row"><button class="btn big hot" data-act="toMap">🗺️ تابع الطريق</button><button class="btn alt" data-act="cert" data-n="${n}">🎓 الشهادة</button></div>${letBox()}${shareCard()}</div>`;window.scrollTo({top:0});if(SU.every(x=>testDone(x.n)))setTimeout(()=>certOpen(0),900)}
   if(act==='copyInvite')copyText(inviteText(parseCode(CT.made)),a);
   if(act==='board')go('contest:board');
@@ -1559,6 +1572,7 @@ document.addEventListener('click',e=>{
   if(act==='onbdone')onbFinish();
   if(act==='share')shareApp();
   if(act==='ordStart')ordStart();
+  if(act==='ordGo')ordGo();
   if(act==='lotile')lOrdTap(+a.dataset.j,a);
   if(act==='ordFix')ordFix();
   if(act==='otile')ordTap(+a.dataset.j,a);
