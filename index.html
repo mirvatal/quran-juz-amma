@@ -262,6 +262,8 @@ body:has(.lsn) .pvbar,body:has(.onb) .pvbar{display:none}
 .ohint{text-align:center;font-weight:700;color:var(--ind);background:var(--ind2);border-radius:12px;padding:8px 12px;margin:4px 0 8px}
 .fixtag{display:inline-block;background:color-mix(in srgb,var(--coral) 16%,var(--card));color:#B4472B;border:1px solid color-mix(in srgb,var(--coral) 45%,transparent);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;margin-bottom:8px}
 .node.rnode{background:var(--card);border:4px solid var(--uc,var(--ind));color:var(--uc,var(--ind));font-size:26px}.node.rnode.done{background:var(--uc,var(--ind));color:#fff}.node.rnode.cur{background:var(--uc,var(--ind));color:#fff}
+body:has(.lsn)::before{background:linear-gradient(var(--ind2),var(--bg) 320px)!important}
+.ordcount{display:flex;justify-content:center;gap:10px;margin:8px 0 2px}.ordcount span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--ind2);color:var(--mute)}.ordcount span.cur{background:var(--card);border:3px solid var(--ind);color:var(--ind)}.ordcount span.on{background:var(--ok);color:#fff}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
@@ -926,7 +928,14 @@ function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,
      <div class="lverses">${LS.c.map(v=>`<div class="vc" data-k="${key(v)}">${pb(v)}<p class="q">${esc(clean(v.t))} ${ar(v.a)}</p></div>`).join('')}</div>
      <p class="small">استمع للآيات مرة وعيناك عليها، ثم ابدأ.</p>`;
     foot=lfoot('',`<button class="btn alt" data-act="lplay">🔊 استمع للدرس</button><button class="btn big lgo" data-act="lnext">ابدأ</button>`)}
-  if(st.t==='learn'){const v=st.v,L=[0,2,4][st.l],lab=['اقرأها مع القارئ بصوتك','أكمل الكلمات المخفية من ذاكرتك','سمّعها غيباً تماماً'][st.l];
+  if(st.t==='learn'&&st.l===3){const v=st.v,w=words(v);if(!st.ot){st.ot=shuffle(w.map((t,x)=>({t,x})));st.op=0;st.ou={}}const doneRun=st.op>=w.length;
+    body=`<div class="lt">رتّب كلمات الآية من ذاكرتك</div><div class="dots">${[0,1,2].map(x=>`<i class="on"></i>`).join('')}</div>
+     <div class="ordcount">${[0,1,2].map(x=>`<span class="${x<st.oc?'on':x===st.oc?'cur':''}">${x<st.oc?'✓':ar(x+1)}</span>`).join('')}</div>
+     <p class="small" style="text-align:center;margin:4px 0">المرة ${ar(Math.min(st.oc+1,3))} من ٣: لا تنتقل إلى الآية التالية قبل أن ترتّبها ثلاث مرات</p>
+     <div class="built ordb">${w.slice(0,st.op).map(t=>`<span class="tile ${doneRun?'ok':''}">${esc(t)}</span>`).join('')}${doneRun?'':'<span class="caret"></span>'}</div>
+     <div class="tiles">${st.ot.map((t,j)=>st.ou[j]?'':`<button class="tile" data-act="lotile" data-j="${j}">${esc(t.t)}</button>`).join('')}</div>`;
+    foot=st.oc>=3?lfoot('fok',`<div class="fmsg frow">${mascot(46,'happy')}<div><b>أحسنت! رتّبتها ٣ مرات</b></div></div><button class="btn big lgo" data-act="lnext">الآية التالية ←</button>`):lfoot('',`<button class="btn big lgo" disabled>رتّب الكلمات (${ar(st.oc)}/٣)</button>`)}
+  else if(st.t==='learn'){const v=st.v,L=[0,2,4][st.l],lab=['اقرأها مع القارئ بصوتك','أكمل الكلمات المخفية من ذاكرتك','سمّعها غيباً تماماً'][st.l];
     body=`<div class="lt">${lab}</div><div class="dots">${[0,1,2].map(x=>`<i class="${x<st.l?'on':x===st.l?'cur':''}"></i>`).join('')}</div>
      <div class="q lq ${LS.peek?'peek':''}">${mask(v,L,LS.peek)}</div><p class="small" style="text-align:center;margin:0 0 8px">${posText(v)}</p><div class="row">${pb(v)}${st.l?`<button class="btn alt" data-act="lpeek">لمحة</button>`:''}</div>`;
     foot=lfoot('',`<button class="btn big lgo" data-act="lnext">${['قرأتها ✓','تذكّرتها ✓','سمّعتها ✓'][st.l]}</button>`)}
@@ -948,8 +957,14 @@ function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,
   if(st.t==='learn'&&st.l===0&&!LS.peek&&S.auto)playQ([[st.v.s,st.v.a]]);
   if(st.t==='q'&&st.q.k!=='mc'){}
 }
+function lOrdTap(j,el){const st=LS.steps[LS.k];if(!st||st.t!=='learn'||st.l!==3||st.oc>=3)return;const w=words(st.v),t=st.ot[j];if(!t||st.ou[j]||st.op>=w.length)return;
+  if(t.t===w[st.op]){st.ou[j]=1;st.op++;sfx('tap');
+    if(st.op>=w.length){st.oc++;sfx('ok');drawLesson();if(st.oc<3)setTimeout(()=>{if(LS&&LS.steps[LS.k]===st){st.ot=null;drawLesson()}},700);else{addPts(3);playQ([[st.v.s,st.v.a]])}}else drawLesson()}
+  else{LS.omis=(LS.omis||0)+1;buzz(false);if(el){el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400)}}}
 function lnext(btn){const st=LS.steps[LS.k];LS.peek=false;
   if(st.t==='learn'&&st.l<2){st.l++;addPts(1,btn);stopA();drawLesson();return}
+  if(st.t==='learn'&&st.l===2){st.l=3;st.oc=0;st.ot=null;addPts(1,btn);stopA();drawLesson();return}
+  if(st.t==='learn'&&st.l===3&&st.oc<3)return;
   if(st.t==='learn')addPts(1,btn);
   if(st.t==='recite'){addPts(5,btn)}
   stopA();LS.k++;LS.sel=null;LS.checked=false;LS.show=false;
@@ -1544,6 +1559,7 @@ document.addEventListener('click',e=>{
   if(act==='onbdone')onbFinish();
   if(act==='share')shareApp();
   if(act==='ordStart')ordStart();
+  if(act==='lotile')lOrdTap(+a.dataset.j,a);
   if(act==='ordFix')ordFix();
   if(act==='otile')ordTap(+a.dataset.j,a);
   if(act==='ohint')ordHint();
