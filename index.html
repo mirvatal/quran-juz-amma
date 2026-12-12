@@ -275,11 +275,15 @@ body:has(.lsn)::before{background:linear-gradient(var(--ind2),var(--bg) 320px)!i
 .pplay{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);cursor:pointer;font-size:18px}.amark{color:var(--mint);font-size:.8em}
 .linkbox{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px;margin:6px 0 10px}.linkbox .q{margin:2px 0 6px}.lk-l{font-size:12px;font-weight:800;color:var(--mute)}.lk-j{text-align:center;color:var(--ind);font-size:18px;line-height:1}
 .gw{border-bottom:2px dotted var(--mint);cursor:help;border-radius:4px;transition:background .15s}.gw:hover,.gw.on{background:color-mix(in srgb,var(--mint) 18%,transparent)}
-#gwPop{position:fixed;z-index:70;background:var(--card);border:2px solid var(--mint);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);font-size:16px;line-height:1.9}
-#gwPop .gwt{font-family:JQuran,Tajawal,serif;font-size:19px}
+#gwPop{position:fixed;z-index:75;background:#fff;color:#231B4D;border:2px solid #0FB5A8;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(20,10,60,.28);font-size:16px;line-height:1.9}
+#gwPop .gwt{font-family:Tajawal,system-ui,sans-serif;font-size:19px;font-weight:700;color:#231B4D}#gwPop .lnk{color:#5B3FD6}
 .mbtn{border:0;background:var(--mint2);color:#0B7C73;font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px;cursor:pointer;margin-top:4px}
-.mh4{margin:14px 0 4px;color:var(--ind);font-size:15px}.mtext{line-height:2;font-size:17px;margin:0}.mlist{margin:0;padding-inline-start:18px;line-height:2;font-family:JQuran,Tajawal,serif;font-size:18px}
-.msrc{font-size:12px;color:var(--mute);margin-top:14px;line-height:1.7;border-top:1px solid var(--line);padding-top:8px}
+#meanOv .modal{background:#FFFDF8;color:#231B4D;max-height:92vh}#meanOv .modal b{color:#231B4D}#meanOv .lx{background:#EEE9FF!important;color:#231B4D!important}
+#meanOv .q{color:#231B4D;background:#F4F0FF;border-radius:14px;padding:6px 12px;margin:0}
+.mh4{margin:16px 0 6px;color:#5B3FD6;font-size:16px;font-weight:800}.mrange{display:inline-block;font-size:12px;font-weight:700;color:#0B7C73;background:#DDF6F3;border-radius:999px;padding:2px 10px;margin-inline-start:6px}
+.mtext{line-height:2.1;font-size:19px;margin:0;color:#231B4D}.mlist{margin:0;padding-inline-start:20px;line-height:2.1;font-family:Tajawal,system-ui,sans-serif;font-size:18px;font-weight:600;color:#231B4D}
+.msrc{font-size:12.5px;color:#5E5884;margin-top:16px;line-height:1.8;border-top:1px solid #E2DCF7;padding-top:10px}
+#meanOv .btn.alt{background:#EEE9FF;color:#231B4D;box-shadow:0 4px 0 #D5CCF5}
 .ordcount{display:flex;justify-content:center;gap:10px;margin:8px 0 2px}.ordcount span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--ind2);color:var(--mute)}.ordcount span.cur{background:var(--card);border:3px solid var(--ind);color:var(--ind)}.ordcount span.on{background:var(--ok);color:#fff}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
@@ -1416,7 +1420,7 @@ function gwHide(){const p=document.getElementById('gwPop');if(p)p.remove();docum
 function meanOpen(k){gwHide();const r=MEAN&&MEAN.d[k];if(!r)return;const [s1,a1]=k.split(':').map(Number),v=av(s1,a1);const ov=document.createElement('div');ov.className='ovl';ov.id='meanOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
   ov.innerHTML=`<div class="modal psheet"><div class="row" style="justify-content:space-between;align-items:center;margin:0 0 8px"><b style="font-size:18px">💡 معنى الآية ${ar(a1)} · سورة ${esc(sOf(s1).name)}</b><button class="lx" data-act="mclose" aria-label="إغلاق">✕</button></div>
    <div class="plist"><div class="q" style="font-size:22px;line-height:2">${esc(clean(v.t))}</div>
-   <h4 class="mh4">التفسير الميسّر</h4><p class="mtext">${esc(r.m||'')}</p>
+   <h4 class="mh4">التفسير الميسّر${(()=>{let lo=a1,hi=a1;while(lo>1&&MEAN.d[s1+':'+(lo-1)]&&MEAN.d[s1+':'+(lo-1)].m===r.m)lo--;while(MEAN.d[s1+':'+(hi+1)]&&MEAN.d[s1+':'+(hi+1)].m===r.m)hi++;return lo<hi?` <span class="mrange">يشرح الآيات ${ar(lo)}–${ar(hi)} معاً</span>`:''})()}</h4><p class="mtext">${esc(r.m||'')}</p>
    ${r.w?`<h4 class="mh4">معاني الكلمات (السراج)</h4><ul class="mlist">${r.w.map(e=>`<li>${esc(e[2])}</li>`).join('')}</ul>`:''}
    ${srcLine()}</div><button class="btn big alt" data-act="mclose" style="width:100%;margin-top:10px">رجوع</button></div>`;document.body.appendChild(ov)}
 function meanClose(){const o=document.getElementById('meanOv');if(o)o.remove()}
@@ -1704,7 +1708,7 @@ document.addEventListener('click',e=>{
   if(act==='raceNew'){CT.raceNew=1;contest('race')}
   if(act==='raceLeave'){if(a.dataset.sure){liveLeave(S.cur);delete S.ch[S.cur];S.cur=Object.keys(S.ch)[0]||'';save();contest('race')}else{a.dataset.sure=1;a.textContent='اضغط مرة أخرى للتأكيد'}}
 });
-document.addEventListener('pointerdown',e=>{if(document.getElementById('gwPop')&&!e.target.closest('#gwPop,.gw'))gwHide()},true);
+document.addEventListener('click',e=>{if(document.getElementById('gwPop')&&!e.target.closest('#gwPop,.gw'))gwHide()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){gwHide();if(document.getElementById('meanOv')){meanClose();return}}if(e.key==='Escape'&&document.getElementById('prevOv')){lPrevClose();return}if(view==='mushaf'&&!e.target.closest('input,textarea,select')){if(e.key==='ArrowLeft'){mushafTurn(1);return}if(e.key==='ArrowRight'){mushafTurn(-1);return}}if(view==='su'&&R&&$('[data-act="read"]')&&e.code==='Space'&&!e.target.closest('button,select,input,textarea')){e.preventDefault();repRead($('[data-act="read"]'))}});
 if(!S.rvMig||!S.rlMig){try{markPairs();S.rvMig=1;S.rlMig=1;if(Object.keys(S.L||{}).length)save()}catch(e){console.warn(e)}}
 if(!S.bdg)checkBadges();
