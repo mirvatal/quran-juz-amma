@@ -194,7 +194,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}body.nonav{padding-
 .lhead{display:flex;align-items:center;gap:12px;padding:14px 0;position:sticky;top:0;background:var(--bg);z-index:5}
 .lx{font-size:22px;color:var(--mute);min-width:44px;min-height:44px;font-weight:800}
 .lbar{flex:1;height:16px;background:var(--line);border-radius:99px;overflow:hidden}.lbar i{display:block;height:100%;background:var(--mint);border-radius:99px;transition:width .4s}
-.lbody{flex:1;padding:8px 0 150px}.lt{font-size:22px;font-weight:800;margin:6px 0 10px}
+.lbody{flex:1;padding:8px 0 210px}.lt{font-size:22px;font-weight:800;margin:6px 0 10px}
 .lq{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;box-shadow:var(--shadow)}
 .lverses{display:grid;gap:8px;margin:10px 0}
 .opt.sel{border-color:var(--mint);background:var(--mint2)}
@@ -269,7 +269,7 @@ body:has(.lsn)::before{background:linear-gradient(var(--ind2),var(--bg) 320px)!i
 .gap{display:inline-block;position:relative;height:1.25em;border-bottom:4px solid var(--coral);margin:0 6px;vertical-align:-.1em;border-radius:2px;background:color-mix(in srgb,var(--coral) 9%,transparent)}
 .gap::after{content:"؟";position:absolute;top:-.15em;left:50%;transform:translateX(-50%);font:800 .7em Tajawal,sans-serif;color:var(--coral)}
 .gap.filled{height:auto;border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);padding:0 4px;min-width:0!important}.gap.filled::after{content:none}
-.lhead{display:flex;align-items:center;gap:8px}.lprevb{flex:none;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:14px;padding:0 12px;cursor:pointer}
+.lhead{display:flex;align-items:center;gap:8px}.lprevb{display:block;width:100%;min-height:44px;margin:0 0 8px;border-radius:14px;border:2px dashed color-mix(in srgb,var(--ind) 45%,transparent);background:var(--ind2);color:var(--ind);font:inherit;font-weight:800;font-size:15px;cursor:pointer}
 .psheet{max-width:560px;width:100%;max-height:86vh;display:flex;flex-direction:column}.plist{overflow:auto;display:grid;gap:8px;padding:2px}
 .pitem{display:flex;gap:8px;align-items:flex-start;background:var(--ind2);border-radius:14px;padding:8px}.pitem .q{margin:0;font-size:22px;line-height:2;flex:1}.pitem.playing{outline:3px solid var(--gold)}
 .pplay{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);cursor:pointer;font-size:18px}.amark{color:var(--mint);font-size:.8em}
@@ -939,7 +939,7 @@ function lPrevOpen(){const list=prevAyat(),s0=sOf(LS.n);stopA();const ov=documen
    <button class="btn big alt" data-act="pclose" style="width:100%;margin-top:10px">رجوع إلى الدرس</button></div>`;
   document.body.appendChild(ov);const pl=ov.querySelector('.plist');if(pl)pl.scrollTop=pl.scrollHeight}
 function lPrevClose(){stopA();const o=document.getElementById('prevOv');if(o)o.remove()}
-function lfoot(cls,html){return `<div class="lfoot ${cls||''}">${html}</div>`}
+function lfoot(cls,html){const st=LS&&LS.steps[LS.k],showP=LS&&!LS.cum&&st&&['learn','link','q','recite'].includes(st.t)&&!LS.checked;return `<div class="lfoot ${cls||''}">${showP?'<button class="lprevb" data-act="lprev">📖 ما سبق: راجع الآيات السابقة</button>':''}${html}</div>`}
 function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,s=sOf(LS.n),pct=Math.round(LS.k/tot*100);
   let body='',foot='';
   if(st.t==='intro'&&LS.cl){const c=LS.c;
@@ -983,7 +983,7 @@ function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,
      <div class="stats2"><div><b>+${ar(gained)}</b><span>نقطة</span></div><div><b>${ar(pct2)}٪</b><span>دقّة الإجابات</span></div><div><b>🔥 ${ar(S.str.cur)}</b><span>أيام متتالية</span></div></div>
      ${letBox()}<p class="small">${LS.cl?'الآيات صارت متصلة في ذاكرتك. تابع الطريق!':LS.cum?'السورتان صارتا أثبت في ذاكرتك. تابع الطريق!':'أُضيفت آيات هذا الدرس إلى مراجعتك المتباعدة، وستعود إليك غداً.'}</p>${S.remSet?'':`<div class="card" style="text-align:start;margin-top:14px">${remCard(true)}</div>`}</div>`;
     foot=lfoot('',`<button class="btn big lgo" data-act="lfinish">متابعة</button>`)}
-  app.innerHTML=`<div class="lsn"><div class="lhead"><button class="lx" data-act="lexit" aria-label="خروج من الدرس">✕</button>${LS.cum?'':'<button class="lprevb" data-act="lprev">📖 ما سبق</button>'}<div class="lbar"><i style="width:${st.t==='end'?100:pct}%"></i></div></div><div class="lbody">${body}</div>${foot}</div>`;
+  app.innerHTML=`<div class="lsn"><div class="lhead"><button class="lx" data-act="lexit" aria-label="خروج من الدرس">✕</button><div class="lbar"><i style="width:${st.t==='end'?100:pct}%"></i></div></div><div class="lbody">${body}</div>${foot}</div>`;
   if(st.t==='learn'&&st.l===0&&!LS.peek&&S.auto)playQ([[st.v.s,st.v.a]]);
   if(st.t==='q'&&st.q.k!=='mc'){}
 }
