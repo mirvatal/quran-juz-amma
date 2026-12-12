@@ -77,7 +77,7 @@ h2.sec{font-size:22px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:10px;align
 .su{text-align:start;background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line);transition:transform .2s,border-color .2s;border-radius:16px;padding:12px;display:grid;gap:4px}
 .su:hover{border-color:var(--mint);transform:translateY(-2px)}.su.done{border-color:var(--gold)}
 .su .n{font-family:JQuran,serif;font-size:26px;line-height:1.5}.su .r{color:var(--mute);font-size:13px}
-.stars{color:var(--gold);letter-spacing:2px;font-size:14px}.stars .off{color:var(--line)}
+.stars{color:var(--gold);letter-spacing:2px;font-size:14px}.stars .off{color:var(--mute);opacity:.55}
 .shead{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:14px}
 .shead .n{font-family:JQuran,serif;font-size:clamp(34px,5vw,46px);line-height:1.4}.shead .t{font-size:clamp(28px,4.5vw,40px);font-weight:800;line-height:1.15}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
@@ -286,11 +286,11 @@ body:has(.lsn)::before{background:linear-gradient(var(--ind2),var(--bg) 320px)!i
 #meanOv .modal{background:#FFFDF8;color:#231B4D;max-height:92vh}#meanOv .modal b{color:#231B4D}#meanOv .lx{background:#EEE9FF!important;color:#231B4D!important}
 #meanOv .q{color:#231B4D;background:#F4F0FF;border-radius:14px;padding:6px 12px;margin:0}
 .mh4{margin:16px 0 6px;color:#5B3FD6;font-size:16px;font-weight:800}.mrange{display:inline-block;font-size:12px;font-weight:700;color:#0B7C73;background:#DDF6F3;border-radius:999px;padding:2px 10px;margin-inline-start:6px}
-.mtext{line-height:2.1;font-size:19px;margin:0;color:#231B4D}.mlist{margin:0;padding-inline-start:20px;line-height:2.1;font-family:Tajawal,system-ui,sans-serif;font-size:18px;font-weight:600;color:#231B4D}
+.mtext{line-height:2.1;font-size:19px;margin:0;color:#231B4D}.mwlist{margin:0;padding-inline-start:20px;line-height:2.1;font-family:Tajawal,system-ui,sans-serif;font-size:18px;font-weight:600;color:#231B4D}
 .msrc{font-size:12.5px;color:#5E5884;margin-top:16px;line-height:1.8;border-top:1px solid #E2DCF7;padding-top:10px}
 #meanOv .btn.alt{background:#EEE9FF;color:#231B4D;box-shadow:0 4px 0 #D5CCF5}
 .ordcount{display:flex;justify-content:center;gap:10px;margin:8px 0 2px}.ordcount span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--ind2);color:var(--mute)}.ordcount span.cur{background:var(--card);border:3px solid var(--ind);color:var(--ind)}.ordcount span.on{background:var(--ok);color:#fff}
-.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#fff;color:#231B4D;border:2px solid #0FB5A8;padding:12px 22px;border-radius:16px;font-weight:800;z-index:80;box-shadow:0 10px 30px rgba(20,10,60,.3);max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
 .plus{position:fixed;z-index:60;pointer-events:none;font-weight:800;color:var(--gold);font-size:22px;animation:up .9s ease-out forwards}
 @keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(105vh) rotate(540deg)}}
@@ -331,7 +331,7 @@ body::before{opacity:1;background:radial-gradient(50vmax 40vmax at 95% 0%,color-
 .who.on,.famrow.on{border-color:var(--ind);outline-color:var(--ind)}
 /* ===== THEME C (kids) ===== */
 .kid{color-scheme:light;--bg:#FFF8E7;--ink:#24305E;--mute:#5E6B8F;--ind:#2B9BE0;--ind2:#E6F4FF;--mint:#36B37E;--mint2:#E3F7EC;--coral:#FF6FA5;--gold:#FFD23F;--line:#CFE6F7;--card:#FFFFFF}
-.kid body::before{background:radial-gradient(circle at 88% 70px,#FFE27A 0 34px,transparent 36px),radial-gradient(60px 22px at 22% 70px,#fff 60%,transparent 62%),radial-gradient(40px 18px at 32% 62px,#fff 60%,transparent 62%),linear-gradient(#BFE6FF 0,#DFF3FF 220px,#FFF8E7 420px)}
+.kid body::before{background:radial-gradient(circle at 12% 70px,#FFE27A 0 34px,transparent 36px),radial-gradient(60px 22px at 70% 70px,#fff 60%,transparent 62%),radial-gradient(40px 18px at 80% 62px,#fff 60%,transparent 62%),linear-gradient(#BFE6FF 0,#DFF3FF 220px,#FFF8E7 420px)}
 .kid body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:120px;z-index:-1;pointer-events:none;background:radial-gradient(14px 14px at 12% 40%,#FF6FA5 40%,transparent 45%),radial-gradient(12px 12px at 46% 30%,#FFD23F 40%,transparent 45%),radial-gradient(14px 14px at 80% 45%,#FF6FA5 40%,transparent 45%),radial-gradient(120% 90px at 30% 100%,#9BE0A5 70%,transparent 71%),radial-gradient(120% 110px at 85% 100%,#7BD389 70%,transparent 71%)}
 .kid .node.cur{background:#FFD23F;color:#7A5200;box-shadow:0 6px 0 #D9A800,0 0 0 10px #FFD23F44}
 .kid .unit .un::before{content:"🌸 "}
@@ -342,13 +342,27 @@ body::before{opacity:1;background:radial-gradient(50vmax 40vmax at 95% 0%,color-
 .bdg.on{opacity:1;background:color-mix(in srgb,var(--gold) 22%,var(--card));border:1.5px solid color-mix(in srgb,var(--gold) 60%,transparent)}
 .bdg .be{font-size:34px;line-height:1.2}.bdg b{font-size:13px}.bdg .small{font-size:11px;line-height:1.4}
 /* time-of-day sky (vivid theme) */
-:root[data-tod=dawn]:not(.kid) body::before{background:radial-gradient(circle at 85% 120px,#FFB37A 0 30px,transparent 32px),radial-gradient(70vmax 30vmax at 85% 0,#FFC6A8aa,transparent 70%),linear-gradient(#FFE3D3 0,#FBEFFF 300px,var(--bg) 520px)}
-:root[data-tod=eve]:not(.kid) body::before{background:radial-gradient(circle at 12% 140px,#FF9E6Bcc 0 26px,transparent 28px),radial-gradient(70vmax 30vmax at 10% 0,#FFD2A6aa,transparent 70%),linear-gradient(#FFE9CF 0,#FBF1FF 320px,var(--bg) 520px)}
-:root[data-tod=night]:not(.kid) body::before{background:radial-gradient(circle at 84% 86px,var(--bg) 0 19px,transparent 20px),radial-gradient(circle at 81% 92px,#FFD23F 0 21px,transparent 22px),radial-gradient(circle at 12% 60px,#8E7CF0 0 1.6px,transparent 2.6px),radial-gradient(circle at 30% 120px,#8E7CF0 0 1.2px,transparent 2.2px),radial-gradient(circle at 55% 48px,#8E7CF0 0 1.5px,transparent 2.5px),radial-gradient(circle at 68% 150px,#8E7CF0 0 1.1px,transparent 2.1px),radial-gradient(circle at 20% 210px,#8E7CF0 0 1.2px,transparent 2.2px),radial-gradient(circle at 90% 190px,#8E7CF0 0 1.4px,transparent 2.4px),radial-gradient(circle at 42% 230px,#8E7CF0 0 1px,transparent 2px),linear-gradient(#DCD5FF 0,#ECE8FF 360px,var(--bg) 600px)}
-:root[data-theme=dark][data-tod=night]:not(.kid) body::before{background:radial-gradient(circle at 84% 86px,#151129 0 19px,transparent 20px),radial-gradient(circle at 81% 92px,#FFD23F 0 21px,transparent 22px),radial-gradient(circle at 12% 60px,#fff 0 1.6px,transparent 2.6px),radial-gradient(circle at 30% 120px,#fff 0 1.2px,transparent 2.2px),radial-gradient(circle at 55% 48px,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 68% 150px,#fff 0 1.1px,transparent 2.1px),radial-gradient(circle at 20% 210px,#fff 0 1.2px,transparent 2.2px),radial-gradient(circle at 90% 190px,#fff 0 1.4px,transparent 2.4px),radial-gradient(circle at 42% 230px,#fff 0 1px,transparent 2px),linear-gradient(#0D0A24 0,#151129 500px)}
+:root[data-tod=dawn]:not(.kid) body::before{background:radial-gradient(circle at 4% 96px,#FFB37A 0 22px,transparent 24px),radial-gradient(70vmax 30vmax at 15% 0,#FFC6A8aa,transparent 70%),linear-gradient(#FFE3D3 0,#FBEFFF 300px,var(--bg) 520px)}
+:root[data-tod=eve]:not(.kid) body::before{background:radial-gradient(circle at 4% 100px,#FF9E6Bcc 0 20px,transparent 22px),radial-gradient(70vmax 30vmax at 10% 0,#FFD2A6aa,transparent 70%),linear-gradient(#FFE9CF 0,#FBF1FF 320px,var(--bg) 520px)}
+:root[data-tod=night]:not(.kid) body::before{background:radial-gradient(circle at 5% 74px,var(--bg) 0 14px,transparent 15px),radial-gradient(circle at 7% 79px,#FFD23F 0 16px,transparent 17px),radial-gradient(circle at 12% 60px,#8E7CF0 0 1.6px,transparent 2.6px),radial-gradient(circle at 30% 120px,#8E7CF0 0 1.2px,transparent 2.2px),radial-gradient(circle at 55% 48px,#8E7CF0 0 1.5px,transparent 2.5px),radial-gradient(circle at 68% 150px,#8E7CF0 0 1.1px,transparent 2.1px),radial-gradient(circle at 20% 210px,#8E7CF0 0 1.2px,transparent 2.2px),radial-gradient(circle at 90% 190px,#8E7CF0 0 1.4px,transparent 2.4px),radial-gradient(circle at 42% 230px,#8E7CF0 0 1px,transparent 2px),linear-gradient(#DCD5FF 0,#ECE8FF 360px,var(--bg) 600px)}
+:root[data-theme=dark][data-tod=night]:not(.kid) body::before{background:radial-gradient(circle at 5% 74px,#151129 0 14px,transparent 15px),radial-gradient(circle at 7% 79px,#FFD23F 0 16px,transparent 17px),radial-gradient(circle at 12% 60px,#fff 0 1.6px,transparent 2.6px),radial-gradient(circle at 30% 120px,#fff 0 1.2px,transparent 2.2px),radial-gradient(circle at 55% 48px,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 68% 150px,#fff 0 1.1px,transparent 2.1px),radial-gradient(circle at 20% 210px,#fff 0 1.2px,transparent 2.2px),radial-gradient(circle at 90% 190px,#fff 0 1.4px,transparent 2.4px),radial-gradient(circle at 42% 230px,#fff 0 1px,transparent 2px),linear-gradient(#0D0A24 0,#151129 500px)}
 :root[data-theme=dark][data-tod=dawn]:not(.kid) body::before,:root[data-theme=dark][data-tod=eve]:not(.kid) body::before{background:radial-gradient(70vmax 35vmax at 85% 0,#FF8A5B33,transparent 70%),linear-gradient(#2A1838 0,#151129 420px)}
-.kid[data-tod=night] body::before{background:radial-gradient(circle at 86% 64px,#DCD5FF 0 20px,transparent 21px),radial-gradient(circle at 83% 70px,#FFD23F 0 22px,transparent 23px),radial-gradient(circle at 12% 60px,#8E7CF0 0 1.6px,transparent 2.6px),radial-gradient(circle at 30% 120px,#8E7CF0 0 1.2px,transparent 2.2px),radial-gradient(circle at 55% 48px,#8E7CF0 0 1.5px,transparent 2.5px),radial-gradient(circle at 68% 150px,#8E7CF0 0 1.1px,transparent 2.1px),radial-gradient(circle at 20% 210px,#8E7CF0 0 1.2px,transparent 2.2px),radial-gradient(circle at 90% 190px,#8E7CF0 0 1.4px,transparent 2.4px),radial-gradient(circle at 42% 230px,#8E7CF0 0 1px,transparent 2px),linear-gradient(#C9C0FF 0,#E6E1FF 260px,#FFF8E7 460px)}
-.kid[data-tod=dawn] body::before,.kid[data-tod=eve] body::before{background:radial-gradient(circle at 86% 90px,#FF9E6B 0 30px,transparent 32px),radial-gradient(60px 22px at 22% 70px,#fff 60%,transparent 62%),linear-gradient(#FFD9C2 0,#FFEBDD 240px,#FFF8E7 420px)}
+.kid[data-tod=night] body::before{background:radial-gradient(circle at 14% 64px,#DCD5FF 0 20px,transparent 21px),radial-gradient(circle at 17% 70px,#FFD23F 0 22px,transparent 23px),radial-gradient(circle at 12% 60px,#8E7CF0 0 1.6px,transparent 2.6px),radial-gradient(circle at 30% 120px,#8E7CF0 0 1.2px,transparent 2.2px),radial-gradient(circle at 55% 48px,#8E7CF0 0 1.5px,transparent 2.5px),radial-gradient(circle at 68% 150px,#8E7CF0 0 1.1px,transparent 2.1px),radial-gradient(circle at 20% 210px,#8E7CF0 0 1.2px,transparent 2.2px),radial-gradient(circle at 90% 190px,#8E7CF0 0 1.4px,transparent 2.4px),radial-gradient(circle at 42% 230px,#8E7CF0 0 1px,transparent 2px),linear-gradient(#C9C0FF 0,#E6E1FF 260px,#FFF8E7 460px)}
+.kid[data-tod=dawn] body::before,.kid[data-tod=eve] body::before{background:radial-gradient(circle at 14% 90px,#FF9E6B 0 30px,transparent 32px),radial-gradient(60px 22px at 70% 70px,#fff 60%,transparent 62%),linear-gradient(#FFD9C2 0,#FFEBDD 240px,#FFF8E7 420px)}
+
+/* ===== QA contrast fixes ===== */
+.btn{background:#0A8C82}.btn.hot{background:#E5552F}.btn.alt{background:var(--ind2);color:var(--ink)}
+.lprevb{color:light-dark(#4A2FC4,#D3C8FF)!important;background:light-dark(#EEE9FF,#2B2450)!important}
+.mbtn{color:light-dark(#08665E,#8BEBDF)!important;background:light-dark(#DDF6F3,#123B3A)!important}
+.ml .w.am{color:light-dark(#0A7F76,#6FE3D6)}
+.tab.on{background:#5B3FD6!important;color:#fff!important}
+
+.lnk{color:light-dark(#0A7F76,#6FE3D6)}#gwPop .lnk{color:#5B3FD6}
+summary{color:light-dark(#0A7F76,#6FE3D6)}.acc>summary{color:var(--ink)}
+.wc{color:light-dark(#0A7F76,#6FE3D6)}
+.btn[style*="var(--ok)"]{background:#12875E!important}.btn[style*="var(--bad)"]{background:#D3363E!important}
+.rdet>summary,.inl>summary{color:light-dark(#0A7F76,#6FE3D6)}
+.kid .bnav button{color:#3E4A6E}.kid summary{color:#0A6E66}
 </style>
 </head>
 <body>
@@ -603,7 +617,7 @@ function streakStatus(){const st=S.str,t=today();if(st.last===null)return {s:'ne
   if(gap<=0)return {s:'pending'};if(st.fz>=gap)return {s:'protect',gap};return {s:'broken',gap}}
 function statusText(){const x=streakStatus(),need=Math.max(0,GOAL-(S.days[today()]||0));
   return x.s==='new'?'اجمع '+ar(GOAL)+' نقطة اليوم لتبدأ سلسلتك':x.s==='done'?'✓ أتممت هدف اليوم. أحسنت!':x.s==='pending'?'بقي '+ar(need)+' نقطة لتحافظ على سلسلتك اليوم، أو راجع ٣ آيات في دقيقة واحدة':
-    x.s==='protect'?'فاتك '+(x.gap===1?'يوم':ar(x.gap)+' أيام')+'، وسيُغطّى بأيام السماح ❄️ إن أتممت هدف اليوم':'فاتك '+ar(x.gap)+' أيام ولا يكفي رصيد السماح. أتمم هدف اليوم لتبدأ سلسلة جديدة'}
+    x.s==='protect'?'فاتك '+(x.gap===1?'يوم':ar(x.gap)+' أيام')+'، وسيُغطّى بأيام السماح ❄️ إن أتممت هدف اليوم':(x.gap>60?'انقطعت سلسلتك منذ مدة، ولا يكفي':'فاتك '+ar(x.gap)+' أيام ولا يكفي')+' رصيد السماح. أتمم هدف اليوم لتبدأ سلسلة جديدة'}
 function streakCard(compact){const st=S.str,t=today(),tp=Math.min(GOAL,S.days[t]||0);
   return `<div class="streak ${compact?'cmp':''}"><div class="sk"><b>🔥 ${ar(st.cur)}</b><span>أيام متتالية</span></div><div class="sk main"><b>📅 ${ar(st.act)}</b><span>يوم مداومة</span></div><div class="sk"><b>❄️ ${ar(st.fz)}</b><span>أيام سماح مدّخرة</span></div>${compact?'':`<div class="sk"><b>🏅 ${ar(st.best)}</b><span>أطول سلسلة</span></div>`}</div>
    <div class="goal"><div class="meter"><i style="width:${tp/GOAL*100}%"></i></div><span>هدف اليوم: ${ar(tp)} من ${ar(GOAL)} نقطة</span></div><p class="small stx">${statusText()}</p>`}
@@ -1426,7 +1440,7 @@ function meanOpen(k){gwHide();const r=MEAN&&MEAN.d[k];if(!r)return;const [s1,a1]
   ov.innerHTML=`<div class="modal psheet"><div class="row" style="justify-content:space-between;align-items:center;margin:0 0 8px"><b style="font-size:18px">💡 معنى الآية ${ar(a1)} · سورة ${esc(sOf(s1).name)}</b><button class="lx" data-act="mclose" aria-label="إغلاق">✕</button></div>
    <div class="plist"><div class="q" style="font-size:22px;line-height:2">${esc(clean(v.t))}</div>
    <h4 class="mh4">التفسير الميسّر${(()=>{let lo=a1,hi=a1;while(lo>1&&MEAN.d[s1+':'+(lo-1)]&&MEAN.d[s1+':'+(lo-1)].m===r.m)lo--;while(MEAN.d[s1+':'+(hi+1)]&&MEAN.d[s1+':'+(hi+1)].m===r.m)hi++;return lo<hi?` <span class="mrange">يشرح الآيات ${ar(lo)}–${ar(hi)} معاً</span>`:''})()}</h4><p class="mtext">${esc(r.m||'')}</p>
-   ${r.w?`<h4 class="mh4">معاني الكلمات (السراج)</h4><ul class="mlist">${r.w.map(e=>`<li>${esc(e[2])}</li>`).join('')}</ul>`:''}
+   ${r.w?`<h4 class="mh4">معاني الكلمات (السراج)</h4><ul class="mwlist">${r.w.map(e=>`<li>${esc(e[2])}</li>`).join('')}</ul>`:''}
    ${srcLine()}</div><button class="btn big alt" data-act="mclose" style="width:100%;margin-top:10px">رجوع</button></div>`;document.body.appendChild(ov)}
 function meanClose(){const o=document.getElementById('meanOv');if(o)o.remove()}
 setTimeout(()=>meanLoad().then(j=>{if(!j||document.getElementById('meanOv'))return;if(view==='lesson'&&LS)drawLesson();else if(view==='su'&&/listen$/.test(location.hash))show(NAV[NAV.length-1])}),300);
