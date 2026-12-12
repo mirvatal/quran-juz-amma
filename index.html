@@ -249,6 +249,11 @@ body:has(.lsn) .pvbar,body:has(.onb) .pvbar{display:none}
 .inl{margin-top:12px}.inl>summary{cursor:pointer;font-weight:700;color:var(--mint);padding:6px 0}
 .opt.lng{font-size:clamp(19px,2.6vw,23px);line-height:1.9;text-align:start}
 .tile.lng{flex-basis:100%;font-size:clamp(19px,2.6vw,23px);text-align:start}
+.built{justify-content:flex-start!important;align-content:flex-start;counter-reset:ac}
+.tile.acard{flex-basis:100%;text-align:start;background:var(--card);border:2px solid var(--line);border-radius:16px;box-shadow:0 3px 0 var(--line);padding:10px 14px;font-size:clamp(19px,2.6vw,23px);line-height:2}
+.tiles .tile.acard.used{display:none}
+.built .tile.acard{position:relative;padding-inline-start:48px;background:color-mix(in srgb,var(--mint) 12%,var(--card));border-color:color-mix(in srgb,var(--mint) 55%,transparent);box-shadow:none}
+.built .tile.acard::before{counter-increment:ac;content:counter(ac,arabic-indic);position:absolute;inset-inline-start:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:var(--mint);color:#fff;display:grid;place-items:center;font:800 15px Tajawal,sans-serif}
 .ordb{min-height:3.2em;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;padding:10px;border:2px dashed var(--line);border-radius:16px}
 .ordb .caret{width:3px;height:1.6em;background:var(--ind);border-radius:2px;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
 .tile.ok{background:color-mix(in srgb,var(--ok) 22%,var(--card));border-color:var(--ok)}
@@ -538,7 +543,7 @@ function drawQ(){
   clearTimeout(qTimer);const P=$('#pane');if(!P||!G)return;const q=G.qs[G.i];G.answered=false;q.built=[];
   const dots=G.qs.map((x,i)=>`<i class="${i<G.i?'on':i===G.i?'cur':''}"></i>`).join('');
   const inner=q.k==='mc'?`<div class="opts">${q.opts.map((o,i)=>`<button class="opt ${q.ui?'ui':''} ${o.length>55?'lng':''}" data-opt="${i}">${esc(o)}</button>`).join('')}</div>`
-   :`<div class="built" id="built"><span class="small">اضغط القطع بالترتيب</span></div><div class="tiles">${q.order.map(i=>`<button class="tile ${q.items[i].length>30?'lng':''}" data-tile="${i}">${esc(q.items[i])}</button>`).join('')}</div><div class="row"><button class="btn alt" data-act="undo">↶ تراجع</button></div>`;
+   :`<div class="built" id="built"><span class="small">اضغط القطع بالترتيب</span></div><div class="tiles">${q.order.map(i=>`<button class="tile ${q.sep?'acard':q.items[i].length>30?'lng':''}" data-tile="${i}">${esc(q.items[i])}</button>`).join('')}</div><div class="row"><button class="btn alt" data-act="undo">↶ تراجع</button></div>`;
   P.innerHTML=`<div class="dots">${dots}</div><div class="stage"><div class="row" style="justify-content:space-between"><span class="chip" style="background:var(--ind2)">سؤال ${ar(G.i+1)}/${ar(G.qs.length)}</span>${G.ctx.contest?`<span class="chip" style="background:var(--ind2)">${esc(G.ctx.name)}</span>`:`<span class="chip" style="background:var(--ind2)">سلسلة ${ar(G.combo)}</span>`}</div>
    ${G.ctx.timed?`<div class="tbar"><i id="tb"></i></div>`:''}<div class="prompt">${esc(q.title)}</div>${q.pr}${inner}<div id="fb"></div></div>`;
   if(G.ctx.timed){const sec=q.k==='ord'?45:30;$('#tb').animate([{width:'100%'},{width:'0%'}],{duration:sec*1000,fill:'forwards'});qTimer=setTimeout(()=>{if(!G.answered)answer(false,null,true)},sec*1000)}
@@ -550,7 +555,7 @@ function answer(ok,el,timeout){
   else document.querySelectorAll('.tile').forEach(b=>b.disabled=true);
   const v=q.v,last=G.i+1>=G.qs.length;
   $('#fb').innerHTML=(ok?`<p style="color:var(--ok);font-weight:800;font-size:20px">${pick(CHEER)}</p>`
-   :`<p style="color:var(--bad);font-weight:800">${timeout?'انتهى الوقت':'ليست هذه'}: الصواب</p>${q.k==='ord'?`<div class="q">${esc(q.sep?q.items.join('  ←  '):q.target)}</div>`:q.ui?`<p><b>${esc(q.opts[q.ans])}</b></p>`:''}${ref(v)}<div class="q" style="font-size:24px">${esc(clean(v.t))}</div>`)
+   :`<p style="color:var(--bad);font-weight:800">${timeout?'انتهى الوقت':'ليست هذه'}: الصواب</p>${q.k==='ord'?`<div class="q">${esc(q.sep?'':q.target)}${q.sep?q.items.map((t,i)=>`<div style="font-size:.85em">${ar(i+1)}. ${esc(t)}</div>`).join(''):''}</div>`:q.ui?`<p><b>${esc(q.opts[q.ans])}</b></p>`:''}${ref(v)}<div class="q" style="font-size:24px">${esc(clean(v.t))}</div>`)
    +`<div class="row" style="margin-top:10px">${G.ctx.contest?'':pb(v)}<button class="btn" data-act="nextQ">${last?'النتيجة':'التالي ←'}</button></div>`;
   if(ok)qTimer=setTimeout(nextQ,1000);
 }
@@ -981,10 +986,10 @@ function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,
     foot=lfoot('',`<button class="btn big lgo" data-act="lnext">${['قرأتها ✓','تذكّرتها ✓','سمّعتها ✓'][st.l]}</button>`)}
   if(st.t==='q'){const q=st.q;
     const inner=q.k==='mc'?`<div class="opts">${q.opts.map((o,x)=>`<button class="opt ${q.ui?'ui':''} ${o.length>55?'lng':''} ${LS.sel===x&&!LS.checked?'sel':''} ${LS.checked&&x===q.ans?'ok':''} ${LS.checked&&LS.sel===x&&x!==q.ans?'no':''}" data-act="lsel" data-x="${x}" ${LS.checked?'disabled':''}>${esc(o)}</button>`).join('')}</div>`
-      :`<div class="built" id="built">${(q.built||[]).map(x=>`<span class="tile ${q.items[x].length>30?'lng':''}">${esc(q.items[x])}</span>`).join('')||'<span class="small">اضغط القطع بالترتيب</span>'}</div><div class="tiles">${q.order.map(x=>`<button class="tile ${q.items[x].length>30?'lng':''} ${(q.built||[]).includes(x)?'used':''}" data-act="ltile" data-x="${x}" ${LS.checked?'disabled':''}>${esc(q.items[x])}</button>`).join('')}</div>${LS.checked?'':'<div class="row"><button class="btn alt" data-act="lundo">↶ تراجع</button></div>'}`;
+      :LS.checked&&!LS.lastOk&&q.sep?`<p class="small" style="color:var(--ok);font-weight:800;margin:4px 0">✓ الترتيب الصحيح:</p><div class="built">${q.items.map(t=>`<span class="tile acard">${esc(t)}</span>`).join('')}</div>`:`<div class="built" id="built">${(q.built||[]).map(x=>`<span class="tile ${q.sep?'acard':q.items[x].length>30?'lng':''}">${esc(q.items[x])}</span>`).join('')||(q.sep?'<span class="small">اضغط الآيات بالترتيب: تبدأ من الأعلى</span>':'<span class="small">اضغط الكلمات بالترتيب: تبدأ من اليمين</span>')}</div><div class="tiles">${q.order.map(x=>`<button class="tile ${q.sep?'acard':q.items[x].length>30?'lng':''} ${(q.built||[]).includes(x)?'used':''}" data-act="ltile" data-x="${x}" ${LS.checked?'disabled':''}>${esc(q.items[x])}</button>`).join('')}</div>${LS.checked?'':'<div class="row"><button class="btn alt" data-act="lundo">↶ تراجع</button></div>'}`;
     body=`${st.retry?'<div class="fixtag">🔁 تصحيح خطأ سابق: أجب عنه صحيحاً لتكمل</div>':''}<div class="lt">${esc(q.title)}</div>${LS.checked?fillGap(q):q.pr}${inner}`;
     if(!LS.checked)foot=lfoot('',`<button class="btn big lgo" data-act="lcheck">تحقّق</button>`);
-    else{const ok=LS.lastOk;foot=lfoot(ok?'fok':'fno',`<div class="fmsg frow">${mascot(46,ok?'happy':'sad')}<div><b>${ok?pick(['أحسنت!','ممتاز!','ما شاء الله!','رائع!']):'الإجابة الصحيحة:'}</b>${ok?'':`<div class="q" style="font-size:22px;margin:4px 0 0">${esc(q.k==='mc'?q.opts[q.ans]:(q.sep?q.items.join('  ←  '):q.target))}</div>`}</div></div><button class="btn big lgo" data-act="lnext">متابعة</button>`)}}
+    else{const ok=LS.lastOk;foot=lfoot(ok?'fok':'fno',`<div class="fmsg frow">${mascot(46,ok?'happy':'sad')}<div><b>${ok?pick(['أحسنت!','ممتاز!','ما شاء الله!','رائع!']):'الإجابة الصحيحة:'}</b>${ok?'':q.sep?'<div class="small" style="margin-top:4px">الترتيب الصحيح ظاهر في الأعلى بأرقامه.</div>':`<div class="q" style="font-size:22px;margin:4px 0 0">${esc(q.k==='mc'?q.opts[q.ans]:q.target)}</div>`}</div></div><button class="btn big lgo" data-act="lnext">متابعة</button>`)}}
   if(st.t==='recite'){body=`<div class="lt">سمّع الدرس كاملاً متصلاً</div><p class="small">بالحرف الأول فقط. ثم اضغط «تحقّق» لتسمع القارئ وترى النص.</p>
      <div class="q lq ${LS.show?'peek':''}" style="text-align:justify">${LS.c.map(v=>mask(v,3,LS.show)).join(' ')}</div>`;
     foot=LS.show?lfoot('',`<button class="btn alt" data-act="lagain">↻ أعد التسميع</button><button class="btn big lgo" data-act="lnext">سمّعته صحيحاً ✓</button>`):lfoot('',`<button class="btn big lgo" data-act="lshow">🔊 تحقّق</button>`)}
@@ -1599,7 +1604,7 @@ document.addEventListener('click',e=>{
   const pl=e.target.closest('[data-pl]');if(pl){const k=pl.dataset.pl;if(playing===k)stopA();else{const [s,a]=k.split(':').map(Number);playQ(view==='su'&&curTab==='listen'?reps({s,a},S.loop):[[s,a]])}return}
   const o=e.target.closest('[data-opt]');if(o&&G&&!G.answered){answer(+o.dataset.opt===G.qs[G.i].ans,o);return}
   const t=e.target.closest('[data-tile]');if(t&&G&&!G.answered){const q=G.qs[G.i];q.built.push(+t.dataset.tile);t.classList.add('used');
-    $('#built').innerHTML=q.built.map(i=>`<span class="tile ${q.items[i].length>30?'lng':''}">${esc(q.items[i])}</span>`).join('');
+    $('#built').innerHTML=q.built.map(i=>`<span class="tile ${q.sep?'acard':q.items[i].length>30?'lng':''}">${esc(q.items[i])}</span>`).join('');
     if(q.built.length===q.items.length)answer(q.built.map(i=>q.items[i]).join(q.sep||' ')===q.target,t);return}
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,k=a.dataset.k;
   if(act==='ord'){S.ord=S.ord==='up'?'down':'up';save();learnPage()}
@@ -1613,7 +1618,7 @@ document.addEventListener('click',e=>{
   if(act==='practice')go('contest:practice');
   if(act==='mutRound'){const ss=new Set(MUT.flatMap(g=>g[1].map(x=>x[0])));startRound(Array.from({length:10},()=>genQ(V.filter(v=>ss.has(v.s)),['mut'])),{mut:1})}
   if(act==='nextQ')nextQ();
-  if(act==='undo'&&G&&!G.answered){const q=G.qs[G.i];const i=q.built.pop();if(i!=null){document.querySelector(`[data-tile="${i}"]`).classList.remove('used');$('#built').innerHTML=q.built.map(i=>`<span class="tile ${q.items[i].length>30?'lng':''}">${esc(q.items[i])}</span>`).join('')||'<span class="small">اضغط القطع بالترتيب</span>'}}
+  if(act==='undo'&&G&&!G.answered){const q=G.qs[G.i];const i=q.built.pop();if(i!=null){document.querySelector(`[data-tile="${i}"]`).classList.remove('used');$('#built').innerHTML=q.built.map(i=>`<span class="tile ${q.sep?'acard':q.items[i].length>30?'lng':''}">${esc(q.items[i])}</span>`).join('')||'<span class="small">اضغط القطع بالترتيب</span>'}}
   if(act==='fl'){TS.fl[k]=!TS.fl[k];drawTV()}
   if(act==='show'){TS.show[k]=!TS.show[k];drawTV();if(TS.show[k])playQ([k.split(':').map(Number)]);else stopA()}
   if(act==='good'){if(S.m[k]!==1)addPts(6,a);S.m[k]=1;if(TS.ok)TS.ok[k]=1;enroll(k);TS.show[k]=false;save();drawTV()}
