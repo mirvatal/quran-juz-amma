@@ -1,6 +1,6 @@
-const C='amma-v37',CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
+const C='amma-v38',CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
  'f/tajawal-arabic-400-normal.woff2','f/tajawal-arabic-500-normal.woff2','f/tajawal-arabic-700-normal.woff2','f/tajawal-arabic-800-normal.woff2',
- 'f/tajawal-latin-400-normal.woff2','f/tajawal-latin-500-normal.woff2','f/tajawal-latin-700-normal.woff2','f/tajawal-latin-800-normal.woff2'];
+ 'f/tajawal-latin-400-normal.woff2','f/tajawal-latin-500-normal.woff2','f/tajawal-latin-700-normal.woff2','f/tajawal-latin-800-normal.woff2','t/meanings.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)));self.skipWaiting()});
 // remove old caches (including the old per-surah audio bundles)
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
