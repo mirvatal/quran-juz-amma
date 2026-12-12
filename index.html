@@ -266,6 +266,14 @@ body:has(.lsn)::before{background:linear-gradient(var(--ind2),var(--bg) 320px)!i
 .lockc{font-size:56px;font-weight:800;color:var(--ind);margin:8px 0 14px}
 #omis.warn{color:var(--bad);font-weight:800}
 .ordrules ul{line-height:2;padding-inline-start:20px;margin:10px 0 16px}.ordrules h3{margin:6px 0}
+.gap{display:inline-block;position:relative;height:1.25em;border-bottom:4px solid var(--coral);margin:0 6px;vertical-align:-.1em;border-radius:2px;background:color-mix(in srgb,var(--coral) 9%,transparent)}
+.gap::after{content:"؟";position:absolute;top:-.15em;left:50%;transform:translateX(-50%);font:800 .7em Tajawal,sans-serif;color:var(--coral)}
+.gap.filled{height:auto;border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);padding:0 4px;min-width:0!important}.gap.filled::after{content:none}
+.lhead{display:flex;align-items:center;gap:8px}.lprevb{flex:none;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:14px;padding:0 12px;cursor:pointer}
+.psheet{max-width:560px;width:100%;max-height:86vh;display:flex;flex-direction:column}.plist{overflow:auto;display:grid;gap:8px;padding:2px}
+.pitem{display:flex;gap:8px;align-items:flex-start;background:var(--ind2);border-radius:14px;padding:8px}.pitem .q{margin:0;font-size:22px;line-height:2;flex:1}.pitem.playing{outline:3px solid var(--gold)}
+.pplay{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);cursor:pointer;font-size:18px}.amark{color:var(--mint);font-size:.8em}
+.linkbox{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px;margin:6px 0 10px}.linkbox .q{margin:2px 0 6px}.lk-l{font-size:12px;font-weight:800;color:var(--mute)}.lk-j{text-align:center;color:var(--ind);font-size:18px;line-height:1}
 .ordcount{display:flex;justify-content:center;gap:10px;margin:8px 0 2px}.ordcount span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--ind2);color:var(--mute)}.ordcount span.cur{background:var(--card);border:3px solid var(--ind);color:var(--ind)}.ordcount span.on{background:var(--ok);color:#fff}
 .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ind);color:#fff;padding:12px 22px;border-radius:16px;font-weight:700;z-index:50;box-shadow:0 8px 30px #0005;max-width:92vw;text-align:center;transition:opacity .3s}
 .fx{position:fixed;z-index:60;pointer-events:none;font-size:26px;animation:fall 2.4s ease-in forwards}
@@ -380,7 +388,7 @@ async function nextA(){
   const u=await audUrl(s,a);if(playing!==s+':'+a)return;
   if(!u){toast('تعذّر تحميل الصوت، تحقّق من الاتصال');playing=null;markPB();return}
   au.src=u;au.playbackRate=S.rate;au.play().catch(()=>{playing=null;markPB()});
-  document.querySelectorAll('.w.playing').forEach(e=>e.classList.remove('playing'));const mw=document.querySelectorAll(`.w[data-k="${s}:${a}"]`);mw.forEach(e=>e.classList.add('playing'));if(mw[0]&&view==='mushaf')mw[0].scrollIntoView({block:'nearest',behavior:'smooth'});
+  document.querySelectorAll('.w.playing,.pitem.playing').forEach(e=>e.classList.remove('playing'));{const pi=document.querySelector(`.pitem[data-k="${s}:${a}"]`);if(pi){pi.classList.add('playing');pi.scrollIntoView({block:'nearest',behavior:'smooth'})}}const mw=document.querySelectorAll(`.w[data-k="${s}:${a}"]`);mw.forEach(e=>e.classList.add('playing'));if(mw[0]&&view==='mushaf')mw[0].scrollIntoView({block:'nearest',behavior:'smooth'});
   const c=document.querySelector(`.vc[data-k="${s}:${a}"]`);if(c){c.classList.add('play');if(curTab==='listen')c.scrollIntoView({block:'nearest',behavior:'smooth'})}
 }
 au.addEventListener('ended',()=>setTimeout(nextA,250));
@@ -489,14 +497,14 @@ function three(c,cands,f){const d=[];for(const o of shuffle(cands)){const s=f(o)
 const GEN={
   next(pool){const v=pick(pool.filter(v=>words(v).length>=3));if(!v)return null;const w=words(v),k=1+(rnd()*(w.length-2)|0),len=Math.min(2,w.length-k),c=w.slice(k,k+len).join(' ');
     const d=three(c,near(v,20),o=>{const ow=words(o);if(ow.length<len)return null;const j=rnd()*(ow.length-len+1)|0;return ow.slice(j,j+len).join(' ')});if(!d)return null;
-    const opts=shuffle([c,...d]);return {k:'mc',title:'أكمل الآية بالكلمتين الناقصتين',pr:`${ref(v)}<div class="q">${esc(w.slice(0,k).join(' '))} <span class="hid" style="width:5em;border-color:var(--coral)"></span> ${esc(w.slice(k+len).join(' '))}</div>`,opts,ans:opts.indexOf(c),v}},
+    const opts=shuffle([c,...d]);return {k:'mc',title:'أكمل الآية بالكلمتين الناقصتين',pr:`${ref(v)}<div class="q">${esc(w.slice(0,k).join(' '))} <span class="gap" style="min-width:5em" aria-label="فراغ"></span> ${esc(w.slice(k+len).join(' '))}</div>`,opts,ans:opts.indexOf(c),v}},
   blank(pool){const v=pick(pool.filter(v=>words(v).length>=2));if(!v)return null;const w=words(v),j=rnd()*w.length|0,c=w[j];
     const d=three(c,near(v,24),o=>{const x=pick(words(o));return bl(x)>2?x:null});if(!d)return null;
-    const opts=shuffle([c,...d]);return {k:'mc',title:'أكمل الفراغ',pr:`${ref(v)}<div class="q">${w.map((x,i)=>i===j?'<span class="hid" style="width:3em;border-color:var(--coral)"></span>':esc(x)).join(' ')}</div>`,opts,ans:opts.indexOf(c),v}},
+    const opts=shuffle([c,...d]);return {k:'mc',title:'أكمل الفراغ',pr:`${ref(v)}<div class="q">${w.map((x,i)=>i===j?'<span class="gap" style="min-width:3em" aria-label="فراغ"></span>':esc(x)).join(' ')}</div>`,opts,ans:opts.indexOf(c),v}},
   after(pool){const v=pick(pool.filter(v=>v.a<sOf(v.s).c));if(!v)return null;const nx=V[v.g+1],c=clean(nx.t);
     const d=three(c,near(v,16).filter(x=>x.g!==nx.g&&x.g!==v.g),o=>clean(o.t));if(!d)return null;
     const opts=shuffle([c,...d]);return {k:'mc',title:'ما الآية التي تأتي بعد هذه؟',pr:`${ref(v)}<div class="q">${esc(clean(v.t))}</div>`,opts,ans:opts.indexOf(c),v:nx}},
-  ow(pool){const v=pick(pool.filter(v=>words(v).length>=3));if(!v)return null;let w=words(v),ctx='';if(w.length>7){const all=w,j=rnd()*(w.length-6)|0;w=all.slice(j,j+6);ctx=`${esc(all.slice(0,j).join(' '))} <span class="hid" style="width:6em;border-color:var(--coral)"></span> ${esc(all.slice(j+6).join(' '))}`}
+  ow(pool){const v=pick(pool.filter(v=>words(v).length>=3));if(!v)return null;let w=words(v),ctx='';if(w.length>7){const all=w,j=rnd()*(w.length-6)|0;w=all.slice(j,j+6);ctx=`${esc(all.slice(0,j).join(' '))} <span class="gap" style="min-width:6em" aria-label="فراغ"></span> ${esc(all.slice(j+6).join(' '))}`}
     return {k:'ord',title:ctx?'رتّب الكلمات الناقصة من الآية':'رتّب كلمات الآية',pr:`${ref(v)}${ctx?`<div class="q" style="opacity:.75">${ctx}</div>`:''}`,items:w,target:w.join(' '),order:shuffle(w.map((_,i)=>i)),v}},
   ov(pool){const ok=pool.filter(v=>v.a<=sOf(v.s).c-3);if(!ok.length)return null;const v0=pick(ok),vs=V.slice(v0.g,v0.g+4);const it=vs.map(v=>clean(v.t));
     return {k:'ord',title:'رتّب الآيات حسب ورودها',pr:`<span class="small">سورة ${esc(sOf(v0.s).name)}: اضغط الآيات بترتيب ورودها في السورة</span>`,items:it,target:it.join('|'),sep:'|',order:shuffle(it.map((_,i)=>i)),v:v0}},
@@ -509,7 +517,7 @@ const GEN={
   mut(pool){const ss=new Set(pool.map(v=>v.s));const gs=MUT.filter(g=>new Set(g[1].map(x=>x[2])).size>1&&g[1].some(x=>ss.has(x[0])));if(!gs.length)return null;
     const g=pick(gs),[s,a,w]=pick(g[1].filter(x=>ss.has(x[0]))),v=av(s,a),t=esc(clean(v.t));const opts=shuffle([...new Set(g[1].map(x=>x[2]))]);
     const prev=a>1?`<div class="q" style="opacity:.55;font-size:.8em">${esc(clean(av(s,a-1).t))}</div>`:'';
-    return {k:'mc',title:'متشابهات: اختر الكلمة الصحيحة',pr:`${ref(v)}${prev}<div class="q">${t.replace(esc(w),'<span class="hid" style="width:4em;border-color:var(--coral)"></span>')}</div>`,opts,ans:opts.indexOf(w),v}}
+    return {k:'mc',title:'متشابهات: اختر الكلمة الصحيحة',pr:`${ref(v)}${prev}<div class="q">${t.replace(esc(w),'<span class="gap" style="min-width:4em" aria-label="فراغ"></span>')}</div>`,opts,ans:opts.indexOf(w),v}}
 };
 function genQ(pool,types){for(let t=0;t<50;t++){const q=GEN[pick(types)](pool);if(q){if(q.k==='ord'&&!q.order)q.order=shuffle(q.items.map((_,i)=>i));return q}}return GEN.ow(pool)}
 const TYPES_SU=['next','blank','after','after','ow','ov'], TYPES_MIX=['next','blank','after','ow','ov','sura','sura','first','mut'];
@@ -526,7 +534,7 @@ function drawQ(){
   if(G.ctx.timed){const sec=q.k==='ord'?45:30;$('#tb').animate([{width:'100%'},{width:'0%'}],{duration:sec*1000,fill:'forwards'});qTimer=setTimeout(()=>{if(!G.answered)answer(false,null,true)},sec*1000)}
 }
 function answer(ok,el,timeout){
-  if(G.answered)return;G.answered=true;clearTimeout(qTimer);const q=G.qs[G.i];buzz(ok);
+  if(G.answered)return;G.answered=true;clearTimeout(qTimer);const q=G.qs[G.i];buzz(ok);{const g=document.querySelector('#app .gap:not(.filled)');if(g&&q.k==='mc'){g.textContent=q.opts[q.ans];g.classList.add('filled')}}
   if(ok){G.right++;G.combo++;if(!G.ctx.contest)addPts(10+Math.min(G.combo-1,5)*2,el)}else{G.combo=0;if(q.v&&!G.ctx.contest)mistake(key(q.v),'game')}
   if(q.k==='mc')document.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(i===q.ans)b.classList.add('ok');else if(b===el)b.classList.add('no')});
   else document.querySelectorAll('.tile').forEach(b=>b.disabled=true);
@@ -901,11 +909,16 @@ function learnPage(){view='learn';clearTimeout(qTimer);R=null;stopA();if(!S.onb)
 /* ---------- LESSON ---------- */
 let LS=null;
 function lessonStart(n,i){const c=chunks(n)[i];if(!c)return;view='lesson';clearTimeout(qTimer);R=null;stopA();loadAud(n);
-  const steps=[{t:'intro'}];c.forEach(v=>steps.push({t:'learn',v,l:0}));
+  const steps=[{t:'intro'}];const prevLast=i>0?chunks(n)[i-1].slice(-1)[0]:null;
+  c.forEach((v,idx)=>{steps.push({t:'learn',v,l:0});const a=idx?c[idx-1]:prevLast;if(a)steps.push({t:'link',a,b:v,ph:0});
+    if(idx%2===1){const tq=GEN.after([c[idx-1]]);if(tq){tq.title='ماذا بعد هذه الآية؟';steps.push({t:'q',q:tq,tr:1})}}});
   const nq=Math.min(6,2+c.length),qs=[],types=['next','blank','ow','after','next','blank','ov'];
   for(let j=0,tries=0;qs.length<nq&&tries<60;tries++,j++){const ty=types[j%types.length];let pool=c;if(ty==='after')pool=c.slice(0,-1);if(ty==='ov'&&c.length<4)continue;if(!pool.length)continue;const q=GEN[ty](pool);if(q){if(q.k==='ord'&&!q.order)q.order=shuffle(q.items.map((_,x)=>x));qs.push(q)}}
-  shuffle(qs).forEach(q=>steps.push({t:'q',q}));steps.push({t:'recite'});
-  LS={n,i,c,steps,k:0,right:0,qn:qs.length,pts0:S.pts,sel:null,checked:false,peek:false,show:false};drawLesson()}
+  shuffle(qs).forEach(q=>steps.push({t:'q',q}));
+  if(c.length>=3){const groups=[];for(let g=0;g<c.length;g+=7)groups.push(c.slice(g,g+7));if(groups.length>1&&groups[groups.length-1].length<3){const last=groups.pop();groups[groups.length-1].push(...last)}
+    groups.forEach(gv=>{const it=gv.map(v=>clean(v.t));steps.push({t:'q',q:{k:'ord',title:'رتّب آيات الدرس بالترتيب',pr:`<span class="small">اضغط الآيات بترتيب ورودها${groups.length>1?' (الآيات '+ar(gv[0].a)+'–'+ar(gv[gv.length-1].a)+')':''}</span>`,items:it,target:it.join('|'),sep:'|',order:shuffle(it.map((_,x)=>x)),v:gv[0]}})})}
+  steps.push({t:'recite'});
+  LS={n,i,c,steps,k:0,right:0,qn:steps.filter(x=>x.t==='q').length,pts0:S.pts,sel:null,checked:false,peek:false,show:false};drawLesson()}
 function lRequeue(q){const c=Object.assign({},q,{built:[]});if(c.k==='ord')c.order=shuffle(c.items.map((_,x)=>x));else if(c.k==='mc'){const right=c.opts[c.ans],o=shuffle(c.opts.slice());c.opts=o;c.ans=o.indexOf(right)}
   let at=LS.steps.findIndex((x,j)=>j>LS.k&&(x.t==='recite'||x.t==='end'));if(at<0)at=LS.steps.length;LS.steps.splice(at,0,{t:'q',q:c,retry:1});LS.toFix=(LS.toFix||0)+1}
 function clStart(n,i){const ch=chunks(n);if(!sOf(n)||!ch[i]||i<1)return toMap();const main=[...ch[i-1],...ch[i]],old=ch.slice(0,i-1).flat();cumStart(n,n,{main,old,cl:[n,i]})}
@@ -917,6 +930,15 @@ function cumStart(a,b,o){if(!sOf(a)||!sOf(b))return toMap();view='lesson';clearT
   const steps=[{t:'intro'}];qs.forEach(q=>steps.push({t:'q',q}));
   LS={cum:[a,b],cl:o?o.cl:null,n:b,i:-1,c:pair,steps,k:0,right:0,qn:qs.length,pts0:S.pts,sel:null,checked:false,peek:false,show:false};drawLesson()}
 function cumComplete(){let first;if(LS.cl){S.RL=S.RL||{};const k=LS.cl.join(':');first=!S.RL[k];S.RL[k]=1}else{S.RV=S.RV||{};const k=LS.cum[0]+'-'+LS.cum[1];first=!S.RV[k];S.RV[k]=1}if(first)addPts(25);if(LS.qn&&LS.right===LS.qn)addPts(10);save();LS.steps.push({t:'end'});LS.k=LS.steps.length-1;drawLesson();confetti()}
+const fillGap=q=>q.k==='mc'?q.pr.replace(/<span class="gap"[^>]*><\/span>/,`<span class="gap filled">${esc(q.opts[q.ans])}</span>`):q.pr;
+function prevAyat(){const st=LS.steps[LS.k]||{};const cur=st.t==='learn'?st.v:st.t==='link'?st.b:LS.c[0];return vsOf(LS.n).filter(v=>v.a<cur.a)}
+function lPrevOpen(){const list=prevAyat(),s0=sOf(LS.n);stopA();const ov=document.createElement('div');ov.className='ovl';ov.id='prevOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  ov.innerHTML=`<div class="modal psheet"><div class="row" style="justify-content:space-between;align-items:center;margin:0 0 8px"><b style="font-size:18px">📖 ما سبق من سورة ${esc(s0.name)}</b><button class="lx" data-act="pclose" aria-label="إغلاق">✕</button></div>
+   ${list.length?`<button class="btn hot" data-act="pall" style="width:100%;margin-bottom:10px">▶ استمع لما سبق متصلاً (${ar(list.length)} ${list.length===1?'آية':list.length===2?'آيتان':list.length<=10?'آيات':'آية'})</button>
+   <div class="plist">${list.map(v=>`<div class="pitem" data-k="${key(v)}"><button class="pplay" data-act="pplay" data-k="${key(v)}" aria-label="استمع للآية ${ar(v.a)}">🔊</button><div class="q">${esc(clean(v.t))} <span class="amark">${ar(v.a)}</span></div></div>`).join('')}</div>`:'<p style="text-align:center">هذه بداية السورة، لا آيات قبلها بعد.</p>'}
+   <button class="btn big alt" data-act="pclose" style="width:100%;margin-top:10px">رجوع إلى الدرس</button></div>`;
+  document.body.appendChild(ov);const pl=ov.querySelector('.plist');if(pl)pl.scrollTop=pl.scrollHeight}
+function lPrevClose(){stopA();const o=document.getElementById('prevOv');if(o)o.remove()}
 function lfoot(cls,html){return `<div class="lfoot ${cls||''}">${html}</div>`}
 function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,s=sOf(LS.n),pct=Math.round(LS.k/tot*100);
   let body='',foot='';
@@ -931,7 +953,12 @@ function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,
      <div class="lverses">${LS.c.map(v=>`<div class="vc" data-k="${key(v)}">${pb(v)}<p class="q">${esc(clean(v.t))} ${ar(v.a)}</p></div>`).join('')}</div>
      <p class="small">استمع للآيات مرة وعيناك عليها، ثم ابدأ.</p>`;
     foot=lfoot('',`<button class="btn alt" data-act="lplay">🔊 استمع للدرس</button><button class="btn big lgo" data-act="lnext">ابدأ</button>`)}
-  if(st.t==='learn'&&st.l===3){const v=st.v,w=words(v);if(!st.ot){st.ot=shuffle(w.map((t,x)=>({t,x})));st.op=0;st.ou={}}const doneRun=st.op>=w.length;
+  if(st.t==='link'){const A=st.a,B=st.b,ph=st.ph;
+    body=`<div class="lt">${ph?'سمّع الآيتين متصلتين من ذاكرتك':'اربط الآية بما قبلها'}</div><p class="small" style="text-align:center;margin:0 0 6px">${ph?'اقرأ الآية السابقة ثم الجديدة دون توقّف، ثم اضغط «لمحة» إن احتجت.':'استمع إلى الآيتين متصلتين، واقرأ معهما بصوتك.'}</p>
+     <div class="linkbox"><span class="lk-l">الآية ${ar(A.a)}</span><div class="q lq ${LS.peek?'peek':''}">${ph?mask(A,4,LS.peek):esc(clean(A.t))}</div><div class="lk-j" aria-hidden="true">⬇</div><span class="lk-l">الآية ${ar(B.a)}</span><div class="q lq ${LS.peek?'peek':''}">${ph?mask(B,4,LS.peek):esc(clean(B.t))}</div></div>
+     <div class="row">${ph?'<button class="btn alt" data-act="lpeek">👁 لمحة</button>':''}<button class="btn alt" data-act="lplay2">🔊 استمع للآيتين</button></div>`;
+    foot=lfoot('',`<button class="btn big lgo" data-act="lnext">${ph?'سمّعتهما ✓':'أنا جاهز، سأسمّعهما'}</button>`);if(!ph&&!st.played){st.played=1;setTimeout(()=>{if(LS&&LS.steps[LS.k]===st)playQ([[A.s,A.a],[B.s,B.a]])},300)}}
+  else if(st.t==='learn'&&st.l===3){const v=st.v,w=words(v);if(!st.ot){st.ot=shuffle(w.map((t,x)=>({t,x})));st.op=0;st.ou={}}const doneRun=st.op>=w.length;
     body=`<div class="lt">رتّب كلمات الآية من ذاكرتك</div><div class="dots">${[0,1,2].map(x=>`<i class="on"></i>`).join('')}</div>
      <div class="ordcount">${[0,1,2].map(x=>`<span class="${x<st.oc?'on':x===st.oc?'cur':''}">${x<st.oc?'✓':ar(x+1)}</span>`).join('')}</div>
      <p class="small" style="text-align:center;margin:4px 0">المرة ${ar(Math.min(st.oc+1,3))} من ٣: لا تنتقل إلى الآية التالية قبل أن ترتّبها ثلاث مرات</p>
@@ -945,7 +972,7 @@ function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,
   if(st.t==='q'){const q=st.q;
     const inner=q.k==='mc'?`<div class="opts">${q.opts.map((o,x)=>`<button class="opt ${q.ui?'ui':''} ${o.length>55?'lng':''} ${LS.sel===x&&!LS.checked?'sel':''} ${LS.checked&&x===q.ans?'ok':''} ${LS.checked&&LS.sel===x&&x!==q.ans?'no':''}" data-act="lsel" data-x="${x}" ${LS.checked?'disabled':''}>${esc(o)}</button>`).join('')}</div>`
       :`<div class="built" id="built">${(q.built||[]).map(x=>`<span class="tile ${q.items[x].length>30?'lng':''}">${esc(q.items[x])}</span>`).join('')||'<span class="small">اضغط القطع بالترتيب</span>'}</div><div class="tiles">${q.order.map(x=>`<button class="tile ${q.items[x].length>30?'lng':''} ${(q.built||[]).includes(x)?'used':''}" data-act="ltile" data-x="${x}" ${LS.checked?'disabled':''}>${esc(q.items[x])}</button>`).join('')}</div>${LS.checked?'':'<div class="row"><button class="btn alt" data-act="lundo">↶ تراجع</button></div>'}`;
-    body=`${st.retry?'<div class="fixtag">🔁 تصحيح خطأ سابق: أجب عنه صحيحاً لتكمل</div>':''}<div class="lt">${esc(q.title)}</div>${q.pr}${inner}`;
+    body=`${st.retry?'<div class="fixtag">🔁 تصحيح خطأ سابق: أجب عنه صحيحاً لتكمل</div>':''}<div class="lt">${esc(q.title)}</div>${LS.checked?fillGap(q):q.pr}${inner}`;
     if(!LS.checked)foot=lfoot('',`<button class="btn big lgo" data-act="lcheck">تحقّق</button>`);
     else{const ok=LS.lastOk;foot=lfoot(ok?'fok':'fno',`<div class="fmsg frow">${mascot(46,ok?'happy':'sad')}<div><b>${ok?pick(['أحسنت!','ممتاز!','ما شاء الله!','رائع!']):'الإجابة الصحيحة:'}</b>${ok?'':`<div class="q" style="font-size:22px;margin:4px 0 0">${esc(q.k==='mc'?q.opts[q.ans]:(q.sep?q.items.join('  ←  '):q.target))}</div>`}</div></div><button class="btn big lgo" data-act="lnext">متابعة</button>`)}}
   if(st.t==='recite'){body=`<div class="lt">سمّع الدرس كاملاً متصلاً</div><p class="small">بالحرف الأول فقط. ثم اضغط «تحقّق» لتسمع القارئ وترى النص.</p>
@@ -956,7 +983,7 @@ function drawLesson(){if(!LS)return;const st=LS.steps[LS.k],tot=LS.steps.length,
      <div class="stats2"><div><b>+${ar(gained)}</b><span>نقطة</span></div><div><b>${ar(pct2)}٪</b><span>دقّة الإجابات</span></div><div><b>🔥 ${ar(S.str.cur)}</b><span>أيام متتالية</span></div></div>
      ${letBox()}<p class="small">${LS.cl?'الآيات صارت متصلة في ذاكرتك. تابع الطريق!':LS.cum?'السورتان صارتا أثبت في ذاكرتك. تابع الطريق!':'أُضيفت آيات هذا الدرس إلى مراجعتك المتباعدة، وستعود إليك غداً.'}</p>${S.remSet?'':`<div class="card" style="text-align:start;margin-top:14px">${remCard(true)}</div>`}</div>`;
     foot=lfoot('',`<button class="btn big lgo" data-act="lfinish">متابعة</button>`)}
-  app.innerHTML=`<div class="lsn"><div class="lhead"><button class="lx" data-act="lexit" aria-label="خروج من الدرس">✕</button><div class="lbar"><i style="width:${st.t==='end'?100:pct}%"></i></div></div><div class="lbody">${body}</div>${foot}</div>`;
+  app.innerHTML=`<div class="lsn"><div class="lhead"><button class="lx" data-act="lexit" aria-label="خروج من الدرس">✕</button>${LS.cum?'':'<button class="lprevb" data-act="lprev">📖 ما سبق</button>'}<div class="lbar"><i style="width:${st.t==='end'?100:pct}%"></i></div></div><div class="lbody">${body}</div>${foot}</div>`;
   if(st.t==='learn'&&st.l===0&&!LS.peek&&S.auto)playQ([[st.v.s,st.v.a]]);
   if(st.t==='q'&&st.q.k!=='mc'){}
 }
@@ -965,6 +992,8 @@ function lOrdTap(j,el){const st=LS.steps[LS.k];if(!st||st.t!=='learn'||st.l!==3|
     if(st.op>=w.length){st.oc++;sfx('ok');drawLesson();if(st.oc<3)setTimeout(()=>{if(LS&&LS.steps[LS.k]===st){st.ot=null;drawLesson()}},700);else{addPts(3);playQ([[st.v.s,st.v.a]])}}else drawLesson()}
   else{LS.omis=(LS.omis||0)+1;buzz(false);if(el){el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),400)}}}
 function lnext(btn){const st=LS.steps[LS.k];LS.peek=false;
+  if(st.t==='link'&&!st.ph){st.ph=1;stopA();drawLesson();return}
+  if(st.t==='link'){addPts(2,btn)}
   if(st.t==='learn'&&st.l<2){st.l++;addPts(1,btn);stopA();drawLesson();return}
   if(st.t==='learn'&&st.l===2){st.l=3;st.oc=0;st.ot=null;addPts(1,btn);stopA();drawLesson();return}
   if(st.t==='learn'&&st.l===3&&st.oc<3)return;
@@ -1323,10 +1352,10 @@ function ordStart(){stopA();TS.o=null;const left=ordLockLeft();
   clearInterval(lockTimer);if(left){$('#pane').innerHTML=`<div class="stage" style="text-align:center"><div class="score">${mascot(84,'wave')}</div><h3>⏳ خذ نَفَساً قصيراً</h3><p>محاولتان لم تنجحا. استرح نصف دقيقة وتذكّر آيات السورة في نفسك، ثم حاول من جديد.</p><div class="lockc" id="lockc">${ar(left)}</div><button class="btn big hot" id="lockgo" data-act="ordStart" disabled>حاول من جديد</button></div>`;
     lockTimer=setInterval(()=>{const l=ordLockLeft(),c=document.getElementById('lockc'),g=document.getElementById('lockgo');if(!c){clearInterval(lockTimer);return}c.textContent=ar(l);if(!l){clearInterval(lockTimer);c.textContent='✓';if(g){g.disabled=false;g.focus()}}},500);return}
   $('#pane').innerHTML=`<div class="stage ordrules"><div class="score">${mascot(80,'wave')}</div><h3 style="text-align:center">🧩 الاختبار الأخير: رتّب كلمات السورة كاملة</h3>
-   <ul><li>رتّب كلمات كل آية من ذاكرتك، آيةً آية حتى آخر السورة.</li><li>تحتاج دقّة <b>٩٠٪</b> على الأقل، و<b>٦ أخطاء كحدّ أقصى</b> مهما طالت السورة. في هذه السورة المسموح: <b>${misTxt(Math.min(MAX_MIS,Math.floor(vsOf(TS.n).reduce((t,v)=>t+words(v).length,0)*0.1*2)/2))}</b>.</li><li>ثم تصحّح الآيات التي أخطأت فيها دون أي خطأ.</li><li>لديك <b>تلميحان فقط</b>، وكل تلميح يُحسب نصف خطأ.</li><li>⚠️ إن غادرت هذه الشاشة أو التطبيق أثناء الاختبار، تُلغى المحاولة.</li><li>بعد محاولتين لم تنجحا، استراحة قصيرة لنصف دقيقة.</li></ul>
+   <ul><li>رتّب كلمات كل آية من ذاكرتك، آيةً آية حتى آخر السورة.</li><li>تحتاج دقّة <b>٩٠٪</b> على الأقل، و<b>٦ أخطاء كحدّ أقصى</b> مهما طالت السورة. في هذه السورة المسموح: <b>${misTxt(Math.min(MAX_MIS,Math.floor(vsOf(TS.n).reduce((t,v)=>t+words(v).length,0)*0.1*2)/2))}</b>.</li><li>ثم تصحّح الآيات التي أخطأت فيها دون أي خطأ.</li><li>لديك <b>تلميحان فقط</b>، وكل تلميح يُحسب نصف خطأ.</li><li>⚠️ إن غادرت هذه الشاشة أو التطبيق أثناء الاختبار، تُلغى المحاولة.</li></ul>
    <div class="row" style="justify-content:center"><button class="btn big hot" data-act="ordGo">ابدأ الاختبار</button></div></div>`;window.scrollTo({top:0})}
 function ordGo(){if(ordLockLeft())return ordStart();stopA();const tw=vsOf(TS.n).reduce((t,v)=>t+words(v).length,0);TS.o={i:0,mis:0,tot:0,bad:{},hint:-1,fix:null,hints:HINTS_MAX,live:1,n:TS.n,tw,allow:Math.min(MAX_MIS,Math.floor(tw*0.1*2)/2)};ordDraw();window.scrollTo({top:0})}
-function ordFailed(n){S.tf=S.tf||{};S.tlock=S.tlock||{};const f=S.tf[n]||{c:0};f.c++;if(f.c>=2){S.tlock[n]=Date.now()+LOCK_SEC*1000;f.c=0}S.tf[n]=f;save()}
+function ordFailed(n){S.tf=S.tf||{};S.tlock=S.tlock||{};const f=S.tf[n]||{c:0};f.c++;S.tf[n]=f;save()}
 function ordAbort(why){const O=TS.o;if(!O||!O.live)return;O.live=0;const n=O.n;TS.o=null;ordFailed(n);
   if(why==='hidden'&&view==='su'){$('#pane').innerHTML=`<div class="stage" style="text-align:center"><div class="score">${mascot(84,'sad')}</div><h3>⚠️ أُلغيت المحاولة</h3><p>غادرت التطبيق أثناء الاختبار، لذلك أُلغيت هذه المحاولة. ابدأ من جديد، وابقَ في الشاشة حتى تنتهي.</p><button class="btn big hot" data-act="ordStart">↻ ابدأ من جديد</button></div>`}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&TS&&TS.o&&TS.o.live)ordAbort('hidden')});
@@ -1575,6 +1604,11 @@ document.addEventListener('click',e=>{
   if(act==='onbdone')onbFinish();
   if(act==='share')shareApp();
   if(act==='ordStart')ordStart();
+  if(act==='lprev')lPrevOpen();
+  if(act==='pclose')lPrevClose();
+  if(act==='pplay'){const [s1,a1]=a.dataset.k.split(':').map(Number);playQ([[s1,a1]])}
+  if(act==='pall'){playQ(prevAyat().map(v=>[v.s,v.a]))}
+  if(act==='lplay2'){const st=LS&&LS.steps[LS.k];if(st&&st.t==='link')playQ([[st.a.s,st.a.a],[st.b.s,st.b.a]])}
   if(act==='ordGo')ordGo();
   if(act==='lotile')lOrdTap(+a.dataset.j,a);
   if(act==='ordFix')ordFix();
@@ -1637,7 +1671,7 @@ document.addEventListener('click',e=>{
   if(act==='raceNew'){CT.raceNew=1;contest('race')}
   if(act==='raceLeave'){if(a.dataset.sure){liveLeave(S.cur);delete S.ch[S.cur];S.cur=Object.keys(S.ch)[0]||'';save();contest('race')}else{a.dataset.sure=1;a.textContent='اضغط مرة أخرى للتأكيد'}}
 });
-document.addEventListener('keydown',e=>{if(view==='mushaf'&&!e.target.closest('input,textarea,select')){if(e.key==='ArrowLeft'){mushafTurn(1);return}if(e.key==='ArrowRight'){mushafTurn(-1);return}}if(view==='su'&&R&&$('[data-act="read"]')&&e.code==='Space'&&!e.target.closest('button,select,input,textarea')){e.preventDefault();repRead($('[data-act="read"]'))}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('prevOv')){lPrevClose();return}if(view==='mushaf'&&!e.target.closest('input,textarea,select')){if(e.key==='ArrowLeft'){mushafTurn(1);return}if(e.key==='ArrowRight'){mushafTurn(-1);return}}if(view==='su'&&R&&$('[data-act="read"]')&&e.code==='Space'&&!e.target.closest('button,select,input,textarea')){e.preventDefault();repRead($('[data-act="read"]'))}});
 if(!S.rvMig||!S.rlMig){try{markPairs();S.rvMig=1;S.rlMig=1;if(Object.keys(S.L||{}).length)save()}catch(e){console.warn(e)}}
 if(!S.bdg)checkBadges();
 bar();{let r=fromHash(location.hash);if(r==='home')r='learn';let picked=null;try{picked=sessionStorage.getItem('amma-picked')}catch(e){}if(PROF.list.length>1&&!picked&&!/^(join|lesson|prof|who)/.test(r)){try{sessionStorage.setItem('amma-picked','1')}catch(e){}r='who'}NAV[0]='learn';if(r!=='learn')NAV.push(r);show(r)}
