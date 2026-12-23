@@ -793,12 +793,13 @@ function sendHit(){const t=today();let last=null;try{last=localStorage.getItem('
   fetch(SB.url+'/rest/v1/rpc/hit',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:'{}'}).then(r=>{if(r.ok)try{localStorage.setItem('amma-hit',String(t))}catch(e){}}).catch(()=>{})}
 /* anonymous usage counters: only a +1 per kind per day, no ids */
 function bump(k){if(!S.privAck)return Promise.resolve(false);return fetch(SB.url+'/rest/v1/rpc/bump',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({k})}).then(r=>r.ok).catch(()=>false)}
-function onceDev(k){let o={};try{o=JSON.parse(localStorage.getItem('amma-once')||'{}')}catch(e){}if(o[k])return;bump(k).then(ok=>{if(!ok)return;try{const o2=JSON.parse(localStorage.getItem('amma-once')||'{}');o2[k]=1;localStorage.setItem('amma-once',JSON.stringify(o2))}catch(e){}})}
-function onceProf(k){S.cnt=S.cnt||{};if(S.cnt[k])return;bump(k).then(ok=>{if(ok){S.cnt[k]=1;save()}})}
+const BUSY={};
+function onceDev(k){let o={};try{o=JSON.parse(localStorage.getItem('amma-once')||'{}')}catch(e){}if(o[k]||BUSY['d'+k])return;BUSY['d'+k]=1;bump(k).then(ok=>{BUSY['d'+k]=0;if(!ok)return;try{const o2=JSON.parse(localStorage.getItem('amma-once')||'{}');o2[k]=1;localStorage.setItem('amma-once',JSON.stringify(o2))}catch(e){}})}
+function onceProf(k){S.cnt=S.cnt||{};if(S.cnt[k]||BUSY['p'+k])return;BUSY['p'+k]=1;bump(k).then(ok=>{BUSY['p'+k]=0;if(ok){S.cnt[k]=1;save()}})}
 function statsCheck(){if(!S.privAck)return;onceDev('new');
   let sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}if(sa)onceDev('install');
   if(Object.keys(S.L||{}).length)onceProf('start');if(SU.every(x=>sst(x.n).test))onceProf('juz')}
-function statsActive(){if(!S.privAck)return;const t=String(today());let l=null;try{l=localStorage.getItem('amma-act')}catch(e){}if(l===t)return;bump('active').then(ok=>{if(ok)try{localStorage.setItem('amma-act',t)}catch(e){}})}
+function statsActive(){if(!S.privAck)return;const t=String(today());let l=null;try{l=localStorage.getItem('amma-act')}catch(e){}if(l===t||BUSY.act===t)return;BUSY.act=t;bump('active').then(ok=>{BUSY.act=0;if(ok)try{localStorage.setItem('amma-act',t)}catch(e){}})}
 window.addEventListener('appinstalled',()=>onceDev('install'));
 if(S.privAck){sendHit();setTimeout(statsCheck,1500)}
 async function liveJoin(id){if(!parseRace(id))return;try{await sb('challenges',{method:'POST',headers:{Prefer:'return=minimal'},body:{code:id},ok409:true});await liveSync(id);await liveFetch(id);liveRepaint(id)}catch(e){liveRepaint(id)}}
