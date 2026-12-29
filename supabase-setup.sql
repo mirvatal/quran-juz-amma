@@ -109,7 +109,7 @@ alter table public.stats enable row level security;
 create or replace function public.bump(k text) returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  if k not in ('new','install','start','active','lesson','surah','juz') then return; end if;
+  if k not in ('new','install','start','active','lesson','surah','juz','d7') then return; end if;
   insert into stats(day, kind, n) values (current_date, k, 1)
   on conflict (day, kind) do update set n = stats.n + 1;
 end $$;
