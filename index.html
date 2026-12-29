@@ -237,7 +237,7 @@ body:has(.lsn) .pvbar,body:has(.onb) .pvbar{display:none}
 .icb{background:none;border:3px solid transparent;border-radius:50%;padding:4px;cursor:pointer;justify-self:center}.icb.on{border-color:var(--mint)}.icb:disabled{opacity:.25;cursor:not-allowed}
 .famlist{display:grid;gap:8px}.famrow{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:var(--ind2)}.famrow.on{outline:2px solid var(--mint)}.famrow .fn{flex:1;display:grid}
 .kid body{font-size:18px}.kid .q,.kid .lq{font-size:1.25em}.kid .btn{font-size:1.08em;padding-block:14px}.kid .small{font-size:15px}
-.kid .bnav{grid-template-columns:repeat(3,1fr)}
+.kgo{display:grid;gap:12px;margin-top:12px}.kgo .btn{width:100%;flex-direction:column;gap:2px}.kgo .btn span{font-weight:500;font-size:15px}
 .rl{display:grid;gap:4px;margin:8px 0}.rprev{background:var(--ind2);border-radius:12px;padding:8px 12px;font-weight:700;margin:8px 0}
 .accs{display:grid;gap:10px;margin:14px 0}
 .acc{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
@@ -810,21 +810,21 @@ window.addEventListener('appinstalled',()=>onceDev('install'));
 setTimeout(firstDay,0);if(S.privAck){sendHit();setTimeout(statsCheck,1500)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)statsCheck()});
 async function liveJoin(id){if(!parseRace(id))return;try{await sb('challenges',{method:'POST',headers:{Prefer:'return=minimal'},body:{code:id},ok409:true});await liveSync(id);await liveFetch(id);liveRepaint(id)}catch(e){liveRepaint(id)}}
-async function liveSync(id){if(!S.ch[id]||!S.name)return;const s=await sbAuth();if(!s)return;const q=myProg(id);
+async function liveSync(id){if(!S.ch[id]||!raceName())return;const s=await sbAuth();if(!s)return;const q=myProg(id);
   await sb('challenge_progress?on_conflict=code,player',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
-    body:{code:id,player:s.uid,name:S.name.slice(0,30),m:q.m,tot:q.tot,sd:q.sd,pts:q.pts,done_at:q.done?new Date(q.done).toISOString():null,joined_at:new Date(S.ch[id].j).toISOString(),updated_at:new Date().toISOString()}})}
+    body:{code:id,player:s.uid,name:raceName().slice(0,30),m:q.m,tot:q.tot,sd:q.sd,pts:q.pts,done_at:q.done?new Date(q.done).toISOString():null,joined_at:new Date(S.ch[id].j).toISOString(),updated_at:new Date().toISOString()}})}
 async function liveFetch(id){const e=encodeURIComponent(id);
   LIVE.rows[id]=await sb(`challenge_progress?code=eq.${e}&select=player,name,m,tot,sd,pts,done_at,joined_at,updated_at&order=updated_at.desc&limit=500`)||[];
   if(!LIVE.owner[id]){const o=await sb(`challenges?code=eq.${e}&select=owner`);LIVE.owner[id]=o&&o[0]?o[0].owner:null}}
 function liveRepaint(id){const st=$('#liveSt');if(st)st.textContent=liveStatus();const tr=$('#raceTrack');if(tr&&view==='contest'&&CT.tab==='race'&&S.cur===id)tr.innerHTML=raceTrack(id)}
 let lastSync=0;
 async function liveTick(){const id=S.cur;if(!id||!S.ch[id])return;try{if(Date.now()-lastSync>45000){lastSync=Date.now();await liveSync(id)}await liveFetch(id)}catch(e){}liveRepaint(id)}
-function liveStart(){clearInterval(LIVE.timer);if(!Object.keys(S.ch).length||CT.raceNew)return;lastSync=0;liveTick();LIVE.timer=setInterval(()=>{if(view==='contest'&&CT.tab==='race'&&!document.hidden)liveTick()},20000)}
+function liveStart(){clearInterval(LIVE.timer);if(!Object.keys(S.ch).length||CT.raceNew||!raceName())return;lastSync=0;liveTick();LIVE.timer=setInterval(()=>{if(view==='contest'&&CT.tab==='race'&&!document.hidden)liveTick()},20000)}
 function liveSoon(){clearTimeout(LIVE.soon);LIVE.soon=setTimeout(async()=>{for(const id of Object.keys(S.ch)){try{await liveSync(id)}catch(e){}}try{await honorSync()}catch(e){}},12000)}
 async function liveLeave(id){try{const s=await sbAuth();if(s)await sb(`challenge_progress?code=eq.${encodeURIComponent(id)}&player=eq.${s.uid}`,{method:'DELETE'})}catch(e){}}
 function joinFromLink(code){const pr=parseRace(code);if(!pr){home();return}view='contest';CT.tab='race';
   if(S.ch[pr.id]){S.cur=pr.id;CT.raceNew=0;save();contest('race');return}
-  if(S.name){joinRace(pr.id);toast('انضممت إلى التحدي ⚔️');contest('race');return}
+  if(raceName()){joinRace(pr.id);toast('انضممت إلى التحدي ⚔️');contest('race');return}
   CT.raceNew=1;CT.prefill=pr.id;contest('race');setTimeout(()=>{const n=$('#rn2');if(n)n.focus()},200)}
 
 /* ---------- HONOR BOARD (opt-in) ---------- */
@@ -881,14 +881,14 @@ function privacyPage(){view='privacy';clearTimeout(qTimer);R=null;stopA();
   ${sec('👀 من يرى ماذا',`<ul><li>المشاركون في التحدي نفسه يرون اسمك المستعار وتقدّمك فيه.</li><li>زوّار لوحة الشرف يرون من اختار الظهور فيها.</li><li>صاحب التطبيق يستطيع رؤية بيانات الخادم، لإدارة التطبيق وحذف الأسماء غير اللائقة.</li>
     <li><b>للأمانة:</b> بيانات التحدّيات ولوحة الشرف ليست سرّية تقنياً، فقد يقرؤها شخص خبير بالبرمجة. لذلك <b>استعمل اسماً مستعاراً، ولا تكتب اسمك الكامل الحقيقي</b>.</li></ul>`)}
   ${sec('🌐 خدمات خارجية يستعملها التطبيق',`<ul><li><b>GitHub Pages:</b> لاستضافة الموقع.</li><li><b>Supabase:</b> لقاعدة البيانات (التحدّيات، لوحة الشرف، العدّادات المجهولة).</li></ul><p class="small">كما في أي موقع على الإنترنت، قد تسجّل هذه الخدمات عنوان IP ونوع المتصفح في سجلاتها التقنية، وفق سياسات الخصوصية الخاصة بها.</p>`)}
-  ${sec('👧 الأطفال',`<p>التطبيق مناسب للأطفال، ونوصي الأهل بمرافقتهم عند الانضمام إلى التحدّيات أو لوحة الشرف، وباختيار اسم مستعار لا يدل على هويتهم.</p>`)}
+  ${sec('👧 الأطفال',`<p>التطبيق مناسب للأطفال، ونوصي الأهل بمرافقتهم عند الانضمام إلى التحدّيات.</p><ul><li>في «وضع الطفل» لا يبدأ تحدّي الأصدقاء إلا بعد موافقة الأم أو الأب على شاشة تشرح ما يُرسَل.</li><li>يكتب الطفل بنفسه الاسم الذي يظهر في التحدي، ويُرسَل هذا الاسم إلى الخادم ويراه المشاركون. <b>نوصي بلقب أو اسم أول فقط، بلا اسم العائلة.</b> أما الاسم المكتوب في ملفّه فلا يُرسَل من تلقاء نفسه.</li><li>لا محادثات ولا صور في التحدي، ولا تظهر لوحة الشرف في وضع الطفل.</li></ul>`)}
   ${sec('🗑️ احذف بياناتك بنفسك',`<p>من الخادم: يحذف ظهورك في كل التحدّيات وفي لوحة الشرف. ويبقى تقدّمك على هاتفك.</p><button class="btn alt" data-act="wipeServer">حذف بياناتي من الخادم</button>
     <p style="margin-top:14px">من هذا الهاتف: يحذف كل تقدّمك ونقاطك وإعداداتك وملفات الصوت المحفوظة. <b>لا يمكن التراجع عنه.</b></p><button class="btn" style="background:var(--bad)" data-act="wipeLocal">حذف كل بياناتي من هذا الهاتف</button>`)}
   ${S.privAck?'':`<div class="card" style="text-align:center"><button class="btn big hot" data-act="privOk">فهمت، لنبدأ ✓</button></div>`}
   ${sec('✉️ التواصل',`<p>لأي سؤال أو طلب يخص بياناتك: <a href="mailto:${MAIL}?subject=${encodeURIComponent('تطبيق حفظ جزء عمّ')}" dir="ltr" style="overflow-wrap:anywhere">${MAIL}</a></p><p class="small">إن راسلتنا، يصلنا عنوان بريدك وما تكتبه، ونستعمله للردّ عليك فقط.</p>`)}
   </div></section>`}
 async function wipeServer(){if(!SESS||!SESS.uid){toast('لا توجد لك بيانات على الخادم');return}
-  try{const x=await sbAuth();if(!x)throw 0;await sb('challenge_progress?player=eq.'+x.uid,{method:'DELETE'});await sb('players?id=eq.'+x.uid,{method:'DELETE'});S.honor=0;save();toast('تم حذف بياناتك من الخادم ✓')}catch(e){toast('تعذّر الاتصال الآن، حاول لاحقاً')}}
+  try{const x=await sbAuth();if(!x)throw 0;await sb('challenge_progress?player=eq.'+x.uid,{method:'DELETE'});await sb('players?id=eq.'+x.uid,{method:'DELETE'});S.honor=0;S.ch={};S.cur='';save();toast('تم حذف بياناتك من الخادم ✓')}catch(e){toast('تعذّر الاتصال الآن، حاول لاحقاً')}}
 async function wipeLocal(){try{for(const k of Object.keys(localStorage))if(k.startsWith('amma-'))localStorage.removeItem(k)}catch(e){}
   try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}
   try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}}catch(e){}
@@ -1073,7 +1073,7 @@ function mePage(){view='me';clearTimeout(qTimer);R=null;stopA();
    ${acc('let','📿','حروف القرآن التي قرأتها','المجموع: '+nf(S.ltAll||0),`<div class="stats2" style="grid-template-columns:1fr 1fr"><div><b>${nf(ltToday())}</b><span>اليوم</span></div><div><b>${nf(S.ltAll||0)}</b><span>منذ بدأت</span></div></div><p class="small">${HAD1}</p><p class="small" style="opacity:.8">العدد تقريبي: تُحسب حروف كل آية تحفظها في درس أو تسمّعها أو تراجعها.</p>`)}
    ${acc('bk','💾','نسخة احتياطية',d===null?'لم تحفظ نسخة بعد':d===0?'آخر نسخة: اليوم ✓':'آخر نسخة: قبل '+ar(d)+' '+(d===1?'يوم':d===2?'يومين':d<=10?'أيام':'يوماً'),bkCard())}
    ${acc('set','⚙️','الإعدادات','الاسم، والتلاوة، والوضع الليلي',`<form class="form" id="meF" style="max-width:none">
-     <label>اسمك المستعار (للتحدّيات والشهادات)<input class="inp" id="meName" maxlength="30" value="${esc(S.name)}"></label>
+     <label>${S.kid?'الاسم (للشهادات)':'اسمك المستعار (للتحدّيات والشهادات)'}<input class="inp" id="meName" maxlength="30" value="${esc(S.name)}"></label>
      <div class="two"><label>سرعة التلاوة<select class="sel" id="rate">${[.75,1,1.25].map(k=>`<option value="${k}" ${k===S.rate?'selected':''}>${k===1?'عادية':k<1?'أبطأ':'أسرع'}</option>`).join('')}</select></label>
      <label>بداية الطريق<select class="sel" id="meOrd"><option value="up" ${S.ord==='up'?'selected':''}>من سورة الناس</option><option value="down" ${S.ord!=='up'?'selected':''}>من سورة النبأ</option></select></label></div>
      <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="auto" ${S.auto?'checked':''}> تشغيل صوت الآية تلقائياً</label>
@@ -1091,7 +1091,7 @@ function mePage(){view='me';clearTimeout(qTimer);R=null;stopA();
 const TABS=[['learn','🗺️','التعلّم'],['today','🔁','المراجعة'],['contest:race','⚔️','التحديات'],['me','👤','حسابي']];
 function tabOf(v){return v==='learn'||v==='su'||v==='home'||v==='mushaf'?'learn':v==='today'||v==='rev'||v==='mut'?'today':v==='contest'||v==='honor'?'contest:race':v==='me'||v==='privacy'||v==='prof'||v==='who'?'me':''}
 function navPaint(){const pb=document.getElementById('privOv');if(pb)pb.style.display=['learn','today','contest','me','honor'].includes(view)&&!document.querySelector('.onb')?'':'none';const nb=$('#bnav');if(!nb)return;const hide=view==='lesson';nb.hidden=hide;document.body.classList.toggle('nonav',hide);const cur=tabOf(view);
-  nb.innerHTML=TABS.filter(t=>!(S.kid&&t[0].startsWith('contest'))).map(t=>`<button class="${t[0]===cur?'on':''}" data-tab="${t[0]}" aria-label="${t[2]}"><i>${t[1]}</i><span>${t[2]}</span></button>`).join('');
+  nb.innerHTML=TABS.map(t=>`<button class="${t[0]===cur?'on':''}" data-tab="${t[0]}" aria-label="${t[2]}"><i>${t[1]}</i><span>${t[2]}</span></button>`).join('');
   backPaint()}
 new MutationObserver(()=>navPaint()).observe(app,{childList:true});
 
@@ -1265,7 +1265,7 @@ function profPage(id){view='prof';const isNewP=id==='new',first=!PROF.list.lengt
   app.innerHTML=`<section class="band"><div class="wrap onb"><h2>${title}</h2>${PF.step==='me'?'<p class="small">تقدّمك الحالي سيبقى في ملفّك. بعدها نضيف فرداً جديداً.</p>':''}
    <div class="icgrid">${Object.entries(ICONS).map(([k,v])=>`<button class="icb ${PF.ic===k?'on':''}" data-act="pic" data-ic="${k}" ${used.has(k)?'disabled':''} aria-label="${v[2]}" aria-pressed="${PF.ic===k}"><span class="av" style="width:62px;height:62px;font-size:38px;background:${v[1]}">${v[0]}</span></button>`).join('')}</div>
    <label class="small" style="display:grid;gap:6px;text-align:start;margin:16px 0 8px">الاسم (اختياري)<input class="inp" id="pfName" maxlength="30" value="${esc(PF.name)}" placeholder="مثلاً: يوسف"></label>
-   <label class="small" style="display:flex;gap:8px;align-items:center;justify-content:flex-start"><input type="checkbox" id="pfKid" ${PF.kid?'checked':''}> وضع الطفل (خط أكبر وواجهة أبسط، وتختفي التحدّيات العامة)</label>
+   <label class="small" style="display:flex;gap:8px;align-items:center;justify-content:flex-start"><input type="checkbox" id="pfKid" ${PF.kid?'checked':''}> وضع الطفل (خط أكبر وواجهة أبسط، وتحدّي أصدقاء مبسّط بموافقة الأهل)</label>
    <div class="row" style="margin-top:16px"><button class="btn big hot" data-act="pfsave" ${PF.ic?'':'disabled'}>${PF.step==='me'?'التالي ←':PF.step==='new'?'إضافة ✓':'حفظ ✓'}</button><button class="btn alt" data-act="pfcancel">إلغاء</button></div>
    ${PF.step==='edit'&&PF.id!=='main'&&PF.id!==PROF.cur?`<p style="margin-top:22px"><button class="lnk" style="color:var(--bad)" data-act="pfdel">🗑️ حذف هذا الملف وكل تقدّمه</button></p>`:''}
    ${PF.step==='edit'&&PF.id===PROF.cur&&PF.id!=='main'?'<p class="small" style="margin-top:18px">لحذف هذا الملف انتقل أولاً إلى فرد آخر.</p>':''}
@@ -1510,6 +1510,7 @@ const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 let CT={tab:'join',made:null,code:'',paste:''};
 function contest(tab){
   view='contest';clearTimeout(qTimer);R=null;stopA();if(tab)CT.tab=tab;
+  if(S.kid){CT.tab='race';kidRace();liveStart();return}
   const T=[['race','⚔️ تحدّي الحفظ'],['join','دخول مسابقة'],['make','إنشاء مسابقة (للمشرف)'],['board','لوحة النتائج'],['practice','تدرّب وحدك']];
   const opt=(sel)=>SU.map(s=>`<option value="${s.n}" ${s.n===sel?'selected':''}>${ar(s.n)} ${esc(s.name)}</option>`).join('');
   let body='';
@@ -1530,11 +1531,38 @@ function contest(tab){
   if(CT.tab==='race')liveStart();
 }
 /* ---------- RACE (progress challenge between friends) ---------- */
+/* the only name a challenge ever sends. Kid mode: the name the child typed for the challenge, after a parent agreed; the profile name is never filled in or sent */
+function raceName(){return S.kid?(S.chOk&&S.chn||''):(S.chn||S.name||'')}
+const KGOALS=[[112,114,'٣ سور'],[105,114,'١٠ سور'],[93,114,'٢٢ سورة']];
+const kidWrap=b=>`<section class="band"><div class="wrap" style="max-width:640px"><div class="shead"><span class="t">⚔️ تحدّي الأصدقاء</span><span class="small">نحفظ معاً ونشجّع بعضنا</span></div><div id="pane">${b}</div></div></section>`;
+function kidRace(){
+  const ids=Object.keys(S.ch),pre=CT.prefill?parseRace(CT.prefill):null;
+  if(!S.chOk){app.innerHTML=kidWrap(`<div class="card"><h3>👨‍👩‍👧 هذه الخطوة للأم أو الأب</h3><p>يتسابق طفلك مع أصدقائه في حفظ السور، ويرى كل منهم تقدّم الآخر.</p>
+    <ul style="line-height:1.9;padding-inline-start:22px"><li><b>يُرسَل عبر الإنترنت:</b> الاسم الذي يكتبه في الخطوة التالية، وعدد ما حفظه من آيات وسور، ونقاطه، ووقت آخر تحديث.</li><li><b>لا يُرسَل:</b> صوته، ولا أي شيء آخر من ملفّه.</li><li>لا محادثات ولا صور.</li><li>بيانات التحدي ليست سرّية تقنياً، وقد يقرؤها خبير بالبرمجة. <b>ساعد طفلك على اختيار لقب أو اسم أول فقط، بلا اسم العائلة.</b></li></ul>
+    <button class="btn big hot" data-act="kidOk" style="width:100%">أنا الأم أو الأب، وأوافق</button><p class="small" style="margin-top:12px"><button class="lnk" data-go="privacy">اقرأ صفحة الخصوصية</button></p></div>`);return}
+  if(!S.chn||CT.nick){app.innerHTML=kidWrap(`<div class="card"><h3>ما اسمك في التحدي؟</h3><p class="small">اكتب الاسم الذي تحب أن يراه أصدقاؤك. يكفي اسمك الأول أو لقب، ولا تكتب اسم عائلتك.</p>
+    <form class="form" id="kidNickF"><label>اسمك في التحدي<input class="inp" id="kn" maxlength="20" autocomplete="off" value="${esc(S.chn||'')}"></label><button class="btn big hot" type="submit">هذا اسمي ✓</button>${S.chn?'<button class="btn alt" type="button" data-act="kidNickBack">رجوع</button>':''}</form></div>`);return}
+  const me=`<p class="small">اسمك في التحدي: <b>${esc(S.chn)}</b> <button class="lnk" data-act="kidRename">غيّره</button></p>`;
+  if(!ids.length||CT.raceNew){app.innerHTML=kidWrap(`${ids.length?'<button class="btn alt" data-act="raceBack" style="margin-bottom:12px">← رجوع إلى تحدّياتي</button>':''}${me}
+    ${pre?`<div class="card"><h3>💌 وصلتك دعوة!</h3><p>الهدف: <b>${esc(rangeName(pre.a,pre.b))}</b></p><button class="btn big hot" data-act="kidJoin" style="width:100%">انضمّ إلى أصدقائك</button></div>`:''}
+    <div class="card"><h3>ابدأ تحدّياً جديداً</h3><p class="small">اختر السور التي ستحفظونها:</p><div class="kgo">${KGOALS.map(g=>`<button class="btn big ${pre?'alt':''}" data-act="kidMake" data-a="${g[0]}" data-b="${g[1]}">${g[2]}<span>${esc(rangeName(g[0],g[1]))}</span></button>`).join('')}</div></div>
+    ${pre?'':`<div class="card"><h3>عندك رمز من صديقك؟</h3><form class="form" id="kidJoinF"><label>رمز التحدي<input class="inp" id="kj" dir="ltr" autocomplete="off" placeholder="C93-114-AB12C"></label><button class="btn big" type="submit">انضمّ</button></form></div>`}`);return}
+  if(!S.ch[S.cur])S.cur=ids[0];const id=S.cur,p=parseRace(id);
+  app.innerHTML=kidWrap(`${me}${ids.length>1?`<p><select class="sel" id="raceSel" aria-label="اختر التحدي">${ids.map(x=>{const q=parseRace(x);return `<option value="${esc(x)}" ${x===id?'selected':''}>${esc(rangeName(q.a,q.b))} (${esc(x.split('-')[2])})</option>`}).join('')}</select></p>`:''}
+   <div class="card"><h3>${esc(rangeName(p.a,p.b))}</h3><div id="raceTrack">${raceTrack(id)}</div><p class="small" id="liveSt" style="margin-top:12px">${esc(liveStatus())}</p>
+    <button class="btn big hot" data-go="learn" style="width:100%">🗺️ هيا نحفظ</button></div>
+   <div class="card"><h3>💌 ادعُ أصدقاءك</h3><p class="small">انسخ الدعوة، واطلب من أمك أو أبيك إرسالها إلى أهل أصدقائك.</p><p class="small">رمز التحدي: <b dir="ltr">${esc(id)}</b></p>
+    <div class="row" style="justify-content:flex-start"><button class="btn" data-act="copyRaceInv">📋 نسخ الدعوة</button><button class="btn alt" data-act="raceNew">+ تحدٍّ جديد</button><button class="btn alt" data-act="raceLeave">مغادرة هذا التحدي</button></div></div>`)}
+/* kid view of the track: progress only, no speed, dates or points; a kind word for every child, not only the first */
+function kidTrack(id,rows,own){const me=rows.find(r=>r.me);
+  const word=me.done?'🎉 ما شاء الله! أتممت الهدف كله.':me.m?'🌟 أحسنت! حفظت '+ar(me.m)+' من '+ar(me.tot)+' آية. واصل!':'🌱 ابدأ أول درس، وسيتحرّك شريطك.';
+  return `<p class="win">${word}</p><div class="race">${rows.map(r=>{const pct=Math.round(r.m/r.tot*100);return `<div class="rr ${r.me?'me':''}"><div class="rh"><b>${esc(r.name)}${r.me?' (أنت)':''}</b><span class="small">${r.done?'أتمّ الهدف 🎉':ar(r.m)+' من '+ar(r.tot)+' آية'}</span></div>
+    <div class="trk"><i style="width:${Math.max(2,pct)}%"><span>${pct>=12?ar(pct)+'٪':''}</span></i><em>🏁</em></div>${own&&r.live?`<button class="btn alt" style="min-height:44px;padding:2px 12px;font-size:14px" data-act="kick" data-p="${esc(r.player)}">✕ إزالة</button>`:''}</div>`}).join('')}</div>${rows.length<2?'<p class="small">لم ينضمّ أصدقاؤك بعد. أرسل لهم الدعوة!</p>':''}`}
 function parseRace(c){const m=/^C(\d{2,3})-(\d{2,3})-([0-9A-Z]{4,6})$/.exec(en(c).trim().toUpperCase());if(!m)return null;const a=+m[1],b=+m[2];if(a<78||b>114||a>b)return null;return {id:m[0],a,b}}
 function joinRace(id){if(!S.ch[id])S.ch[id]={j:Date.now(),p0:S.pts,fr:{},done:0};S.cur=id;CT.raceNew=0;CT.prefill='';save();liveJoin(id)}
 function myProg(id){const p=parseRace(id),c=S.ch[id],vs=V.filter(v=>v.s>=p.a&&v.s<=p.b),m=vs.filter(v=>S.m[key(v)]===1).length,ns=[];for(let n=p.a;n<=p.b;n++)ns.push(n);
   const sd=ns.filter(n=>vsOf(n).every(v=>S.m[key(v)]===1)).length;if(m===vs.length&&!c.done){c.done=Date.now();save()}if(m<vs.length&&c.done){c.done=0;save()}
-  return {name:S.name||'أنا',m,tot:vs.length,sd,stot:ns.length,pts:Math.max(0,S.pts-c.p0),t:Date.now(),j:c.j,done:c.done,me:1}}
+  return {name:raceName()||'أنا',m,tot:vs.length,sd,stot:ns.length,pts:Math.max(0,S.pts-c.p0),t:Date.now(),j:c.j,done:c.done,me:1}}
 const t36=ms=>ms?Math.floor(ms/60000).toString(36).toUpperCase():'0', f36=x=>parseInt(x,36)*60000;
 const rsig=(id,n,m,tot,sd,stot,pts,mc)=>fnv([id,n.trim(),m,tot,sd,stot,pts,mc,SALT].join('|')).toString(36).toUpperCase().padStart(7,'0').slice(-6);
 const fmtT=ms=>{const d=new Date(ms);return d.getDate()+'/'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -1548,7 +1576,7 @@ function importProgress(txt){txt=en(txt||'');
   const re=/التحدي:\s*(C[\d-]+-[0-9A-Za-z]+)[\s\S]*?الاسم:\s*([^\n\r]+?)\s*[\r\n][\s\S]*?الآيات:\s*(\d+)\s*\/\s*(\d+)[\s\S]*?السور:\s*(\d+)\s*\/\s*(\d+)[\s\S]*?النقاط:\s*(\d+)[\s\S]*?الرمز:\s*([0-9A-Za-z]+\.[0-9A-Za-z]+\.[0-9A-Za-z]+)[\s\S]*?التحقق:\s*([0-9A-Za-z]+)/g;
   let m,n=0;while((m=re.exec(txt))){const id=m[1].toUpperCase();if(!parseRace(id))continue;const name=m[2].trim(),mc=m[8].toUpperCase(),[t,j,d]=mc.split('.');
     const ok=rsig(id,name,+m[3],+m[4],+m[5],+m[6],+m[7],mc)===m[9].toUpperCase();
-    if(!S.ch[id])joinRace(id);const c=S.ch[id];if(name===S.name)continue;
+    if(!S.ch[id])joinRace(id);const c=S.ch[id];if(name===raceName())continue;
     const row={name,m:+m[3],tot:+m[4],sd:+m[5],stot:+m[6],pts:+m[7],t:f36(t),j:f36(j),done:d==='0'?0:f36(d),ok};
     const old=c.fr[name];if(!old||row.t>=old.t){c.fr[name]=row;n++}S.cur=id}
   save();return n}
@@ -1557,7 +1585,7 @@ function raceRows(id){const p=parseRace(id),c=S.ch[id],me=myProg(id),stot=p.b-p.
   const names=new Set(live.map(r=>r.name));
   const rows=[me,...live,...Object.values(c.fr).filter(r=>!names.has(r.name))];
   rows.sort((x,y)=>((y.ok!==false)-(x.ok!==false))||((x.done||9e15)-(y.done||9e15))||(y.m/y.tot-x.m/x.tot)||(y.pts-x.pts));return rows}
-function raceTrack(id){const rows=raceRows(id),uid=SESS&&SESS.uid,own=uid&&LIVE.owner[id]===uid;
+function raceTrack(id){const rows=raceRows(id),uid=SESS&&SESS.uid,own=uid&&LIVE.owner[id]===uid;if(S.kid)return kidTrack(id,rows,own);
   const speed=r=>{const days=Math.max(1,(r.t-r.j)/864e5);return r.m/days};
   const eta=r=>{if(r.done)return '🏁 أكمل';const sp=speed(r);if(!r.m||sp<=0)return '—';const d=Math.ceil((r.tot-r.m)/sp);return 'ينهي خلال ~'+(d===1?'يوم':d===2?'يومين':ar(d)+(d<=10?' أيام':' يوماً'))};
   const winner=rows.find(r=>r.done&&r.ok!==false);
@@ -1566,13 +1594,13 @@ function raceTrack(id){const rows=raceRows(id),uid=SESS&&SESS.uid,own=uid&&LIVE.
     <div class="small">${r.ok===false?'<span class="warn">⚠ لم يتحقّق: الرسالة معدّلة أو ناقصة</span>، ':''}${r.me?'محدَّث الآن':(r.live?'🟢 ':'')+'آخر تحديث '+esc(fmtT(r.t))}، السرعة ${ar(speed(r).toFixed(1))} آية/يوم، ${eta(r)}${own&&r.live?` <button class="btn alt" style="min-height:32px;padding:2px 10px;font-size:13px" data-act="kick" data-p="${esc(r.player)}">✕ إزالة</button>`:''}</div></div>`}).join('');
   return `${winner?`<p class="win">🏆 الفائز: ${esc(winner.name)}، أتقن الهدف كاملاً ${winner.me?'(أنت! ما شاء الله)':'في '+esc(fmtT(winner.done))}</p>`:''}<div class="race">${track}</div>${rows.length<2?'<p class="small">لا يوجد منافسون بعد: أرسل رابط التحدي لأصدقائك.</p>':''}`}
 function liveHint(){const e=LIVE.err||'';return /anonymous/i.test(e)?'السبب: «الدخول المجهول» غير مفعّل في Supabase. فعّل Allow anonymous sign-ins.':/auth 4/.test(e)?'السبب: رفض Supabase إنشاء الدخول.':/db 404|42P01|does not exist/.test(e)?'السبب: جداول قاعدة البيانات غير موجودة. شغّل ملف الإعداد في SQL Editor.':/db 40[13]|42501|row-level/.test(e)?'السبب: قواعد الحماية رفضت العملية.':/net/.test(e)?'السبب: لا يوجد اتصال بالإنترنت أو الخادم لا يستجيب.':''}
-function liveStatus(){return LIVE.ok===true?'🟢 متصل: الترتيب يتحدّث تلقائياً كل ٢٠ ثانية، وتقدّمك يُرسَل وحده.':LIVE.ok===false?'⚪ غير متصل. '+liveHint()+(LIVE.err?' [رمز: '+LIVE.err+']':''):'… جارٍ الاتصال'}
+function liveStatus(){if(S.kid)return LIVE.ok===true?'🟢 متصل: يتحدّث التقدّم وحده.':LIVE.ok===false?'⚪ لا يوجد اتصال الآن. احفظ كالمعتاد، وسيصل تقدّمك عند عودة الإنترنت.':'… جارٍ الاتصال';return LIVE.ok===true?'🟢 متصل: الترتيب يتحدّث تلقائياً كل ٢٠ ثانية، وتقدّمك يُرسَل وحده.':LIVE.ok===false?'⚪ غير متصل. '+liveHint()+(LIVE.err?' [رمز: '+LIVE.err+']':''):'… جارٍ الاتصال'}
 function raceBody(){
   const ids=Object.keys(S.ch),opt=sel=>SU.map(s=>`<option value="${s.n}" ${s.n===sel?'selected':''}>${ar(s.n)} ${esc(s.name)}</option>`).join('');
   const forms=`<div class="card"><h3>ابدأ تحدّياً جديداً</h3><p class="small">اختر الهدف، ثم أرسل رابط التحدي لصديقك أو لمجموعتك. أول من يُتقن كل آيات الهدف (بتسميع غيبي) يفوز.</p>
     <form class="form" id="raceMakeF"><div class="two"><label>من سورة<select class="sel" id="ra">${opt(93)}</select></label><label>إلى سورة<select class="sel" id="rb">${opt(114)}</select></label></div>
-    <label>اسمك (اسم مستعار يكفي)<input class="inp" id="rn" maxlength="30" value="${esc(S.name)}"></label><button class="btn big hot" type="submit">أنشئ التحدي</button></form></div>
-    <div class="card"><h3>انضمّ إلى تحدٍّ</h3><form class="form" id="raceJoinF"><label>رمز التحدي<input class="inp" id="rj" dir="ltr" autocomplete="off" placeholder="C93-114-AB12C" value="${esc(CT.prefill||'')}"></label><label>اسمك (اسم مستعار يكفي)<input class="inp" id="rn2" maxlength="30" value="${esc(S.name)}"></label><button class="btn big" type="submit">انضمّ</button></form></div>`;
+    <label>اسمك (اسم مستعار يكفي)<input class="inp" id="rn" maxlength="30" value="${esc(raceName())}"></label><button class="btn big hot" type="submit">أنشئ التحدي</button></form></div>
+    <div class="card"><h3>انضمّ إلى تحدٍّ</h3><form class="form" id="raceJoinF"><label>رمز التحدي<input class="inp" id="rj" dir="ltr" autocomplete="off" placeholder="C93-114-AB12C" value="${esc(CT.prefill||'')}"></label><label>اسمك (اسم مستعار يكفي)<input class="inp" id="rn2" maxlength="30" value="${esc(raceName())}"></label><button class="btn big" type="submit">انضمّ</button></form></div>`;
   if(!ids.length||CT.raceNew)return (ids.length?`<button class="btn alt" data-act="raceBack" style="margin-bottom:12px">← رجوع إلى تحدّياتي</button>`:'')+forms;
   if(!S.ch[S.cur])S.cur=ids[0];const id=S.cur,p=parseRace(id);
   return `${ids.length>1?`<p><select class="sel" id="raceSel">${ids.map(x=>`<option ${x===id?'selected':''}>${esc(x)}</option>`).join('')}</select></p>`:''}
@@ -1661,10 +1689,12 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.id==='makeF'){let a=+$('#ma').value,b=+$('#mb').value,n=+$('#mn').value;if(a>b)[a,b]=[b,a];CT.ma=a;CT.mb=b;CT.mn=n;
     const seed=(Math.random()*36**5|0).toString(36).toUpperCase().padStart(5,'0');CT.made=`J${a}-${b}-${n}-${seed}`;contest()}
   if(f.id==='honF'){const n=$('#honName').value.trim().replace(/\s+/g,' ').slice(0,30);if(!n){toast('اكتب اسماً مستعاراً');return}S.name=n;S.honor=1;save();honorSync().then(()=>{toast('تم ✓ أنت في لوحة الشرف');honorPage()}).catch(()=>toast('تعذّر الاتصال، حاول لاحقاً'));return}
-  if(f.id==='meF'){S.name=$('#meName').value.trim().replace(/\s+/g,' ').slice(0,30);save();toast('تم الحفظ ✓');liveSoon();mePage();return}
+  if(f.id==='meF'){const n=$('#meName').value.trim().replace(/\s+/g,' ').slice(0,30);if(!S.kid&&n!==S.name)S.chn='';S.name=n;save();toast('تم الحفظ ✓');liveSoon();mePage();return}
   if(f.id==='raceMakeF'){let a=+$('#ra').value,b=+$('#rb').value,name=$('#rn').value.trim().replace(/\s+/g,' ');if(a>b)[a,b]=[b,a];if(!name){toast('اكتب اسمك');return}
-    S.name=name;const id=`C${a}-${b}-${(Math.random()*36**5|0).toString(36).toUpperCase().padStart(5,'0')}`;joinRace(id);contest('race');return}
-  if(f.id==='raceJoinF'){const p=parseRace($('#rj').value),name=$('#rn2').value.trim().replace(/\s+/g,' ');if(!p){toast('رمز التحدي غير صحيح');return}if(!name){toast('اكتب اسمك');return}S.name=name;joinRace(p.id);contest('race');return}
+    S.name=name;S.chn='';const id=`C${a}-${b}-${(Math.random()*36**5|0).toString(36).toUpperCase().padStart(5,'0')}`;joinRace(id);contest('race');return}
+  if(f.id==='raceJoinF'){const p=parseRace($('#rj').value),name=$('#rn2').value.trim().replace(/\s+/g,' ');if(!p){toast('رمز التحدي غير صحيح');return}if(!name){toast('اكتب اسمك');return}S.name=name;S.chn='';joinRace(p.id);contest('race');return}
+  if(f.id==='kidNickF'){const n=$('#kn').value.trim().replace(/\s+/g,' ').slice(0,20);if(!n){toast('اكتب اسمك');return}S.chn=n;CT.nick=0;save();liveSoon();contest('race');window.scrollTo({top:0});return}
+  if(f.id==='kidJoinF'){const p=parseRace($('#kj').value);if(!p){toast('الرمز غير صحيح، انسخه كما هو من الدعوة');return}joinRace(p.id);contest('race');return}
   if(f.id==='pracF'){let a=+$('#pa').value,b=+$('#pb2').value;if(a>b)[a,b]=[b,a];CT.pa=a;CT.pb=b;const pool=V.filter(v=>v.s>=a&&v.s<=b);
     startRound(Array.from({length:10},()=>genQ(pool,a===b?TYPES_SU:TYPES_MIX)),{practice:1,timed:1})}
 });
@@ -1784,6 +1814,11 @@ document.addEventListener('click',e=>{
   if(act==='rate'){const r=+a.dataset.r,k1=RV.list[RV.i];if(S.r[k1])schedule(k1,r);else if(r===0)mistake(k1,'review');if(r===2)fixMistake(k1);RV.res[r]++;addPts([1,3,5][r],a);RV.i++;RV.show=false;RV.fl=false;stopA();drawRV()}
   if(act==='sabaq'){const v=nextNew();if(v){go('su:'+v.s+':rep');R.i=v.a-1;R.c=0;R.ph='one';drawRep(true)}}
   if(act==='toRace')go('contest:race');
+  if(act==='kidOk'){S.chOk=1;save();contest('race');window.scrollTo({top:0})}
+  if(act==='kidRename'){CT.nick=1;contest('race')}
+  if(act==='kidNickBack'){CT.nick=0;contest('race')}
+  if(act==='kidJoin'){const p=parseRace(CT.prefill);if(p){joinRace(p.id);contest('race');window.scrollTo({top:0})}}
+  if(act==='kidMake'){joinRace(`C${a.dataset.a}-${a.dataset.b}-${(Math.random()*36**5|0).toString(36).toUpperCase().padStart(5,'0')}`);contest('race');window.scrollTo({top:0})}
   if(act==='raceBack'){CT.raceNew=0;contest('race')}
   if(act==='copyRaceInv')copyText(raceInvite(S.cur),a);
   if(act==='copyProg')copyText(progressMsg(S.cur),a);
